@@ -1,0 +1,68 @@
+name: experiences_app
+description: "Plateforme d'expériences culturelles béninoises"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Navigation
+  go_router: ^14.2.0
+
+  # Backend
+  supabase_flutter: ^2.5.6
+  http: ^1.2.1
+
+  # UI / Design
+  google_fonts: ^6.2.1
+  hugeicons: ^1.1.0
+  shimmer: ^3.0.0
+  cached_network_image: ^3.3.1
+  smooth_page_indicator: ^1.1.0
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1
+  video_player: ^2.8.6
+
+  # Utilities
+  flutter_dotenv: ^5.1.0
+  shared_preferences: ^2.2.3
+  intl: ^0.19.0
+  uuid: ^4.4.0
+  equatable: ^2.0.5
+  image_picker: ^1.1.2
+  path: ^1.9.0
+
+  cupertino_icons: ^1.0.6
+
+  # Voice / Audio
+  web_socket_channel: ^3.0.1
+  record: ^6.0.0
+  audioplayers: ^6.7.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icons/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/icon.png"
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
+    - assets/images/
+    - assets/icons/
