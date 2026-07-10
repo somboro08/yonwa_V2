@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:hugeicons/hugeicons.dart';
-import '../core/constants/app_colors.dart';
 
 class VideoSwipeViewer extends StatefulWidget {
   final List<String> videoUrls;

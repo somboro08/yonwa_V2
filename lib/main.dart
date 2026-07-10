@@ -8,6 +8,7 @@ import 'providers/theme_provider.dart';
 import 'services/supabase_client_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/app_shell.dart';
+import 'widgets/immersive_video_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,18 +53,39 @@ class ExperiencesApp extends ConsumerStatefulWidget {
 
 class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
   bool _showSplash = true;
+  bool _showImmersive = false;
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1600), () {
-      if (mounted) setState(() => _showSplash = false);
+    Future.delayed(const Duration(milliseconds: 1600), () async {
+      if (!mounted) return;
+      final show = await ImmersiveVideoScreen.shouldShow();
+      if (mounted) {
+        setState(() {
+          _showSplash = false;
+          _showImmersive = show;
+        });
+      }
     });
+  }
+
+  void _onImmersiveComplete() {
+    if (mounted) setState(() => _showImmersive = false);
   }
 
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeProvider);
+
+    Widget home;
+    if (_showSplash) {
+      home = const SplashScreen();
+    } else if (_showImmersive) {
+      home = ImmersiveVideoScreen(onComplete: _onImmersiveComplete);
+    } else {
+      home = const AppShell();
+    }
 
     return MaterialApp(
       title: 'yonwa',
@@ -71,7 +93,7 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: _showSplash ? const SplashScreen() : const AppShell(),
+      home: home,
     );
   }
 }

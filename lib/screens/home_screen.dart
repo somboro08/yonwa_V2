@@ -11,6 +11,7 @@ import '../widgets/experience_card.dart';
 import '../widgets/skeleton_loader.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../widgets/onboarding_sheet.dart';
+import '../widgets/immersive_video_screen.dart';
 import '../models/experience.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -64,7 +65,43 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           const _HeroCarousel(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ImmersiveVideoScreen(onComplete: () => Navigator.of(context).pop()),
+              )),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 32, height: 24,
+                      decoration: BoxDecoration(color: AppColors.accentBlue.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                      child: const Icon(Icons.play_circle_fill, color: AppColors.accentBlue, size: 16),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Immersion vidéo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
+                          Text('Découvre le Bénin en images', style: TextStyle(fontSize: 11, color: inkSoft)),
+                        ],
+                      ),
+                    ),
+                    HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: inkSoft, size: 14),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(

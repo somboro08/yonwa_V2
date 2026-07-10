@@ -10,6 +10,8 @@ import 'edit_profile_screen.dart';
 import 'favorites_screen.dart';
 import 'experience_detail_screen.dart';
 import 'publish_experience_screen.dart';
+import 'travel_journal_screen.dart';
+import 'admin_video_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -120,6 +122,15 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                _SettingsTile(
+                  icon: HugeIcons.strokeRoundedCompass01,
+                  label: 'Carnet de voyage',
+                  ink: ink,
+                  border: border,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const TravelJournalScreen()),
+                  ),
+                ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
                     icon: HugeIcons.strokeRoundedAddCircle,
@@ -128,6 +139,16 @@ class ProfileScreen extends ConsumerWidget {
                     border: border,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const PublishExperienceScreen()),
+                    ),
+                  ),
+                if (profile?.isArtisan == true)
+                  _SettingsTile(
+                    icon: HugeIcons.strokeRoundedPlay,
+                    label: 'Vidéos immersives',
+                    ink: ink,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminVideoScreen()),
                     ),
                   ),
                 _SettingsTile(icon: HugeIcons.strokeRoundedNotification01, label: 'Notifications', ink: ink, border: border, onTap: () {}),

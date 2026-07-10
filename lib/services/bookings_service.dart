@@ -33,7 +33,7 @@ class BookingsService {
     final expIds = (expResponse as List<dynamic>).map((e) => e['id'] as String).toList();
     if (expIds.isEmpty) return [];
 
-    final response = await _client!
+    final response = await _client
         .from('bookings')
         .select()
         .inFilter('experience_id', expIds)

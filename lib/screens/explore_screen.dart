@@ -120,8 +120,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final bg = isDark ? AppColors.darkBg : AppColors.lightBg;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

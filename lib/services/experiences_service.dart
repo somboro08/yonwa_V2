@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/experience.dart';
-import 'supabase_client_provider.dart';
 
 /// Service d'accès aux expériences via Supabase.
 /// Chaque méthode vérifie que le client est prêt — sinon retourne null/vide.

@@ -58,7 +58,7 @@ class MessagingService {
         .insert({'conversation_id': conversationId, 'sender_id': senderId, 'content': content})
         .select()
         .single();
-    await _client!
+    await _client
         .from('conversations')
         .update({'last_message': content, 'last_message_at': DateTime.now().toIso8601String()})
         .eq('id', conversationId);
@@ -79,7 +79,7 @@ class MessagingService {
         .eq('booking_id', bookingId)
         .maybeSingle();
     if (existing != null) {
-      final data = existing as Map<String, dynamic>;
+      final data = existing;
       return Conversation(
         id: data['id'] as String,
         bookingId: data['booking_id'] as String,
@@ -94,7 +94,7 @@ class MessagingService {
         createdAt: DateTime.parse(data['created_at'] as String),
       );
     }
-    final response = await _client!
+    final response = await _client
         .from('conversations')
         .insert({
           'booking_id': bookingId,
@@ -105,7 +105,7 @@ class MessagingService {
         })
         .select()
         .single();
-    final data = response as Map<String, dynamic>;
+    final data = response;
     return Conversation(
       id: data['id'] as String,
       bookingId: data['booking_id'] as String,

@@ -107,7 +107,6 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final profile = ref.watch(authProvider).profile;
 
     return Scaffold(

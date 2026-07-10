@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../models/review.dart';
@@ -13,6 +14,8 @@ import '../providers/experiences_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/reviews_provider.dart';
+import '../providers/messaging_provider.dart';
+import '../providers/companion_provider.dart';
 import '../widgets/skeleton_loader.dart';
 import '../widgets/experience_card.dart';
 import '../core/utils/adaptive_sheet.dart';
@@ -21,6 +24,7 @@ import '../widgets/ai_assistant_sheet.dart';
 import 'booking_form_screen.dart';
 import 'artisan_profile_screen.dart';
 import '../widgets/video_swipe_viewer.dart';
+import 'chat_screen.dart';
 
 class ExperienceDetailScreen extends ConsumerStatefulWidget {
   final Experience experience;
@@ -34,12 +38,52 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
   final _galleryController = PageController();
   final _commentController = TextEditingController();
   int _userRating = 5;
-  int _currentImageIndex = 0;
+  int _currentMediaIndex = 0;
+  int _totalMediaCount = 0;
+  List<VideoPlayerController> _videoControllers = [];
+  bool _videosReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initVideos());
+  }
+
+  Future<void> _initVideos() async {
+    final videos = widget.experience.videos;
+    if (videos.isEmpty) return;
+    final controllers = <VideoPlayerController>[];
+    for (final url in videos) {
+      try {
+        final ctrl = VideoPlayerController.networkUrl(Uri.parse(url));
+        await ctrl.initialize();
+        ctrl.setVolume(0);
+        ctrl.setLooping(true);
+        controllers.add(ctrl);
+      } catch (_) {
+        // skip failed video
+      }
+    }
+    if (!mounted) {
+      for (final c in controllers) { c.dispose(); }
+      return;
+    }
+    setState(() {
+      _videoControllers = controllers;
+      _videosReady = true;
+      _totalMediaCount = controllers.length + widget.experience.images.length;
+    });
+    // Play first video if any
+    if (controllers.isNotEmpty) {
+      controllers.first.play();
+    }
+  }
 
   @override
   void dispose() {
     _galleryController.dispose();
     _commentController.dispose();
+    for (final c in _videoControllers) { c.dispose(); }
     super.dispose();
   }
 
@@ -148,47 +192,70 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                     background: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (exp.images.isEmpty)
-                          Container(
-                            color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
-                            child: Center(
-                              child: HugeIcon(
-                                icon: HugeIcons.strokeRoundedImage01,
-                                color: inkSoft,
-                                size: 44,
-                              ),
-                            ),
-                          )
-                        else
-                          // NotificationListener bloque la propagation vers le
-                          // CustomScrollView pour que le swipe horizontal fonctionne
-                          NotificationListener<ScrollNotification>(
-                            onNotification: (_) => true,
-                            child: PageView.builder(
-                              controller: _galleryController,
-                              scrollDirection: Axis.horizontal,
-                              physics: const PageScrollPhysics(
-                                parent: ClampingScrollPhysics(),
-                              ),
-                              onPageChanged: (index) => setState(() => _currentImageIndex = index),
-                              itemCount: exp.images.length,
-                              itemBuilder: (context, i) => CachedNetworkImage(
-                                imageUrl: exp.images[i],
-                                fit: BoxFit.cover,
-                                placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero),
-                                errorWidget: (context, url, error) => Container(
-                                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
-                                  child: Center(
-                                    child: HugeIcon(
-                                      icon: HugeIcons.strokeRoundedImage01,
-                                      color: inkSoft,
-                                      size: 44,
-                                    ),
+                        NotificationListener<ScrollNotification>(
+                          onNotification: (_) => true,
+                          child: PageView.builder(
+                            controller: _galleryController,
+                            scrollDirection: Axis.horizontal,
+                            physics: const PageScrollPhysics(parent: ClampingScrollPhysics()),
+                            onPageChanged: (index) => setState(() => _currentMediaIndex = index),
+                            itemCount: _totalMediaCount > 0 ? _totalMediaCount : (exp.images.isNotEmpty ? exp.images.length : 1),
+                            itemBuilder: (context, index) {
+                              final videoCount = _videoControllers.length;
+                              // Videos first
+                              if (index < videoCount && _videosReady) {
+                                final ctrl = _videoControllers[index];
+                                if (ctrl.value.isInitialized) {
+                                  return Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      VideoPlayer(ctrl),
+                                      // Badge "Message de l'artisan"
+                                      Positioned(
+                                        top: 12,
+                                        left: 12,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.accentBlue.withValues(alpha: 0.9),
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(Icons.videocam, color: Colors.white, size: 12),
+                                              SizedBox(width: 4),
+                                              Text("Message de l'artisan", style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+                                return const Center(child: CircularProgressIndicator());
+                              }
+                              // Images after videos
+                              final imageIndex = index - videoCount;
+                              if (exp.images.isNotEmpty && imageIndex < exp.images.length) {
+                                return CachedNetworkImage(
+                                  imageUrl: exp.images[imageIndex],
+                                  fit: BoxFit.cover,
+                                  placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero),
+                                  errorWidget: (context, url, error) => Container(
+                                    color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
+                                    child: Center(child: HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: inkSoft, size: 44)),
                                   ),
-                                ),
-                              ),
-                            ),
+                                );
+                              }
+                              // Fallback
+                              return Container(
+                                color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
+                                child: Center(child: HugeIcon(icon: HugeIcons.strokeRoundedImage01, color: inkSoft, size: 44)),
+                              );
+                            },
                           ),
+                        ),
                         IgnorePointer(
                           child: Container(
                             decoration: const BoxDecoration(
@@ -201,7 +268,7 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                             ),
                           ),
                         ),
-                        if (exp.images.length > 1)
+                        if (_totalMediaCount > 1 || (_totalMediaCount == 0 && exp.images.length > 1))
                           Positioned(
                             bottom: 20,
                             left: 0,
@@ -210,14 +277,14 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: List.generate(
-                                  exp.images.length,
+                                  _totalMediaCount > 0 ? _totalMediaCount : exp.images.length,
                                   (i) => AnimatedContainer(
                                     duration: const Duration(milliseconds: 250),
                                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                                    width: _currentImageIndex == i ? 18 : 6,
+                                    width: _currentMediaIndex == i ? 18 : 6,
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: _currentImageIndex == i
+                                      color: _currentMediaIndex == i
                                           ? Colors.white
                                           : Colors.white.withValues(alpha: 0.5),
                                       borderRadius: BorderRadius.circular(3),
@@ -247,6 +314,22 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                         const SizedBox(height: 6),
                         Text(exp.tagline, style: TextStyle(fontSize: 14, color: inkSoft)),
                         const SizedBox(height: 16),
+                        // Trust badges
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildBadge(Icons.verified, 'Certifié', categoryColor),
+                              const SizedBox(width: 8),
+                              _buildBadge(Icons.shield, 'Sécurisé', AppColors.success),
+                              const SizedBox(width: 8),
+                              _buildBadge(Icons.favorite, 'Authentique', AppColors.accentYellow),
+                              const SizedBox(width: 8),
+                              _buildBadge(Icons.replay, 'Remboursable', AppColors.accentOrange),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                         GestureDetector(
                           onTap: () {
                             if (exp.guideId.isNotEmpty) {
@@ -266,7 +349,17 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                                   const Text('Voir le profil de l\'artisan', style: TextStyle(fontSize: 11, color: AppColors.accentBlue)),
                                 ],
                               ),
-                              const Spacer(),
+                              if (exp.guideId.isNotEmpty) ...[
+                                GestureDetector(
+                                  onTap: () => _openChat(exp),
+                                  child: Container(
+                                    width: 32, height: 32,
+                                    decoration: BoxDecoration(color: AppColors.accentBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+                                    child: const Icon(Icons.chat_outlined, color: AppColors.accentBlue, size: 16),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
                               const HugeIcon(icon: HugeIcons.strokeRoundedStar, color: AppColors.accentYellow, size: 15),
                               const SizedBox(width: 4),
                               Text('${exp.rating}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
@@ -343,6 +436,55 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                           ),
                           const SizedBox(height: 20),
                         ],
+                        // Statistiques communautaires
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(16)),
+                          child: Row(
+                            children: [
+                              Expanded(child: Column(children: [Text('${exp.reviewCount}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)), Text('avis', style: TextStyle(fontSize: 11, color: inkSoft))])),
+                              Container(width: 1, height: 32, color: border),
+                              Expanded(child: Column(children: [Text('${exp.bookingsCount}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)), Text('réservations', style: TextStyle(fontSize: 11, color: inkSoft))])),
+                              Container(width: 1, height: 32, color: border),
+                              Expanded(child: Column(children: [HugeIcon(icon: HugeIcons.strokeRoundedUserGroup, color: AppColors.accentBlue, size: 18), const SizedBox(height: 2), Text('En direct', style: TextStyle(fontSize: 11, color: AppColors.accentBlue, fontWeight: FontWeight.w600))])),
+                            ],
+                          ),
+                        ),
+                        // Companion tip — savoir culturel contextuel
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [AppColors.accentBlue.withValues(alpha: 0.08), AppColors.accentYellow.withValues(alpha: 0.05)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.accentBlue.withValues(alpha: 0.2)),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 32, height: 32,
+                                decoration: BoxDecoration(color: AppColors.accentYellow.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)),
+                                child: const Icon(Icons.lightbulb_outline, color: AppColors.accentYellow, size: 16),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Le savais-tu ?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.accentYellow)),
+                                    const SizedBox(height: 4),
+                                    Consumer(builder: (context, ref, _) {
+                                      ref.read(companionSetContextProvider)(exp.category);
+                                      final tip = ref.watch(companionTipProvider);
+                                      return Text(tip, style: TextStyle(fontSize: 12.5, color: ink, height: 1.4));
+                                    }),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                         GestureDetector(
                           onTap: () => showAdaptiveSheet(context: context, builder: (context) => AiAssistantSheet(experienceContext: exp)),
                           child: Container(
@@ -440,30 +582,80 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
             decoration: BoxDecoration(color: isDark ? AppColors.darkSurface : AppColors.lightSurface, border: Border(top: BorderSide(color: isDark ? AppColors.darkBorder : AppColors.lightBorder))),
             child: SafeArea(
               top: false,
-              child: Row(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     children: [
-                      Text('${exp.priceFcfa} FCFA', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: ink)),
-                      Text('par personne', style: TextStyle(fontSize: 11.5, color: inkSoft)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${exp.priceFcfa} FCFA', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: ink)),
+                          Text('par personne', style: TextStyle(fontSize: 11.5, color: inkSoft)),
+                        ],
+                      ),
+                      const Spacer(),
+                      if (exp.guideId.isNotEmpty) ...[
+                        GestureDetector(
+                          onTap: () => _openChat(exp),
+                          child: Container(
+                            width: 44, height: 44,
+                            decoration: BoxDecoration(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised, borderRadius: BorderRadius.circular(14), border: Border.all(color: border)),
+                            child: const Icon(Icons.chat_outlined, color: AppColors.accentBlue, size: 20),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      SizedBox(
+                        width: 160,
+                        child: ElevatedButton(
+                          onPressed: () => _requireAuthThen(() {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookingFormScreen(experience: exp)));
+                          }),
+                          child: const Text('Réserver'),
+                        ),
+                      ),
                     ],
                   ),
-                  const Spacer(),
-                  SizedBox(
-                    width: 180,
-                    child: ElevatedButton(
-                      onPressed: () => _requireAuthThen(() {
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookingFormScreen(experience: exp)));
-                      }),
-                      child: const Text('Réserver'),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],
+    );
+  }
+
+  void _openChat(Experience exp) async {
+    final userId = ref.read(authProvider).user?.id;
+    if (userId == null) {
+      showAdaptiveSheet(context: context, builder: (context) => const AuthSheet());
+      return;
+    }
+    if (exp.guideId.isEmpty) return;
+    try {
+      final conversation = await ref.read(createConversationProvider).call(
+        bookingId: '', experienceId: exp.id,
+        experienceTitle: exp.title,
+        participantOne: userId, participantTwo: exp.guideId,
+      );
+      if (!context.mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(conversation: conversation)));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
+    }
+  }
+
+  Widget _buildBadge(IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 12),
+          const SizedBox(width: 4),
+          Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 

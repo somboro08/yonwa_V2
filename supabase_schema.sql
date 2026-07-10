@@ -182,6 +182,37 @@ create policy "Un utilisateur gère ses favoris" on favorites for insert with ch
 create policy "Un utilisateur supprime ses favoris" on favorites for delete using (auth.uid() = user_id);
 
 -- ─────────────────────────────────────────────────────────────
+-- COMPTAGE DES RÉSERVATIONS SUR experiences
+-- ─────────────────────────────────────────────────────────────
+alter table experiences add column if not exists bookings_count integer not null default 0;
+
+create or replace function public.update_experience_bookings_count()
+returns trigger as $$
+declare
+  target_id uuid;
+begin
+  if tg_op = 'INSERT' then
+    target_id := new.experience_id;
+  elsif tg_op = 'DELETE' then
+    target_id := old.experience_id;
+  else
+    return coalesce(new, old);
+  end if;
+
+  update experiences
+  set bookings_count = (select count(*) from bookings where experience_id = target_id)
+  where id = target_id;
+
+  return coalesce(new, old);
+end;
+$$ language plpgsql security definer;
+
+drop trigger if exists on_booking_change on bookings;
+create trigger on_booking_change
+  after insert or delete on bookings
+  for each row execute function public.update_experience_bookings_count();
+
+-- ─────────────────────────────────────────────────────────────
 -- INDEX
 -- ─────────────────────────────────────────────────────────────
 create index if not exists idx_experiences_city on experiences(city);
@@ -196,15 +227,46 @@ create index if not exists idx_chat_user on chat_messages(user_id);
 create index if not exists idx_favorites_user on favorites(user_id);
 
 -- ─────────────────────────────────────────────────────────────
--- STORAGE POLICIES (à exécuter après création des buckets)
--- Crée manuellement les buckets "avatars" et "experience-images"
--- dans la console Supabase (Storage > New Bucket > Public)
+-- STORAGE BUCKETS + POLICIES
+-- Exécuter dans l'éditeur SQL Supabase (ne pas oublier)
 -- ─────────────────────────────────────────────────────────────
 
--- Bucket "avatars" : chaque user upload dans son dossier
--- insert policy : authenticated users can upload to their own folder
--- select policy : public read
+-- Crée d'abord les buckets manuellement dans le dashboard Supabase :
+--   Storage > New Bucket > name: "avatars" (public, max 5 MB)
+--   Storage > New Bucket > name: "experience-images" (public, max 10 MB)
+--   Storage > New Bucket > name: "video_immersive" (public, max 100 MB)
 
--- Bucket "experience-images" : chaque artisan upload dans le dossier de son expérience
--- insert policy : authenticated users can upload
--- select policy : public read
+-- Bucket "avatars" : tout le monde voit, seul l'authentifié upload dans son dossier
+drop policy if exists "avatars_select" on storage.objects;
+drop policy if exists "avatars_insert" on storage.objects;
+create policy "avatars_select" on storage.objects for select using (bucket_id = 'avatars');
+create policy "avatars_insert" on storage.objects for insert with check (
+  bucket_id = 'avatars'
+  and auth.role() = 'authenticated'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+-- Bucket "experience-images" : tout le monde voit, tout authentifié upload
+drop policy if exists "exp_images_select" on storage.objects;
+drop policy if exists "exp_images_insert" on storage.objects;
+create policy "exp_images_select" on storage.objects for select using (bucket_id = 'experience-images');
+create policy "exp_images_insert" on storage.objects for insert with check (
+  bucket_id = 'experience-images' and auth.role() = 'authenticated'
+);
+
+-- Bucket "video_immersive" : tout le monde voit, seuls les admins uploadent/suppriment
+-- Note : définir l'utilisateur comme admin via `update auth.users set role = 'admin' where email = '...'`
+drop policy if exists "video_immersive_select" on storage.objects;
+drop policy if exists "video_immersive_insert" on storage.objects;
+drop policy if exists "video_immersive_delete" on storage.objects;
+create policy "video_immersive_select" on storage.objects for select using (bucket_id = 'video_immersive');
+create policy "video_immersive_insert" on storage.objects for insert with check (
+  bucket_id = 'video_immersive'
+  and auth.role() = 'authenticated'
+  and exists (select 1 from auth.users where id = auth.uid() and raw_user_meta_data->>'is_admin' = 'true')
+);
+create policy "video_immersive_delete" on storage.objects for delete using (
+  bucket_id = 'video_immersive'
+  and auth.role() = 'authenticated'
+  and exists (select 1 from auth.users where id = auth.uid() and raw_user_meta_data->>'is_admin' = 'true')
+);

@@ -65,10 +65,10 @@ class ProfileService {
       ),
     );
 
-    final url = _client!.storage.from('avatars').getPublicUrl(path);
+    final url = _client.storage.from('avatars').getPublicUrl(path);
 
     // Met à jour l'avatar_url dans le profil
-    await _client!.from('profiles').update({'avatar_url': url}).eq('id', userId);
+    await _client.from('profiles').update({'avatar_url': url}).eq('id', userId);
 
     return url;
   }

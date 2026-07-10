@@ -24,7 +24,7 @@ class StorageService {
         bytes,
         fileOptions: FileOptions(contentType: contentType, upsert: upsert),
       );
-      return _client!.storage.from(bucket).getPublicUrl(path);
+      return _client.storage.from(bucket).getPublicUrl(path);
     } catch (e) {
       throw Exception('Storage $bucket : $e');
     }

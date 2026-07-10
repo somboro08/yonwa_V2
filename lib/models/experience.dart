@@ -13,6 +13,7 @@ class Experience extends Equatable {
   final List<String> videos;
   final double rating;
   final int reviewCount;
+  final int bookingsCount;
   final String duration;
   final String groupSize;
   final int priceFcfa;
@@ -34,6 +35,7 @@ class Experience extends Equatable {
     this.videos = const [],
     required this.rating,
     this.reviewCount = 0,
+    this.bookingsCount = 0,
     required this.duration,
     required this.groupSize,
     required this.priceFcfa,
@@ -57,6 +59,7 @@ class Experience extends Equatable {
       videos: (json['videos'] as List<dynamic>? ?? []).map((e) => e as String).toList(),
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       reviewCount: (json['review_count'] as num?)?.toInt() ?? 0,
+      bookingsCount: (json['bookings_count'] as num?)?.toInt() ?? 0,
       duration: json['duration'] as String? ?? '',
       groupSize: json['group_size'] as String? ?? '',
       priceFcfa: (json['price_fcfa'] as num?)?.toInt() ?? 0,
@@ -137,6 +140,7 @@ class Experience extends Equatable {
       videos: videos ?? this.videos,
       rating: rating,
       reviewCount: reviewCount,
+      bookingsCount: bookingsCount,
       duration: duration ?? this.duration,
       groupSize: groupSize ?? this.groupSize,
       priceFcfa: priceFcfa ?? this.priceFcfa,

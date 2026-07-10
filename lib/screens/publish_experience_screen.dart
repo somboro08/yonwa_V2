@@ -39,6 +39,7 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
   ];
 
   final List<XFile> _pickedImages = [];
+  final List<XFile> _pickedVideos = [];
   bool _isSubmitting = false;
 
   @override
@@ -64,11 +65,19 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
     }
   }
 
-  void _removeImage(int index) {
-    setState(() {
-      _pickedImages.removeAt(index);
-    });
+  Future<void> _pickVideos() async {
+    final picker = ImagePicker();
+    final video = await picker.pickVideo(source: ImageSource.gallery);
+    if (video != null) {
+      setState(() {
+        _pickedVideos.add(video);
+      });
+    }
   }
+
+  void _removeVideo(int index) { setState(() { _pickedVideos.removeAt(index); }); }
+
+  void _removeImage(int index) { setState(() { _pickedImages.removeAt(index); }); }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -115,6 +124,25 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
         }
       }
 
+      // 1b. Upload des vidéos si présentes
+      final List<String> videoUrls = [];
+      for (int i = 0; i < _pickedVideos.length; i++) {
+        final vid = _pickedVideos[i];
+        final bytes = await vid.readAsBytes();
+        final ext = vid.name.split('.').last;
+        final path = '$userId/video_${DateTime.now().millisecondsSinceEpoch}_$i.$ext';
+
+        final url = await storageService.uploadFile(
+          bucket: 'experience-images',
+          path: path,
+          bytes: bytes,
+          upsert: true,
+        );
+        if (url != null) {
+          videoUrls.add(url);
+        }
+      }
+
       if (imageUrls.isEmpty) throw Exception("Échec de l'upload des images.");
 
       // 2. Création de l'objet expérience
@@ -128,7 +156,7 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
         guideName: profile?.displayName ?? session.user.email?.split('@').first ?? 'Artisan local',
         guideId: userId,  // ← UUID identique à auth.uid() côté Postgres
         images: imageUrls,
-        videos: const [],
+        videos: videoUrls,
         rating: 5.0,
         reviewCount: 0,
         duration: _durationController.text.trim(),
@@ -263,7 +291,47 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
                 },
               ),
             ),
-            
+
+            const SizedBox(height: 24),
+            Text('Vidéo message de l\'artisan (optionnel)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 100,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _pickedVideos.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == _pickedVideos.length) {
+                    return GestureDetector(
+                      onTap: _pickVideos,
+                      child: Container(
+                        width: 100, margin: const EdgeInsets.only(right: 12),
+                        decoration: BoxDecoration(border: Border.all(color: border, width: 1.5), borderRadius: BorderRadius.circular(16), color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.videocam, color: inkSoft, size: 24), const SizedBox(height: 4), Text('Ajouter\nune vidéo', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: inkSoft))]),
+                      ),
+                    );
+                  }
+                  final vidFile = _pickedVideos[index];
+                  return Stack(
+                    children: [
+                      Container(
+                        width: 100, margin: const EdgeInsets.only(right: 12),
+                        decoration: BoxDecoration(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised, borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.videocam, color: AppColors.accentBlue, size: 28), const SizedBox(height: 4), Text(vidFile.name.length > 20 ? '${vidFile.name.substring(0, 17)}...' : vidFile.name, style: TextStyle(fontSize: 9, color: inkSoft))]),
+                      ),
+                      Positioned(
+                        top: 4, right: 16,
+                        child: GestureDetector(
+                          onTap: () => _removeVideo(index),
+                          child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: const Icon(Icons.close, color: Colors.white, size: 14)),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+
             const SizedBox(height: 24),
             TextFormField(
               controller: _titleController,
