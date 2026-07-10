@@ -66,7 +66,7 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
     final themeMode = ref.watch(themeProvider);
 
     return MaterialApp(
-      title: 'yonva',
+      title: 'yonwa',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

@@ -87,7 +87,7 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-/// Sidebar flottante web — collée à droite, icônes seules.
+/// Sidebar flottante web — large avec icônes + labels sur desktop.
 class AppSidebar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -105,39 +105,67 @@ class AppSidebar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
       child: Container(
-        width: 68,
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        width: 200,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
         decoration: BoxDecoration(
           color: surface,
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: border),
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(isDark ? 0.35 : 0.06), blurRadius: 30, offset: const Offset(0, 12))],
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(kNavDestinations.length, (i) {
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                'yonwa',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink, letterSpacing: -0.5),
+              ),
+            ),
+            ...List.generate(kNavDestinations.length, (i) {
               final dest = kNavDestinations[i];
               final active = i == currentIndex;
               final isFab = i == 3;
 
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.only(bottom: 6),
                 child: GestureDetector(
                   onTap: () => onTap(i),
-                  child: Container(
-                    width: 44,
-                    height: 44,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: isFab ? AppColors.accentBlue : (active ? (isDark ? AppColors.darkBorder : AppColors.lightSurfaceRaised) : Colors.transparent),
-                      shape: BoxShape.circle,
+                      color: isFab
+                          ? AppColors.accentBlue
+                          : (active ? AppColors.accentBlue.withOpacity(0.10) : Colors.transparent),
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    child: HugeIcon(icon: dest.icon, color: isFab ? Colors.white : (active ? ink : inkFaint), size: 20),
+                    child: Row(
+                      children: [
+                        HugeIcon(
+                          icon: dest.icon,
+                          color: isFab ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            dest.label,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                              color: isFab ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
             }),
-          ),
+          ],
         ),
       ),
     );

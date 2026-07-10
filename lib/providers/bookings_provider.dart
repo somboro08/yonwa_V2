@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/booking.dart';
 import '../models/experience.dart';
+import '../models/payment_method.dart';
 import '../services/bookings_service.dart';
 import '../services/supabase_client_provider.dart';
 import 'auth_provider.dart';
@@ -41,6 +42,7 @@ class BookingsNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
     required String phone,
     required int participants,
     required DateTime date,
+    PaymentMethod? paymentMethod,
     String? note,
   }) async {
     final userId = ref.read(authProvider).user?.id;
@@ -57,7 +59,9 @@ class BookingsNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
       participants: participants,
       date: date,
       totalFcfa: experience.priceFcfa * participants,
-      status: 'confirmée',
+      status: 'en attente',
+      paymentMethod: paymentMethod,
+      paymentStatus: PaymentStatus.pending,
       note: note,
       createdAt: DateTime.now(),
     );

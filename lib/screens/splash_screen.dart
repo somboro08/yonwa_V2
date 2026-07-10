@@ -26,7 +26,7 @@ class SplashScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 18),
-            Text('yonva', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+            Text('yonwa', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
             const SizedBox(height: 6),
             Text("Vis le Bénin autrement", style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft)),
           ],

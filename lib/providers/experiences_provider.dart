@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/experience.dart';
 import '../services/experiences_service.dart';
 import '../services/supabase_client_provider.dart';
@@ -19,6 +21,47 @@ final experiencesProvider = FutureProvider<List<Experience>>((ref) async {
   } catch (_) {
     return [];
   }
+});
+
+/// Stream temps réel via Supabase Realtime.
+/// Invalide experiencesProvider à chaque changement dans la table.
+final experiencesRealtimeProvider = StreamProvider<List<Experience>>((ref) async* {
+  final client = ref.watch(supabaseClientProvider);
+  final controller = StreamController<List<Experience>>.broadcast();
+
+  if (client == null) {
+    controller.add([]);
+    yield* controller.stream;
+    return;
+  }
+
+  // Écouter les changements sur la table experiences
+  final channel = client.channel('experiences-realtime')
+    .onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'experiences',
+      callback: (_) {
+        // Invalider le provider pour recharger les données
+        ref.invalidate(experiencesProvider);
+      },
+    )
+    .subscribe();
+
+  // Premier chargement
+  ref.listen(experiencesProvider, (prev, next) {
+    controller.add(next.valueOrNull ?? []);
+  });
+
+  // Ajouter les données initiales
+  ref.read(experiencesProvider.future).then((data) {
+    controller.add(data);
+  });
+
+  yield* controller.stream;
+
+  channel.unsubscribe();
+  await controller.close();
 });
 
 /// Filtres jamais bloquants — juste une aide à la découverte.

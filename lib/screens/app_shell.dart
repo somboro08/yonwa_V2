@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
+import '../core/utils/adaptive_sheet.dart';
 import '../widgets/app_navigation.dart';
 import '../widgets/glass_header.dart';
 import '../widgets/auth_sheet.dart';
@@ -11,6 +12,7 @@ import 'home_screen.dart';
 import 'explore_screen.dart';
 import 'bookings_screen.dart';
 import 'profile_screen.dart';
+import 'conversations_screen.dart';
 import 'experience_detail_screen.dart';
 import '../models/experience.dart';
 
@@ -34,7 +36,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _handleNavTap(int i) {
     if (i == 3) {
-      showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AiAssistantSheet());
+      showAdaptiveSheet(context: context, builder: (context) => const AiAssistantSheet());
       return;
     }
     setState(() => _index = i);
@@ -72,11 +74,11 @@ class _AppShellState extends ConsumerState<AppShell> {
             userInitial: authState.user?.email?.isNotEmpty == true ? authState.user!.email![0].toUpperCase() : null,
             onSearchTap: () => setState(() => _index = 1),
             onNotificationsTap: () {},
-            onMessagesTap: () {},
-            onAuthTap: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AuthSheet()),
+            onMessagesTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ConversationsScreen())),
+            onAuthTap: () => showAdaptiveSheet(context: context, builder: (context) => const AuthSheet()),
           ),
           body: isWeb
-              ? Row(children: [Expanded(child: SafeArea(child: _buildPage(true))), AppSidebar(currentIndex: _index, onTap: _handleNavTap)])
+              ? Row(children: [AppSidebar(currentIndex: _index, onTap: _handleNavTap), Expanded(child: SafeArea(child: _buildPage(true)))])
               : SafeArea(child: _buildPage(false)),
           bottomNavigationBar: isWeb ? null : AppBottomNav(currentIndex: _index, onTap: _handleNavTap),
           floatingActionButton: isWeb
@@ -84,10 +86,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               : FloatingActionButton(
                   mini: true,
                   backgroundColor: const Color(0xFF2563EB),
-                  onPressed: () => showModalBottomSheet(
+                  onPressed: () => showAdaptiveSheet(
                     context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
                     builder: (_) => const VoiceChatSheet(),
                   ),
                   child: const Icon(Icons.mic, color: Colors.white),

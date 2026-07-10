@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../models/booking.dart';
+import '../models/payment_method.dart';
 import '../providers/bookings_provider.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   final _phoneController = TextEditingController();
   int _participants = 1;
   DateTime? _selectedDate;
+  PaymentMethod _paymentMethod = PaymentMethod.cash;
   bool _isSubmitting = false;
   String? _error;
 
@@ -48,6 +50,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             phone: _phoneController.text.trim(),
             participants: _participants,
             date: _selectedDate!,
+            paymentMethod: _paymentMethod,
           );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => BookingReceiptScreen(booking: booking)));
@@ -56,6 +59,13 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
   }
 
   @override
@@ -136,6 +146,43 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
               ],
             ),
             const SizedBox(height: 28),
+            Text('Moyen de paiement', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: ink)),
+            const SizedBox(height: 10),
+            ...PaymentMethod.values.map((method) {
+              final selected = _paymentMethod == method;
+              return GestureDetector(
+                onTap: () => setState(() => _paymentMethod = method),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: selected ? AppColors.accentBlue : border, width: selected ? 1.5 : 0.8),
+                    borderRadius: BorderRadius.circular(14),
+                    color: selected ? AppColors.accentBlue.withOpacity(0.08) : Colors.transparent,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        method == PaymentMethod.orangeMoney
+                            ? Icons.phone_android
+                            : method == PaymentMethod.mtnMoMo
+                                ? Icons.phone_iphone
+                                : Icons.money,
+                        color: selected ? AppColors.accentBlue : inkSoft,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(method.label, style: TextStyle(fontSize: 13.5, color: selected ? AppColors.accentBlue : ink, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
+                      ),
+                      if (selected)
+                        const Icon(Icons.check_circle, color: AppColors.accentBlue, size: 20),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised, borderRadius: BorderRadius.circular(16)),
@@ -214,6 +261,7 @@ class BookingReceiptScreen extends StatelessWidget {
                     _ReceiptRow(label: 'Téléphone', value: booking.phone, ink: ink, inkSoft: inkSoft),
                     _ReceiptRow(label: 'Date', value: DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), ink: ink, inkSoft: inkSoft),
                     _ReceiptRow(label: 'Participants', value: '${booking.participants}', ink: ink, inkSoft: inkSoft),
+                    if (booking.paymentMethod != null) _ReceiptRow(label: 'Paiement', value: booking.paymentMethod!.label, ink: ink, inkSoft: inkSoft),
                     Divider(color: border, height: 28),
                     _ReceiptRow(label: 'Total', value: '${booking.totalFcfa} FCFA', ink: ink, inkSoft: inkSoft, bold: true),
                     _ReceiptRow(label: 'Référence', value: booking.id.substring(0, 8).toUpperCase(), ink: ink, inkSoft: inkSoft),

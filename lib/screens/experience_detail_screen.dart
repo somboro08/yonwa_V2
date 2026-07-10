@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../models/review.dart';
@@ -12,6 +15,7 @@ import '../providers/favorites_provider.dart';
 import '../providers/reviews_provider.dart';
 import '../widgets/skeleton_loader.dart';
 import '../widgets/experience_card.dart';
+import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import '../widgets/ai_assistant_sheet.dart';
 import 'booking_form_screen.dart';
@@ -45,7 +49,7 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
       action();
       return;
     }
-    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AuthSheet());
+    showAdaptiveSheet(context: context, builder: (context) => const AuthSheet());
   }
 
   Future<void> _submitReview() async {
@@ -86,10 +90,23 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
 
     final screenHeight = MediaQuery.of(context).size.height;
     final expandedHeight = (screenHeight * 0.42).clamp(260.0, 400.0);
+    final isDesktop = MediaQuery.of(context).size.width >= 720;
 
     return Scaffold(
       backgroundColor: bg,
-      body: Column(
+      body: isDesktop
+          ? Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: _buildContent(exp, isDark, ink, inkSoft, bg, categoryColor, border, suggestions, isFav, reviewsAsync, userReviewAsync, expandedHeight),
+              ),
+            )
+          : _buildContent(exp, isDark, ink, inkSoft, bg, categoryColor, border, suggestions, isFav, reviewsAsync, userReviewAsync, expandedHeight),
+    );
+  }
+
+  Widget _buildContent(Experience exp, bool isDark, Color ink, Color inkSoft, Color bg, Color categoryColor, Color border, AsyncValue<List<Experience>> suggestions, bool isFav, AsyncValue<List<Review>> reviewsAsync, AsyncValue<Review?> userReviewAsync, double expandedHeight) {
+    return Column(
         children: [
           Expanded(
             child: CustomScrollView(
@@ -143,47 +160,68 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                             ),
                           )
                         else
-                          PageView.builder(
-                            controller: _galleryController,
-                            scrollDirection: Axis.horizontal,
-                            onPageChanged: (index) => setState(() => _currentImageIndex = index),
-                            itemCount: exp.images.length,
-                            itemBuilder: (context, i) => CachedNetworkImage(
-                              imageUrl: exp.images[i],
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero),
-                              errorWidget: (context, url, error) => Container(
-                                color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
-                                child: Center(
-                                  child: HugeIcon(
-                                    icon: HugeIcons.strokeRoundedImage01,
-                                    color: inkSoft,
-                                    size: 44,
+                          // NotificationListener bloque la propagation vers le
+                          // CustomScrollView pour que le swipe horizontal fonctionne
+                          NotificationListener<ScrollNotification>(
+                            onNotification: (_) => true,
+                            child: PageView.builder(
+                              controller: _galleryController,
+                              scrollDirection: Axis.horizontal,
+                              physics: const PageScrollPhysics(
+                                parent: ClampingScrollPhysics(),
+                              ),
+                              onPageChanged: (index) => setState(() => _currentImageIndex = index),
+                              itemCount: exp.images.length,
+                              itemBuilder: (context, i) => CachedNetworkImage(
+                                imageUrl: exp.images[i],
+                                fit: BoxFit.cover,
+                                placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero),
+                                errorWidget: (context, url, error) => Container(
+                                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceRaised,
+                                  child: Center(
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedImage01,
+                                      color: inkSoft,
+                                      size: 44,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black45], stops: [0.6, 1.0]))),
+                        IgnorePointer(
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.transparent, Colors.black45],
+                                stops: [0.6, 1.0],
+                              ),
+                            ),
+                          ),
+                        ),
                         if (exp.images.length > 1)
                           Positioned(
                             bottom: 20,
                             left: 0,
                             right: 0,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(
-                                exp.images.length,
-                                (i) => AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
-                                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                                  width: _currentImageIndex == i ? 18 : 6,
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    color: _currentImageIndex == i
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(3),
+                            child: IgnorePointer(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(
+                                  exp.images.length,
+                                  (i) => AnimatedContainer(
+                                    duration: const Duration(milliseconds: 250),
+                                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                                    width: _currentImageIndex == i ? 18 : 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: _currentImageIndex == i
+                                          ? Colors.white
+                                          : Colors.white.withValues(alpha: 0.5),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -248,8 +286,65 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                         const SizedBox(height: 8),
                         Text(exp.description, style: TextStyle(fontSize: 14, color: inkSoft, height: 1.5)),
                         const SizedBox(height: 20),
+                        if (exp.latitude != 0 && exp.longitude != 0) ...[
+                          Container(
+                            height: 160,
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
+                            clipBehavior: Clip.antiAlias,
+                            child: Stack(
+                              children: [
+                                FlutterMap(
+                                  options: MapOptions(
+                                    initialCenter: LatLng(exp.latitude, exp.longitude),
+                                    initialZoom: 14.0,
+                                    interactionOptions: const InteractionOptions(flags: InteractiveFlag.all),
+                                  ),
+                                  children: [
+                                    TileLayer(
+                                      urlTemplate: isDark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                                      subdomains: const ['a', 'b', 'c', 'd'],
+                                    ),
+                                    MarkerLayer(
+                                      markers: [
+                                        Marker(
+                                          point: LatLng(exp.latitude, exp.longitude),
+                                          width: 40, height: 40,
+                                          child: const Icon(Icons.location_pin, color: AppColors.accentBlue, size: 34),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                Positioned(
+                                  top: 8, right: 8,
+                                  child: GestureDetector(
+                                    onTap: () async {
+                                      final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${exp.latitude},${exp.longitude}');
+                                      if (await canLaunchUrl(uri)) {
+                                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(color: isDark ? AppColors.darkSurface : AppColors.lightSurface, borderRadius: BorderRadius.circular(12), border: Border.all(color: border)),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const HugeIcon(icon: HugeIcons.strokeRoundedNavigation01, color: AppColors.accentBlue, size: 14),
+                                          const SizedBox(width: 4),
+                                          Text('Itinéraire', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.accentBlue)),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
                         GestureDetector(
-                          onTap: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => AiAssistantSheet(experienceContext: exp)),
+                          onTap: () => showAdaptiveSheet(context: context, builder: (context) => AiAssistantSheet(experienceContext: exp)),
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder), borderRadius: BorderRadius.circular(16)),
@@ -283,7 +378,7 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                                 : Padding(
                                     padding: const EdgeInsets.only(bottom: 16),
                                     child: TextButton(
-                                      onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AuthSheet()),
+                                      onPressed: () => showAdaptiveSheet(context: context, builder: (context) => const AuthSheet()),
                                       child: const Text("Connectez-vous pour laisser un avis"),
                                     ),
                                   );
@@ -369,7 +464,6 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
             ),
           ),
         ],
-      ),
     );
   }
 

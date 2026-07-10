@@ -17,7 +17,7 @@ class AppTheme {
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBg,
       colorScheme: const ColorScheme.light(
-        primary: AppColors.accentBlue,
+        primary: Color.fromARGB(255, 235, 143, 37),
         surface: AppColors.lightSurface,
         onSurface: AppColors.lightInk,
       ),
@@ -49,7 +49,7 @@ class AppTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBg,
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.accentBlue,
+        primary: Color.fromARGB(255, 235, 182, 37),
         surface: AppColors.darkSurface,
         onSurface: AppColors.darkInk,
       ),

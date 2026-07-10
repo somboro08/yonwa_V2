@@ -2,15 +2,89 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:hugeicons/hugeicons.dart';
 import '../core/constants/app_colors.dart';
-import '../services/onboarding_data.dart';
+import '../models/experience.dart';
 import '../widgets/skeleton_loader.dart';
 
-/// Bottom sheet auto-ouvert à la première visite. Chaque option est
-/// illustrée par un mini-carrousel d'images à feuilleter avant de choisir.
-/// Le résultat adapte l'ordre des suggestions — jamais un filtre bloquant.
+class OnboardingOption {
+  final String label;
+  final String value;
+  final List<String> images;
+  const OnboardingOption({required this.label, required this.value, required this.images});
+}
+
+class OnboardingQuestion {
+  final String id;
+  final String question;
+  final bool multiSelect;
+  final List<OnboardingOption> options;
+  const OnboardingQuestion({required this.id, required this.question, required this.options, this.multiSelect = false});
+}
+
+/// Construit les questions à partir des expériences réelles.
+List<OnboardingQuestion> _buildQuestions(List<Experience> experiences) {
+  if (experiences.isEmpty) return [];
+
+  // Catégories uniques
+  final categories = <String>{};
+  final catImages = <String, List<String>>{};
+  for (final exp in experiences) {
+    if (categories.add(exp.category)) {
+      catImages[exp.category] = [];
+    }
+    if (exp.images.isNotEmpty && catImages[exp.category]!.length < 2) {
+      catImages[exp.category]!.add(exp.images.first);
+    }
+  }
+
+  // Villes uniques
+  final cities = <String>{};
+  final cityImages = <String, List<String>>{};
+  for (final exp in experiences) {
+    if (cities.add(exp.city)) {
+      cityImages[exp.city] = [];
+    }
+    if (exp.images.isNotEmpty && cityImages[exp.city]!.isEmpty) {
+      cityImages[exp.city]!.add(exp.images.first);
+    }
+  }
+
+  return [
+    OnboardingQuestion(
+      id: 'interests',
+      question: "Quel type d'expérience t'intéresse ?",
+      multiSelect: true,
+      options: categories.map((cat) {
+        final label = cat[0].toUpperCase() + cat.substring(1);
+        return OnboardingOption(
+          label: label,
+          value: cat,
+          images: catImages[cat]!.take(2).toList(),
+        );
+      }).toList(),
+    ),
+    OnboardingQuestion(
+      id: 'city',
+      question: "Quelle région t'attire le plus ?",
+      multiSelect: false,
+      options: [
+        ...cities.map((city) => OnboardingOption(
+          label: city,
+          value: city,
+          images: cityImages[city]!.take(1).toList(),
+        )),
+        const OnboardingOption(label: 'Toutes les régions', value: 'all', images: []),
+      ],
+    ),
+  ];
+}
+
+/// Bottom sheet auto-ouvert à la première visite.
+/// Utilise les vraies expériences de la base pour proposer les choix.
 class OnboardingSheet extends StatefulWidget {
+  final List<Experience> experiences;
   final void Function(List<String> interests, String? city) onComplete;
-  const OnboardingSheet({super.key, required this.onComplete});
+
+  const OnboardingSheet({super.key, required this.experiences, required this.onComplete});
 
   @override
   State<OnboardingSheet> createState() => _OnboardingSheetState();
@@ -20,6 +94,13 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
   int _step = 0;
   final Set<String> _selectedInterests = {};
   String? _selectedCity;
+  late List<OnboardingQuestion> _questions;
+
+  @override
+  void initState() {
+    super.initState();
+    _questions = _buildQuestions(widget.experiences);
+  }
 
   void _handleOptionTap(OnboardingOption option, bool multiSelect) {
     setState(() {
@@ -36,7 +117,7 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
   }
 
   void _next() {
-    if (_step < onboardingQuestions.length - 1) {
+    if (_step < _questions.length - 1) {
       setState(() => _step++);
     } else {
       widget.onComplete(_selectedInterests.toList(), _selectedCity);
@@ -45,11 +126,25 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (_questions.isEmpty) {
+      return Container(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.dark ? AppColors.darkSurface : AppColors.lightSurface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        child: const Padding(
+          padding: EdgeInsets.all(40),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final question = onboardingQuestions[_step];
+    final question = _questions[_step];
     final canProceed = question.multiSelect ? _selectedInterests.isNotEmpty : _selectedCity != null;
 
     return Container(
@@ -66,12 +161,12 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
             ),
             const SizedBox(height: 20),
             Row(
-              children: List.generate(onboardingQuestions.length, (i) {
+              children: List.generate(_questions.length, (i) {
                 final active = i <= _step;
                 return Expanded(
                   child: Container(
                     height: 3,
-                    margin: EdgeInsets.only(right: i == onboardingQuestions.length - 1 ? 0 : 6),
+                    margin: EdgeInsets.only(right: i == _questions.length - 1 ? 0 : 6),
                     decoration: BoxDecoration(color: active ? AppColors.accentBlue : (isDark ? AppColors.darkBorder : AppColors.lightBorder), borderRadius: BorderRadius.circular(2)),
                   ),
                 );
@@ -99,7 +194,7 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: canProceed ? _next : null,
-                child: Text(_step == onboardingQuestions.length - 1 ? 'Voir mes suggestions' : 'Continuer'),
+                child: Text(_step == _questions.length - 1 ? 'Voir mes suggestions' : 'Continuer'),
               ),
             ),
           ],
@@ -126,6 +221,7 @@ class _OnboardingOptionCardState extends State<_OnboardingOptionCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hasImages = widget.option.images.isNotEmpty;
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -138,19 +234,22 @@ class _OnboardingOptionCardState extends State<_OnboardingOptionCard> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GestureDetector(
-              onHorizontalDragEnd: (details) {
-                if (widget.option.images.length < 2) return;
-                setState(() {
-                  if ((details.primaryVelocity ?? 0) < 0) {
-                    _imageIndex = (_imageIndex + 1) % widget.option.images.length;
-                  } else if ((details.primaryVelocity ?? 0) > 0) {
-                    _imageIndex = (_imageIndex - 1 + widget.option.images.length) % widget.option.images.length;
-                  }
-                });
-              },
-              child: CachedNetworkImage(imageUrl: widget.option.images[_imageIndex], fit: BoxFit.cover, placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero)),
-            ),
+            if (hasImages)
+              GestureDetector(
+                onHorizontalDragEnd: (details) {
+                  if (widget.option.images.length < 2) return;
+                  setState(() {
+                    if ((details.primaryVelocity ?? 0) < 0) {
+                      _imageIndex = (_imageIndex + 1) % widget.option.images.length;
+                    } else if ((details.primaryVelocity ?? 0) > 0) {
+                      _imageIndex = (_imageIndex - 1 + widget.option.images.length) % widget.option.images.length;
+                    }
+                  });
+                },
+                child: CachedNetworkImage(imageUrl: widget.option.images[_imageIndex], fit: BoxFit.cover, placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero)),
+              )
+            else
+              Container(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
             Container(
               decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black45], stops: [0.5, 1.0])),
             ),

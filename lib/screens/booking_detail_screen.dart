@@ -3,7 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/booking.dart';
+import '../models/payment_method.dart';
 import '../providers/bookings_provider.dart';
+import '../providers/messaging_provider.dart';
+import '../providers/auth_provider.dart';
+import '../providers/experiences_provider.dart';
+import 'chat_screen.dart';
+import 'conversations_screen.dart';
 
 class BookingDetailScreen extends ConsumerWidget {
   final Booking booking;
@@ -33,6 +39,33 @@ class BookingDetailScreen extends ConsumerWidget {
       navigator.pop();
     } catch (e) {
       scaffoldMessenger.showSnackBar(SnackBar(content: Text('Erreur : $e')));
+    }
+  }
+
+  Future<void> _openChat(BuildContext context, WidgetRef ref) async {
+    final userId = ref.read(authProvider).user?.id;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connecte-toi pour discuter avec l\'artisan.')));
+      return;
+    }
+    final experiences = ref.read(experiencesProvider).valueOrNull ?? [];
+    final exp = experiences.where((e) => e.id == booking.experienceId).firstOrNull;
+    if (exp == null || exp.guideId.isEmpty) {
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ConversationsScreen()));
+      return;
+    }
+    try {
+      final conversation = await ref.read(createConversationProvider).call(
+        bookingId: booking.id,
+        experienceId: booking.experienceId,
+        experienceTitle: booking.experienceTitle,
+        participantOne: userId,
+        participantTwo: exp.guideId,
+      );
+      if (!context.mounted) return;
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(conversation: conversation)));
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
     }
   }
 
@@ -70,8 +103,10 @@ class BookingDetailScreen extends ConsumerWidget {
                 _Row(label: 'Téléphone', value: booking.phone, ink: ink, inkSoft: inkSoft),
                 _Row(label: 'Date', value: DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), ink: ink, inkSoft: inkSoft),
                 _Row(label: 'Participants', value: '${booking.participants}', ink: ink, inkSoft: inkSoft),
+                if (booking.paymentMethod != null) _Row(label: 'Paiement', value: booking.paymentMethod!.label, ink: ink, inkSoft: inkSoft),
+                if (booking.paymentStatus != null) _Row(label: 'Statut paiement', value: booking.paymentStatus!.label, ink: ink, inkSoft: inkSoft),
                 if (booking.note != null && booking.note!.isNotEmpty)
-                  _Row(label: 'Note / Demande', value: booking.note!, ink: ink, inkSoft: inkSoft),
+                  _Row(label: 'Note', value: booking.note!, ink: ink, inkSoft: inkSoft),
                 const Divider(height: 24),
                 _Row(label: 'Total', value: '${booking.totalFcfa} FCFA', ink: ink, inkSoft: inkSoft, bold: true),
                 _Row(label: 'Statut', value: booking.status.toUpperCase(), ink: booking.status == 'annulée' ? Colors.red : Colors.green, inkSoft: inkSoft, bold: true),
@@ -85,6 +120,13 @@ class BookingDetailScreen extends ConsumerWidget {
               onPressed: () => _cancel(context, ref),
               child: const Text('Annuler la réservation'),
             ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            icon: const Icon(Icons.chat_outlined, size: 18),
+            onPressed: () => _openChat(context, ref),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentBlue, foregroundColor: Colors.white),
+            label: const Text('Contacter l\'artisan'),
+          ),
         ],
       ),
     );

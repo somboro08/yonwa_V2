@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
+import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import 'edit_profile_screen.dart';
 import 'favorites_screen.dart';
@@ -33,7 +34,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 14),
               Text('Connecte-toi pour accéder à ton profil', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 18),
-              ElevatedButton(onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AuthSheet()), child: const Text('Se connecter')),
+              ElevatedButton(onPressed: () => showAdaptiveSheet(context: context, builder: (context) => const AuthSheet()), child: const Text('Se connecter')),
             ],
           ),
         ),
@@ -47,92 +48,101 @@ class ProfileScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Row(
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: AppColors.accentBlue,
-              backgroundImage: profile?.avatarUrl != null && profile!.avatarUrl!.isNotEmpty
-                  ? NetworkImage(profile.avatarUrl!)
-                  : null,
-              child: profile?.avatarUrl == null || profile!.avatarUrl!.isEmpty
-                  ? Text(
-                      displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600),
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(displayName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink)),
-                  Text(email, style: TextStyle(fontSize: 12, color: inkSoft)),
-                  if (profile?.isArtisan == true) ...[
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentBlue.withOpacity(0.12),
-                        borderRadius: BorderRadius.circular(12),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: AppColors.accentBlue,
+                      backgroundImage: profile?.avatarUrl != null && profile!.avatarUrl!.isNotEmpty
+                          ? NetworkImage(profile.avatarUrl!)
+                          : null,
+                      child: profile?.avatarUrl == null || profile!.avatarUrl!.isEmpty
+                          ? Text(
+                              displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
+                              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(displayName, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink)),
+                          Text(email, style: TextStyle(fontSize: 12, color: inkSoft)),
+                          if (profile?.isArtisan == true) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.accentBlue.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Text('Artisan / Guide', style: TextStyle(color: AppColors.accentBlue, fontSize: 10, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ],
                       ),
-                      child: const Text('Artisan / Guide', style: TextStyle(color: AppColors.accentBlue, fontSize: 10, fontWeight: FontWeight.bold)),
+                    ),
+                    IconButton(
+                      icon: const HugeIcon(icon: HugeIcons.strokeRoundedEdit02, color: AppColors.accentBlue, size: 20),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                      ),
                     ),
                   ],
-                ],
-              ),
-            ),
-            IconButton(
-              icon: const HugeIcon(icon: HugeIcons.strokeRoundedEdit02, color: AppColors.accentBlue, size: 20),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const EditProfileScreen()),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 28),
-        _SettingsTile(
-          icon: themeMode == ThemeMode.dark ? HugeIcons.strokeRoundedSun01 : HugeIcons.strokeRoundedMoon02,
-          label: themeMode == ThemeMode.dark ? 'Passer en mode clair' : 'Passer en mode sombre',
-          ink: ink,
-          border: border,
-          onTap: () => ref.read(themeProvider.notifier).toggle(),
-        ),
-        _SettingsTile(
-          icon: HugeIcons.strokeRoundedFavourite,
-          label: 'Mes favoris',
-          ink: ink,
-          border: border,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => FavoritesScreen(
-                onExperienceTap: (exp) => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => ExperienceDetailScreen(experience: exp)),
                 ),
-              ),
+                const SizedBox(height: 28),
+                _SettingsTile(
+                  icon: themeMode == ThemeMode.dark ? HugeIcons.strokeRoundedSun01 : HugeIcons.strokeRoundedMoon02,
+                  label: themeMode == ThemeMode.dark ? 'Passer en mode clair' : 'Passer en mode sombre',
+                  ink: ink,
+                  border: border,
+                  onTap: () => ref.read(themeProvider.notifier).toggle(),
+                ),
+                _SettingsTile(
+                  icon: HugeIcons.strokeRoundedFavourite,
+                  label: 'Mes favoris',
+                  ink: ink,
+                  border: border,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => FavoritesScreen(
+                        onExperienceTap: (exp) => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => ExperienceDetailScreen(experience: exp)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (profile?.isArtisan == true)
+                  _SettingsTile(
+                    icon: HugeIcons.strokeRoundedAddCircle,
+                    label: 'Publier une expérience',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PublishExperienceScreen()),
+                    ),
+                  ),
+                _SettingsTile(icon: HugeIcons.strokeRoundedNotification01, label: 'Notifications', ink: ink, border: border, onTap: () {}),
+                _SettingsTile(icon: HugeIcons.strokeRoundedHelpCircle, label: 'Aide & support', ink: ink, border: border, onTap: () {}),
+                const SizedBox(height: 16),
+                _SettingsTile(
+                  icon: HugeIcons.strokeRoundedLogout01,
+                  label: 'Déconnexion',
+                  ink: AppColors.danger,
+                  border: border,
+                  onTap: () => ref.read(authProvider.notifier).signOut(),
+                ),
+              ],
             ),
           ),
-        ),
-        if (profile?.isArtisan == true)
-          _SettingsTile(
-            icon: HugeIcons.strokeRoundedAddCircle,
-            label: 'Publier une expérience',
-            ink: AppColors.accentBlue,
-            border: border,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PublishExperienceScreen()),
-            ),
-          ),
-        _SettingsTile(icon: HugeIcons.strokeRoundedNotification01, label: 'Notifications', ink: ink, border: border, onTap: () {}),
-        _SettingsTile(icon: HugeIcons.strokeRoundedHelpCircle, label: 'Aide & support', ink: ink, border: border, onTap: () {}),
-        const SizedBox(height: 16),
-        _SettingsTile(
-          icon: HugeIcons.strokeRoundedLogout01,
-          label: 'Déconnexion',
-          ink: AppColors.danger,
-          border: border,
-          onTap: () => ref.read(authProvider.notifier).signOut(),
         ),
       ],
     );

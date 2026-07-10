@@ -6,6 +6,7 @@ import '../core/constants/app_colors.dart';
 import '../models/booking.dart';
 import '../providers/auth_provider.dart';
 import '../providers/bookings_provider.dart';
+import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import 'booking_detail_screen.dart';
 
@@ -52,7 +53,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
               const SizedBox(height: 14),
               Text('Connecte-toi pour voir tes réservations', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 18),
-              ElevatedButton(onPressed: () => showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: Colors.transparent, builder: (context) => const AuthSheet()), child: const Text('Se connecter')),
+              ElevatedButton(onPressed: () => showAdaptiveSheet(context: context, builder: (context) => const AuthSheet()), child: const Text('Se connecter')),
             ],
           ),
         ),
@@ -85,15 +86,20 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
             ],
           ),
         Expanded(
-          child: isArtisan && _tabController != null
-              ? TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _UserBookingsList(ref: ref),
-                    _ArtisanBookingsList(ref: ref),
-                  ],
-                )
-              : _UserBookingsList(ref: ref),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: isArtisan && _tabController != null
+                  ? TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _UserBookingsList(ref: ref),
+                        _ArtisanBookingsList(ref: ref),
+                      ],
+                    )
+                  : _UserBookingsList(ref: ref),
+            ),
+          ),
         ),
       ],
     );
