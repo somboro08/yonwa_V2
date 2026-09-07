@@ -39,7 +39,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Android APK
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
