@@ -41,16 +41,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build Android APK
-        run: flutter build apk --release --android-skip-build-dependency-validation
+      - name: Build Android APK (split by ABI)
+        run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
 
-      - name: Upload APK to Supabase Storage
+      - name: Upload APK (arm64-v8a) to Supabase Storage
         run: |
+          APK_PATH="build/app/outputs/flutter-apk/app-release-arm64-v8a.apk"
+          echo "📦 APK size: $(du -sh $APK_PATH | cut -f1)"
           curl -s -X POST \
             "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release.apk" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE }}" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
-            --data-binary @build/app/outputs/flutter-apk/app-release.apk
+            --data-binary @$APK_PATH
           echo "✅ APK uploaded to Supabase Storage!"
           echo "🔗 Download URL: ${{ secrets.SUPABASE_URL }}/storage/v1/object/public/releases/app-release.apk"
