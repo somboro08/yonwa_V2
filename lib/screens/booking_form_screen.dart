@@ -6,7 +6,9 @@ import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../models/booking.dart';
 import '../models/payment_method.dart';
+import '../models/time_slot.dart';
 import '../providers/bookings_provider.dart';
+import '../widgets/slot_picker_sheet.dart';
 
 class BookingFormScreen extends ConsumerStatefulWidget {
   final Experience experience;
@@ -25,10 +27,42 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   PaymentMethod _paymentMethod = PaymentMethod.cash;
   bool _isSubmitting = false;
   String? _error;
+  TimeSlot? _selectedSlot;
 
   Future<void> _pickDate() async {
     final picked = await showDatePicker(context: context, initialDate: DateTime.now().add(const Duration(days: 2)), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
-    if (picked != null) setState(() => _selectedDate = picked);
+    if (picked != null) setState(() {
+      _selectedDate = picked;
+      _selectedSlot = null;
+    });
+  }
+
+  void _openSlotPicker() {
+    if (_selectedDate == null) {
+      setState(() => _error = 'Choisis d\'abord une date.');
+      return;
+    }
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => SlotPickerSheet(
+        artisanId: widget.experience.guideId,
+        experienceId: widget.experience.id,
+        selectedDate: _selectedDate!,
+        onSlotSelected: (slot) {
+          setState(() {
+            _selectedSlot = slot;
+            _error = null;
+          });
+        },
+        onNoSlotSelected: () {
+          setState(() {
+            _selectedSlot = null;
+          });
+        },
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -44,13 +78,26 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
     });
 
     try {
+      // Si un créneau est sélectionné, combiner date + heure du créneau
+      DateTime bookingDate = _selectedDate!;
+      if (_selectedSlot != null) {
+        final parts = _selectedSlot!.startTime.split(':');
+        bookingDate = DateTime(
+          _selectedDate!.year, _selectedDate!.month, _selectedDate!.day,
+          int.parse(parts[0]), int.parse(parts[1]),
+        );
+      }
+
       final booking = await ref.read(bookingsProvider.notifier).createBooking(
             experience: widget.experience,
             fullName: _nameController.text.trim(),
             phone: _phoneController.text.trim(),
             participants: _participants,
-            date: _selectedDate!,
+            date: bookingDate,
             paymentMethod: _paymentMethod,
+            timeSlotId: _selectedSlot?.id,
+            slotStartTime: _selectedSlot?.startTime,
+            slotEndTime: _selectedSlot?.endTime,
           );
       if (!mounted) return;
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => BookingReceiptScreen(booking: booking)));
@@ -135,6 +182,35 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 ),
               ),
             ),
+            if (widget.experience.guideId.isNotEmpty && _selectedDate != null) ...[
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: _openSlotPicker,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: _selectedSlot != null ? AppColors.accentBlue : border),
+                    borderRadius: BorderRadius.circular(12),
+                    color: _selectedSlot != null ? AppColors.accentBlue.withValues(alpha: 0.06) : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.access_time, color: _selectedSlot != null ? AppColors.accentBlue : inkSoft, size: 18),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _selectedSlot != null
+                              ? '${_selectedSlot!.startTime} — ${_selectedSlot!.endTime}${_selectedSlot!.title != null ? ' (${_selectedSlot!.title})' : ''}'
+                              : 'Choisir un créneau horaire',
+                          style: TextStyle(fontSize: 14, color: _selectedSlot != null ? AppColors.accentBlue : inkSoft, fontWeight: _selectedSlot != null ? FontWeight.w600 : FontWeight.normal),
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: inkSoft, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Text('Nombre de participants', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500, color: ink)),
             const SizedBox(height: 10),
@@ -260,6 +336,8 @@ class BookingReceiptScreen extends StatelessWidget {
                     _ReceiptRow(label: 'Nom', value: booking.fullName, ink: ink, inkSoft: inkSoft),
                     _ReceiptRow(label: 'Téléphone', value: booking.phone, ink: ink, inkSoft: inkSoft),
                     _ReceiptRow(label: 'Date', value: DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), ink: ink, inkSoft: inkSoft),
+                    if (booking.slotStartTime != null)
+                      _ReceiptRow(label: 'Créneau', value: '${booking.slotStartTime} — ${booking.slotEndTime ?? ""}', ink: ink, inkSoft: inkSoft),
                     _ReceiptRow(label: 'Participants', value: '${booking.participants}', ink: ink, inkSoft: inkSoft),
                     if (booking.paymentMethod != null) _ReceiptRow(label: 'Paiement', value: booking.paymentMethod!.label, ink: ink, inkSoft: inkSoft),
                     Divider(color: border, height: 28),

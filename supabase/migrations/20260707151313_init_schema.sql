@@ -108,6 +108,8 @@ create table if not exists bookings (
   date timestamptz not null,
   total_fcfa integer not null,
   status text not null default 'confirmée',
+  payment_method text,
+  payment_status text default 'pending',
   note text,
   created_at timestamptz default now()
 );
@@ -268,3 +270,81 @@ create policy if not exists "Upload experience-images"
   on storage.objects for insert with check (
     bucket_id = 'experience-images' and auth.role() = 'authenticated'
   );
+
+-- ─────────────────────────────────────────────────────────────
+-- RPC : créer une réservation (contourne RLS)
+-- ─────────────────────────────────────────────────────────────
+create or replace function public.create_booking(
+  p_experience_id uuid,
+  p_experience_title text,
+  p_experience_image_url text default null,
+  p_user_id uuid,
+  p_full_name text,
+  p_phone text,
+  p_participants integer default 1,
+  p_date timestamptz,
+  p_total_fcfa integer,
+  p_status text default 'en attente',
+  p_payment_method text default null,
+  p_payment_status text default 'pending',
+  p_note text default null
+)
+returns jsonb
+language plpgsql security definer
+as $$
+declare
+  result jsonb;
+begin
+  insert into public.bookings (
+    experience_id, experience_title, experience_image_url,
+    user_id, full_name, phone, participants,
+    date, total_fcfa, status, payment_method, payment_status, note
+  ) values (
+    p_experience_id, p_experience_title, p_experience_image_url,
+    p_user_id, p_full_name, p_phone, p_participants,
+    p_date, p_total_fcfa, p_status, p_payment_method, p_payment_status, p_note
+  )
+  returning to_jsonb(bookings.*) into result;
+  return result;
+end;
+$$;
+
+-- ─────────────────────────────────────────────────────────────
+-- CHAT (VOYAGEUR <-> ARTISAN)
+-- ─────────────────────────────────────────────────────────────
+create table if not exists conversations (
+  id uuid primary key default uuid_generate_v4(),
+  booking_id uuid references bookings(id),
+  experience_id uuid references experiences(id),
+  experience_title text not null,
+  participant_one uuid references auth.users(id) not null,
+  participant_two uuid references auth.users(id) not null,
+  participant_two_name text,
+  participant_two_avatar text,
+  last_message text,
+  last_message_at timestamptz,
+  created_at timestamptz default now()
+);
+
+create table if not exists messages (
+  id uuid primary key default uuid_generate_v4(),
+  conversation_id uuid references conversations(id) on delete cascade,
+  sender_id uuid references auth.users(id) not null,
+  content text not null,
+  created_at timestamptz default now()
+);
+
+alter table conversations enable row level security;
+alter table messages enable row level security;
+
+create policy if not exists "Un utilisateur voit ses conversations" on conversations for select using (auth.uid() = participant_one or auth.uid() = participant_two);
+create policy if not exists "Un utilisateur insère une conversation" on conversations for insert with check (auth.uid() = participant_one or auth.uid() = participant_two);
+create policy if not exists "Un utilisateur met à jour une conversation" on conversations for update using (auth.uid() = participant_one or auth.uid() = participant_two);
+
+create policy if not exists "Un utilisateur voit les messages de ses conversations" on messages for select using (
+  exists (select 1 from conversations c where c.id = messages.conversation_id and (c.participant_one = auth.uid() or c.participant_two = auth.uid()))
+);
+create policy if not exists "Un utilisateur envoie un message" on messages for insert with check (auth.uid() = sender_id);
+
+create index if not exists idx_conversations_participants on conversations(participant_one, participant_two);
+create index if not exists idx_messages_conversation on messages(conversation_id);

@@ -194,4 +194,7 @@ La différence entre une bonne application et une application qui **change des v
 
 ---
 
-C'est mon avis honnête et professionnel. Votre projet est sur la bonne voie, mais il a besoin d'âme pour devenir véritablement révolutionnaire.
+C'est mon avis honnête et professionnel. Votre projet est sur la bonne voie, mais il a besoin d'âme pour devenir véritablement révolutionnairegri
+
+
+griot : 

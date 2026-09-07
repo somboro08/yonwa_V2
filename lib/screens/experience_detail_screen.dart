@@ -22,6 +22,7 @@ import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import '../widgets/ai_assistant_sheet.dart';
 import 'booking_form_screen.dart';
+import 'buy_ticket_screen.dart';
 import 'artisan_profile_screen.dart';
 import '../widgets/video_swipe_viewer.dart';
 import 'chat_screen.dart';
@@ -607,9 +608,9 @@ class _ExperienceDetailScreenState extends ConsumerState<ExperienceDetailScreen>
                         width: 160,
                         child: ElevatedButton(
                           onPressed: () => _requireAuthThen(() {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BookingFormScreen(experience: exp)));
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => BuyTicketScreen(experience: exp)));
                           }),
-                          child: const Text('Réserver'),
+                          child: const Text('Acheter un ticket'),
                         ),
                       ),
                     ],

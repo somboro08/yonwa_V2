@@ -46,7 +46,7 @@ jobs:
 
       - name: Upload APK (arm64-v8a) to Supabase Storage
         run: |
-          APK_PATH="build/app/outputs/flutter-apk/app-release-arm64-v8a.apk"
+          APK_PATH=$(find build/app/outputs/flutter-apk -name "*arm64-v8a*.apk" | head -n 1)
           echo "📦 APK size: $(du -sh $APK_PATH | cut -f1)"
           curl -s -X POST \
             "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release.apk" \

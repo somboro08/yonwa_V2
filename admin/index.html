@@ -12,1154 +12,7 @@
   
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --canvas: #FBFBFA;
-      --surface: #FFFFFF;
-      --border: #EAEAEA;
-      --border-muted: rgba(0, 0, 0, 0.04);
-      --text-primary: #111111;
-      --text-secondary: #787774;
-      --text-muted: #A0A09E;
-
-      /* Desaturated Pastel Palette */
-      --pastel-red-bg: #FDEBEC;
-      --pastel-red-fg: #9F2F2D;
-      --pastel-blue-bg: #E1F3FE;
-      --pastel-blue-fg: #1F6C9F;
-      --pastel-green-bg: #EDF3EC;
-      --pastel-green-fg: #346538;
-      --pastel-yellow-bg: #FBF3DB;
-      --pastel-yellow-fg: #956400;
-
-      --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-serif: 'Jost', Georgia, serif;
-      --font-mono: 'Geist Mono', SFMono-Regular, monospace;
-    }
-
-    html {
-      font-size: 14px;
-      background-color: var(--canvas);
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--canvas);
-      color: var(--text-primary);
-      display: flex;
-      min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Ambient soft background gradient */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 80% 10%, rgba(245, 230, 220, 0.15) 0%, transparent 60%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 3px;
-    }
-
-    /* SIDEBAR */
-    .sidebar {
-      width: 240px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 32px 0;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      z-index: 80;
-    }
-
-    .sidebar-brand {
-      padding: 0 24px;
-      margin-bottom: 40px;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
-    .brand-title {
-      font-family: var(--font-serif);
-      font-size: 28px;
-      font-weight: 400;
-      color: var(--text-primary);
-    }
-
-    .brand-sub {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      flex: 1;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
-      padding: 10px 24px;
-      background: transparent;
-      border: none;
-      border-left: 2px solid transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: left;
-    }
-
-    .nav-item:hover {
-      background: #FAF9F6;
-      color: var(--text-primary);
-    }
-
-    .nav-item.active {
-      background: #F4F3F0;
-      color: var(--text-primary);
-      border-left-color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .nav-icon {
-      width: 16px;
-      height: 16px;
-      stroke-width: 2;
-      color: inherit;
-    }
-
-    .nav-item kbd {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      padding: 2px 5px;
-      background: #FAF9F6;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      margin-left: auto;
-      color: var(--text-secondary);
-    }
-
-    .sidebar-user {
-      padding: 24px;
-      border-top: 1px solid var(--border);
-      margin-top: auto;
-    }
-
-    .sidebar-user .email {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-      word-break: break-all;
-    }
-
-    .btn-logout {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--pastel-red-bg);
-      color: var(--pastel-red-fg);
-      border: 1px solid rgba(159, 47, 45, 0.1);
-      border-radius: 4px;
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .btn-logout:hover {
-      background: #FADBD9;
-    }
-
-    /* MAIN */
-    .main {
-      flex: 1;
-      padding: 64px 80px 160px 80px;
-      box-sizing: border-box;
-      z-index: 10;
-    }
-
-    .main-content-inner {
-      max-width: 1000px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .section-header {
-      margin-bottom: 40px;
-    }
-
-    .section-header h1 {
-      font-family: var(--font-serif);
-      font-size: 40px;
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-
-    .section-header .subtitle {
-      font-family: var(--font-sans);
-      font-size: 14px;
-      color: var(--text-secondary);
-    }
-
-    /* CARDS */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-      overflow: hidden;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card-header h2 {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 400;
-      color: var(--text-primary);
-    }
-
-    .card-body {
-      padding: 24px;
-    }
-
-    /* BENTO BOX STATS */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 24px 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.2s ease;
-    }
-
-    .stat-card:hover {
-      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-    }
-
-    .stat-card .num {
-      font-family: var(--font-serif);
-      font-size: 48px;
-      color: var(--text-primary);
-      line-height: 1;
-    }
-
-    .stat-card .label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-top: 8px;
-    }
-
-    /* TABLES */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    th {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      background: #FAF9F6;
-    }
-
-    tr {
-      transition: background-color 0.15s ease;
-    }
-
-    tr:hover td {
-      background-color: #FAFBF9;
-    }
-
-    .table-img {
-      width: 48px;
-      height: 48px;
-      border-radius: 4px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-
-    /* BADGES */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 9999px;
-      font-family: var(--font-sans);
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .badge-blue {
-      background: var(--pastel-blue-bg);
-      color: var(--pastel-blue-fg);
-    }
-
-    .badge-green {
-      background: var(--pastel-green-bg);
-      color: var(--pastel-green-fg);
-    }
-
-    .badge-red {
-      background: var(--pastel-red-bg);
-      color: var(--pastel-red-fg);
-    }
-
-    .badge-yellow {
-      background: var(--pastel-yellow-bg);
-      color: var(--pastel-yellow-fg);
-    }
-
-    /* BUTTONS */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px 16px;
-      border: 1px solid transparent;
-      border-radius: 4px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-      height: 36px;
-    }
-
-    .btn-primary {
-      background: #111111;
-      color: #FFFFFF;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: #333333;
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background: #FAF9F6;
-    }
-
-    .btn-outline:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    /* ACTION BUTTONS */
-    .order-btns {
-      display: inline-flex;
-      gap: 4px;
-    }
-
-    .order-btns button {
-      width: 26px;
-      height: 26px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--surface);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      color: var(--text-secondary);
-      padding: 0;
-    }
-
-    .order-btns button:hover:not(:disabled) {
-      background: #FAF9F6;
-      color: var(--text-primary);
-    }
-
-    .order-btns button:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    .action-btns {
-      display: inline-flex;
-      gap: 6px;
-    }
-
-    .btn-icon {
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--surface);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      color: var(--text-secondary);
-      padding: 0;
-    }
-
-    .btn-icon:hover {
-      background: #FAF9F6;
-      color: var(--text-primary);
-    }
-
-    .btn-icon.btn-icon-danger:hover {
-      background: var(--pastel-red-bg);
-      color: var(--pastel-red-fg);
-      border-color: rgba(159, 47, 45, 0.15);
-    }
-
-    .btn-icon svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* TOGGLE ACTIVE */
-    .toggle-active {
-      cursor: pointer;
-      width: 34px;
-      height: 18px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      position: relative;
-      background: #F7F6F3;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      padding: 0;
-    }
-
-    .toggle-active.on {
-      background: var(--pastel-green-bg);
-      border-color: rgba(52,101,56,0.15);
-    }
-
-    .toggle-active::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--text-secondary);
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s;
-    }
-
-    .toggle-active.on::after {
-      transform: translateX(16px);
-      background: var(--pastel-green-fg);
-    }
-
-    /* FORMS */
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      color: var(--text-primary);
-      background: var(--surface);
-      transition: border-color 0.15s ease;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-      outline: none;
-      border-color: var(--text-primary);
-    }
-
-    .form-group textarea {
-      resize: vertical;
-      min-height: 80px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    /* MODAL */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 17, 17, 0.2);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 90%;
-      max-width: 500px;
-      max-height: 90vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .modal-chrome {
-      background: #FAF9F6;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .chrome-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #EAEAEA;
-    }
-
-    .chrome-title {
-      margin-left: auto;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .modal-content {
-      padding: 32px;
-      overflow-y: auto;
-    }
-
-    .modal-content h3 {
-      font-family: var(--font-serif);
-      font-size: 24px;
-      font-weight: 400;
-      margin-bottom: 24px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    /* TOAST */
-    .toast {
-      position: fixed;
-      bottom: 48px;
-      right: 48px;
-      padding: 12px 20px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 500;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 2000;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .toast.success {
-      background: var(--pastel-green-bg);
-      color: var(--pastel-green-fg);
-      border: 1px solid rgba(52, 101, 56, 0.15);
-    }
-
-    .toast.error {
-      background: var(--pastel-red-bg);
-      color: var(--pastel-red-fg);
-      border: 1px solid rgba(159, 47, 45, 0.15);
-    }
-
-    /* LOGIN SCREEN */
-    .login-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: var(--canvas);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .login-screen.open {
-      display: flex;
-    }
-
-    .login-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      width: 380px;
-      max-width: 90vw;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-      overflow: hidden;
-    }
-
-    .login-box h2 {
-      font-family: var(--font-serif);
-      font-size: 32px;
-      font-weight: 400;
-      margin-bottom: 8px;
-      letter-spacing: -0.02em;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .error-msg {
-      display: none;
-      padding: 10px 14px;
-      background: var(--pastel-red-bg);
-      color: var(--pastel-red-fg);
-      border: 1px solid rgba(159, 47, 45, 0.15);
-      border-radius: 4px;
-      font-size: 12px;
-      margin-bottom: 16px;
-    }
-
-    /* LOADING & SPINNER */
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--border);
-      border-top-color: var(--text-primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    .empty {
-      text-align: center;
-      padding: 40px;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    /* SYSTEM CONSOLE (DEBUG DRAWER) */
-    #debugDrawer {
-      position: fixed;
-      bottom: 0;
-      left: 240px;
-      right: 0;
-      background: #FFFFFF;
-      border-top: 1px solid var(--border);
-      z-index: 900;
-      display: flex;
-      flex-direction: column;
-      transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #debugDrawer.collapsed {
-      height: 32px !important;
-    }
-
-    #debugDrawerHeader {
-      background: #FAF9F6;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    #debugDrawerHeader .chrome-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    #debugDrawerHeader .chrome-title {
-      font-family: var(--font-mono);
-      font-size: 9px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-left: 12px;
-    }
-
-    #debugDrawerHeader .collapse-btn {
-      margin-left: auto;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-secondary);
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #debugLog {
-      flex: 1;
-      background: #FFFFFF;
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 12px 16px;
-      overflow-y: auto;
-      line-height: 1.5;
-    }
-
-    #debugLog div {
-      border-bottom: 1px solid rgba(0, 0, 0, 0.02);
-      padding: 3px 0;
-    }
-
-    #debugLog .log-time {
-      color: var(--text-muted);
-      margin-right: 8px;
-    }
-
-    /* REVEAL & STAGGER ANIMATIONS */
-    .reveal {
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
-    }
-
-    .reveal-active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stagger-item {
-      opacity: 0;
-      transform: translateY(8px);
-      animation: staggerFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes staggerFadeIn {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* MICROSOFT STORE GRID & CARDS LAYOUT FOR YONVA ADMIN */
-    .store-carousel-title {
-      font-family: var(--font-sans);
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin: 24px 0 12px 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .store-carousel {
-      display: flex;
-      gap: 16px;
-      overflow-x: auto;
-      padding: 4px 4px 16px 4px;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    .store-carousel::-webkit-scrollbar {
-      height: 4px;
-    }
-    .store-carousel::-webkit-scrollbar-thumb {
-      background: var(--border-muted);
-      border-radius: 2px;
-    }
-    
-    .slide-card-visual {
-      flex: 0 0 280px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.01);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .slide-card-visual:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-    }
-    .slide-card-media {
-      height: 140px;
-      position: relative;
-      background: #EAEAEA;
-    }
-    .slide-card-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .slide-card-tag {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(0,0,0,0.6);
-      color: #FFF;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 12px;
-    }
-    .slide-card-content {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .slide-card-content h3 {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text-primary);
-    }
-    .slide-card-content p {
-      font-size: 12px;
-      color: var(--text-secondary);
-      flex: 1;
-      margin-bottom: 12px;
-    }
-    .slide-card-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-    
-    .store-grid-columns {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      margin-top: 16px;
-    }
-    @media (min-width: 992px) {
-      .store-grid-columns {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    
-    .store-column-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
-    }
-    .store-column-card h2 {
-      font-family: var(--font-sans);
-      font-size: 15px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-      color: var(--text-primary);
-    }
-    .store-column-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    
-    .store-row-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-    .store-row-item:hover {
-      background-color: #FAFBF9;
-      border-color: var(--border);
-    }
-    .store-row-img {
-      width: 54px;
-      height: 54px;
-      border-radius: 6px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
-    .store-row-details {
-      flex: 1;
-      min-width: 0;
-    }
-    .store-row-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .store-row-sub {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .store-row-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .modal {
-      max-width: 780px;
-      width: 92%;
-    }
-    .modal-split-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-    @media (min-width: 768px) {
-      .modal-split-layout {
-        grid-template-columns: 1fr 1.2fr;
-      }
-    }
-    .modal-left-column {
-      border-right: none;
-      padding-right: 0;
-    }
-    @media (min-width: 768px) {
-      .modal-left-column {
-        border-right: 1px solid var(--border);
-        padding-right: 24px;
-      }
-    }
-    
-    .image-drag-area {
-      border: 1.5px dashed var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      text-align: center;
-      background: #FAFBF9;
-      transition: background 0.15s;
-    }
-    .image-drag-area:hover {
-      background: #F4F5F2;
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 768px) {
-      body {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        flex-direction: row;
-        padding: 12px 0;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        overflow-x: auto;
-        overflow-y: hidden;
-      }
-      .sidebar-brand {
-        margin-bottom: 0;
-        padding: 0 16px;
-        flex-shrink: 0;
-      }
-      .brand-title { font-size: 20px; }
-      .brand-sub { display: none; }
-      .sidebar-nav {
-        flex-direction: row;
-        gap: 0;
-        flex: 1;
-        overflow-x: auto;
-      }
-      .nav-item {
-        width: auto;
-        padding: 8px 16px;
-        border-left: none;
-        border-bottom: 2px solid transparent;
-        white-space: nowrap;
-        font-size: 12.5px;
-      }
-      .nav-item.active {
-        border-left-color: transparent;
-        border-bottom-color: var(--text-primary);
-      }
-      .nav-item kbd { display: none; }
-      .sidebar-user {
-        border-top: none;
-        border-left: 1px solid var(--border);
-        padding: 0 16px;
-        margin-top: 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-shrink: 0;
-      }
-      .sidebar-user .email { margin-bottom: 0; }
-      .btn-logout { width: auto; padding: 6px 12px; font-size: 11px; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
@@ -1228,6 +81,16 @@
       </svg>
       <span>Carousel</span>
       <kbd>3</kbd>
+    </button>
+    <button class="nav-item" data-tab="events">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      <span>Événements</span>
+      <kbd>4</kbd>
     </button>
   </nav>
   <div class="sidebar-user">
@@ -1330,6 +193,48 @@
       <div class="stats-grid" id="slidesStats" style="margin-bottom: 24px;"></div>
       
       <div id="slidesBody" class="store-carousel" style="padding: 4px; overflow-x: auto; display: flex; gap: 16px;"></div>
+    </div>
+
+    <!-- SECTION EVENTS -->
+    <div class="section reveal" id="sectionEvents">
+      <header class="section-header">
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+          <div>
+            <h1>Événements</h1>
+            <p class="subtitle">Gestion des événements culturels et festifs</p>
+          </div>
+          <button class="btn btn-primary" onclick="openEventModal()">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Nouvel événement</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="stats-grid" id="eventsStats" style="margin-bottom: 24px;"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Liste des événements</h2>
+          <span id="eventsCount" style="font-family: var(--font-mono); font-size:11px; color:var(--text-secondary)"></span>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Affiche</th>
+                  <th>Titre</th>
+                  <th>Sous-titre</th>
+                  <th>Date</th>
+                  <th>Actif</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="eventsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -1527,6 +432,110 @@
   </div>
 </div>
 
+<!-- MODAL EVENT -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal reveal" style="max-width: 600px;">
+    <div class="modal-chrome">
+      <div class="chrome-dot"></div>
+      <div class="chrome-dot"></div>
+      <div class="chrome-dot"></div>
+      <span class="chrome-title">Éditeur d'événement</span>
+    </div>
+    <div class="modal-content">
+      <h3 id="eventModalTitle">Nouvel événement</h3>
+      <form id="eventForm" onsubmit="saveEvent(event)">
+        <input type="hidden" id="eventId" />
+        <div class="form-group">
+          <label>Titre</label>
+          <input type="text" id="eventTitle" required placeholder="Ex: Festival Vodoun 2026" />
+        </div>
+        <div class="form-group">
+          <label>Sous-titre</label>
+          <input type="text" id="eventSubtitle" required placeholder="Ex: Célébration des traditions" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="eventDescription" required placeholder="Description détaillée de l'événement..." style="min-height: 100px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Explication (optionnel)</label>
+          <textarea id="eventExplanation" placeholder="Informations complémentaires..." style="min-height: 60px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Date de l'événement</label>
+          <input type="datetime-local" id="eventDate" required />
+        </div>
+        <div class="form-group">
+          <label>Affiche (Image)</label>
+          <div class="image-drag-area">
+            <input type="file" id="eventPosterFile" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+            <button type="button" class="btn btn-outline" onclick="document.getElementById('eventPosterFile').click()">+ Choisir une image</button>
+            <div id="eventPosterPreview" style="margin-top:12px;display:none">
+              <img src="" style="width:100%; max-height: 180px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);" />
+            </div>
+          </div>
+          <span style="font-size:11px;color:var(--text-secondary);margin-top:8px;display:block">Laissez vide pour conserver l'image actuelle (en édition)</span>
+        </div>
+        <div class="form-group">
+          <label>Actif</label>
+          <button type="button" class="toggle-active on" id="eventIsActive" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeEventModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary" id="eventSaveBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EVENT MEDIA -->
+<div class="modal-overlay" id="eventMediaModal">
+  <div class="modal reveal" style="max-width: 600px;">
+    <div class="modal-chrome">
+      <div class="chrome-dot"></div>
+      <div class="chrome-dot"></div>
+      <div class="chrome-dot"></div>
+      <span class="chrome-title">Gestion des médias</span>
+    </div>
+    <div class="modal-content">
+      <h3 id="eventMediaModalTitle">Médias de l'événement</h3>
+      <div class="form-group">
+        <label>Ajouter un média</label>
+        <div class="image-drag-area">
+          <input type="file" id="eventMediaFile" accept="image/jpeg,image/png,image/webp,video/mp4" style="display:none;" />
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('eventMediaFile').click()">+ Choisir un fichier</button>
+          <div id="eventMediaPreview" style="margin-top:12px;display:none">
+            <img id="eventMediaPreviewImg" src="" style="width:100%; max-height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border);" />
+            <video id="eventMediaPreviewVid" src="" controls style="width:100%; max-height: 120px; border-radius: 8px; border: 1px solid var(--border); display:none;"></video>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Titre du média</label>
+          <input type="text" id="eventMediaTitle" placeholder="Titre (optionnel)" />
+        </div>
+        <div class="form-group">
+          <label>Année</label>
+          <input type="number" id="eventMediaYear" placeholder="Ex: 2026" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ordre</label>
+        <input type="number" id="eventMediaOrder" placeholder="0" min="0" style="width: 100px;" />
+      </div>
+      <div style="margin-bottom: 20px;">
+        <button type="button" class="btn btn-primary" id="eventMediaUploadBtn" onclick="uploadEventMedia()" style="width: 100%;">Téléverser</button>
+      </div>
+      <div id="eventMediaList" style="margin-top: 16px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeEventMediaModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -1607,6 +616,7 @@ async function init() {
     if (e.key === '1') switchTab('users');
     if (e.key === '2') switchTab('experiences');
     if (e.key === '3') switchTab('slides');
+    if (e.key === '4') switchTab('events');
   });
 
   // Collapse / Expand system console drawer
@@ -1705,6 +715,7 @@ function onAuth() {
   loadUsers();
   loadExperiences();
   loadSlides();
+  loadEvents();
 }
 
 // ── TABS ───────────────────────────────────────────────────────────────────
@@ -1730,6 +741,7 @@ function switchTab(tab) {
   if (tab === 'slides') loadSlides();
   if (tab === 'users') loadUsers();
   if (tab === 'experiences') loadExperiences();
+  if (tab === 'events') loadEvents();
 }
 
 // ── TOAST ──────────────────────────────────────────────────────────────────
@@ -2277,6 +1289,359 @@ async function moveSlide(id, currentIndex, direction) {
 
   if (err1 || err2) { toast('Erreur de réorganisation', 'error'); return; }
   loadSlides();
+}
+
+// ── EVENTS ─────────────────────────────────────────────────────────────────
+let allEvents = [];
+
+async function loadEvents() {
+  const tbody = document.getElementById('eventsBody');
+  const statsDiv = document.getElementById('eventsStats');
+  tbody.innerHTML = '<tr><td colspan="6"><div class="loading"><div class="spinner"></div>Chargement…</div></td></tr>';
+
+  const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+  if (error) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`;
+    return;
+  }
+
+  allEvents = data || [];
+  document.getElementById('eventsCount').textContent = `${allEvents.length} événements`;
+
+  const activeCount = allEvents.filter(e => e.is_active).length;
+  statsDiv.innerHTML = `
+    <div class="stat-card">
+      <div class="num">${allEvents.length}</div>
+      <div class="label">Total événements</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">${activeCount}</div>
+      <div class="label">Événements actifs</div>
+    </div>
+  `;
+
+  if (allEvents.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty">Aucun événement</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = allEvents.map(e => `
+    <tr>
+      <td>${e.poster_url ? `<img src="${e.poster_url}" style="width:48px;height:48px;border-radius:4px;object-fit:cover;border:1px solid var(--border)" />` : '<span style="color:var(--text-muted)">—</span>'}</td>
+      <td><strong>${e.title || '—'}</strong></td>
+      <td style="color:var(--text-secondary)">${e.subtitle || '—'}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">${e.event_date ? new Date(e.event_date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+      <td><button class="toggle-active ${e.is_active ? 'on' : 'off'}" onclick="toggleEvent('${e.id}', ${e.is_active})"></button></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon" onclick="editEvent('${e.id}')" title="Modifier">${ICON_EDIT}</button>
+          <button class="btn-icon" onclick="openEventMedia('${e.id}', '${(e.title || '').replace(/'/g, "\\'")}')" title="Médias">
+            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          </button>
+          <button class="btn-icon btn-icon-danger" onclick="deleteEvent('${e.id}')" title="Supprimer">${ICON_TRASH}</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  applyStagger('eventsBody');
+  applyStagger('eventsStats');
+}
+
+function openEventModal(data = null) {
+  document.getElementById('eventForm').reset();
+  document.getElementById('eventId').value = '';
+  document.getElementById('eventModalTitle').textContent = 'Nouvel événement';
+  document.getElementById('eventSaveBtn').textContent = 'Créer';
+  document.getElementById('eventPosterPreview').style.display = 'none';
+  document.getElementById('eventIsActive').classList.add('on');
+
+  const modalEl = document.getElementById('eventModal');
+  modalEl.classList.add('open');
+  setTimeout(() => { modalEl.querySelector('.modal').classList.add('reveal-active'); }, 10);
+
+  if (data) {
+    document.getElementById('eventModalTitle').textContent = 'Modifier l\'événement';
+    document.getElementById('eventSaveBtn').textContent = 'Enregistrer';
+    document.getElementById('eventId').value = data.id;
+    document.getElementById('eventTitle').value = data.title || '';
+    document.getElementById('eventSubtitle').value = data.subtitle || '';
+    document.getElementById('eventDescription').value = data.description || '';
+    document.getElementById('eventExplanation').value = data.explanation || '';
+    if (data.event_date) {
+      const d = new Date(data.event_date);
+      document.getElementById('eventDate').value = d.toISOString().slice(0, 16);
+    }
+    if (data.poster_url) {
+      document.getElementById('eventPosterPreview').style.display = 'block';
+      document.getElementById('eventPosterPreview').querySelector('img').src = data.poster_url;
+    }
+    const toggle = document.getElementById('eventIsActive');
+    if (data.is_active) { toggle.classList.add('on'); } else { toggle.classList.remove('on'); }
+  }
+}
+
+function closeEventModal() {
+  const modalEl = document.getElementById('eventModal');
+  modalEl.querySelector('.modal').classList.remove('reveal-active');
+  setTimeout(() => { modalEl.classList.remove('open'); }, 300);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const posterInput = document.getElementById('eventPosterFile');
+  if (posterInput) {
+    posterInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const preview = document.getElementById('eventPosterPreview');
+          preview.style.display = 'block';
+          preview.querySelector('img').src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+  }
+
+  const mediaInput = document.getElementById('eventMediaFile');
+  if (mediaInput) {
+    mediaInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const previewDiv = document.getElementById('eventMediaPreview');
+      const imgEl = document.getElementById('eventMediaPreviewImg');
+      const vidEl = document.getElementById('eventMediaPreviewVid');
+      if (file.type.startsWith('video/')) {
+        imgEl.style.display = 'none';
+        vidEl.style.display = 'block';
+        vidEl.src = URL.createObjectURL(file);
+      } else {
+        vidEl.style.display = 'none';
+        imgEl.style.display = 'block';
+        const reader = new FileReader();
+        reader.onload = (ev) => { imgEl.src = ev.target.result; };
+        reader.readAsDataURL(file);
+      }
+      previewDiv.style.display = 'block';
+    };
+  }
+});
+
+async function saveEvent(e) {
+  e.preventDefault();
+  const id = document.getElementById('eventId').value;
+  const title = document.getElementById('eventTitle').value.trim();
+  const subtitle = document.getElementById('eventSubtitle').value.trim();
+  const description = document.getElementById('eventDescription').value.trim();
+  const explanation = document.getElementById('eventExplanation').value.trim();
+  const eventDate = document.getElementById('eventDate').value;
+  const file = document.getElementById('eventPosterFile').files[0];
+  const isActive = document.getElementById('eventIsActive').classList.contains('on');
+  const isEdit = !!id;
+
+  const btn = document.getElementById('eventSaveBtn');
+  btn.disabled = true;
+  btn.textContent = isEdit ? 'Enregistrement…' : 'Création…';
+
+  try {
+    let posterUrl = isEdit ? null : '';
+
+    if (file) {
+      const ext = file.name.split('.').pop();
+      const fileName = `event_${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabaseClient.storage
+        .from('event-media')
+        .upload(fileName, file, { cacheControl: '3600', upsert: true });
+      if (uploadError) throw new Error(`Upload échoué: ${uploadError.message}`);
+
+      const { data: { publicUrl } } = supabaseClient.storage
+        .from('event-media')
+        .getPublicUrl(fileName);
+      posterUrl = publicUrl;
+    }
+
+    const payload = {
+      title,
+      subtitle,
+      description,
+      explanation,
+      event_date: eventDate ? new Date(eventDate).toISOString() : null,
+      is_active: isActive,
+    };
+    if (posterUrl) payload.poster_url = posterUrl;
+
+    if (isEdit) {
+      const { error } = await supabaseClient.from('events').update(payload).eq('id', id);
+      if (error) throw error;
+      toast('Événement modifié avec succès');
+    } else {
+      payload.created_by = currentUser?.id;
+      const { error } = await supabaseClient.from('events').insert(payload);
+      if (error) throw error;
+      toast('Événement créé avec succès');
+    }
+
+    closeEventModal();
+    loadEvents();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = isEdit ? 'Enregistrer' : 'Créer';
+  }
+}
+
+async function editEvent(id) {
+  const { data, error } = await supabaseClient.from('events').select('*').eq('id', id).single();
+  if (error) { toast(error.message, 'error'); return; }
+  openEventModal(data);
+}
+
+async function deleteEvent(id) {
+  if (!confirm('Supprimer cet événement définitivement ?')) return;
+  const { error } = await supabaseClient.from('events').delete().eq('id', id);
+  if (error) { toast(error.message, 'error'); return; }
+  toast('Événement supprimé');
+  loadEvents();
+}
+
+async function toggleEvent(id, current) {
+  const { error } = await supabaseClient.from('events').update({ is_active: !current }).eq('id', id);
+  if (error) { toast(error.message, 'error'); return; }
+  loadEvents();
+}
+
+// ── EVENT MEDIA ────────────────────────────────────────────────────────────
+let currentEventId = null;
+
+async function openEventMedia(eventId, eventTitle) {
+  currentEventId = eventId;
+  document.getElementById('eventMediaModalTitle').textContent = `Médias — ${eventTitle || 'Événement'}`;
+  document.getElementById('eventMediaFile').value = '';
+  document.getElementById('eventMediaTitle').value = '';
+  document.getElementById('eventMediaYear').value = '';
+  document.getElementById('eventMediaOrder').value = '0';
+  document.getElementById('eventMediaPreview').style.display = 'none';
+
+  const modalEl = document.getElementById('eventMediaModal');
+  modalEl.classList.add('open');
+  setTimeout(() => { modalEl.querySelector('.modal').classList.add('reveal-active'); }, 10);
+
+  await loadEventMediaList();
+}
+
+function closeEventMediaModal() {
+  const modalEl = document.getElementById('eventMediaModal');
+  modalEl.querySelector('.modal').classList.remove('reveal-active');
+  setTimeout(() => { modalEl.classList.remove('open'); }, 300);
+  currentEventId = null;
+}
+
+async function loadEventMediaList() {
+  const listDiv = document.getElementById('eventMediaList');
+  if (!currentEventId) return;
+
+  const { data, error } = await supabaseClient.from('event_media')
+    .select('*')
+    .eq('event_id', currentEventId)
+    .order('sort_order', { ascending: true });
+
+  if (error) {
+    listDiv.innerHTML = `<div style="color:var(--pastel-red-fg);padding:12px">Erreur: ${error.message}</div>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    listDiv.innerHTML = '<div class="empty">Aucun média</div>';
+    return;
+  }
+
+  listDiv.innerHTML = data.map(m => {
+    const isVideo = m.media_url && (m.media_url.includes('.mp4') || m.media_url.includes('video'));
+    return `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+        ${isVideo
+          ? `<video src="${m.media_url}" style="width:60px;height:60px;object-fit:cover;border-radius:4px;border:1px solid var(--border);" />`
+          : `<img src="${m.media_url}" style="width:60px;height:60px;object-fit:cover;border-radius:4px;border:1px solid var(--border);" />`
+        }
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.title || 'Sans titre'}</div>
+          <div style="font-size:11px;color:var(--text-secondary);">Année: ${m.year || '—'} · Ordre: ${m.sort_order || 0}</div>
+        </div>
+        <div class="action-btns">
+          <button class="btn-icon btn-icon-danger" onclick="deleteEventMedia('${m.id}', '${m.media_url}')" title="Supprimer">${ICON_TRASH}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function uploadEventMedia() {
+  if (!currentEventId) return;
+  const file = document.getElementById('eventMediaFile').files[0];
+  if (!file) { toast('Veuillez choisir un fichier', 'error'); return; }
+
+  const btn = document.getElementById('eventMediaUploadBtn');
+  btn.disabled = true;
+  btn.textContent = 'Téléversement…';
+
+  try {
+    const ext = file.name.split('.').pop();
+    const fileName = `evtmedia_${Date.now()}.${ext}`;
+    const { error: uploadError } = await supabaseClient.storage
+      .from('event-media')
+      .upload(fileName, file, { cacheControl: '3600', upsert: true });
+    if (uploadError) throw new Error(`Upload échoué: ${uploadError.message}`);
+
+    const { data: { publicUrl } } = supabaseClient.storage
+      .from('event-media')
+      .getPublicUrl(fileName);
+
+    const title = document.getElementById('eventMediaTitle').value.trim();
+    const year = parseInt(document.getElementById('eventMediaYear').value) || null;
+    const sortOrder = parseInt(document.getElementById('eventMediaOrder').value) || 0;
+
+    const { error: insertError } = await supabaseClient.from('event_media').insert({
+      event_id: currentEventId,
+      media_url: publicUrl,
+      title: title || null,
+      year: year,
+      sort_order: sortOrder,
+      created_by: currentUser?.id,
+    });
+    if (insertError) throw insertError;
+
+    toast('Média téléversé avec succès');
+    document.getElementById('eventMediaFile').value = '';
+    document.getElementById('eventMediaTitle').value = '';
+    document.getElementById('eventMediaYear').value = '';
+    document.getElementById('eventMediaOrder').value = '0';
+    document.getElementById('eventMediaPreview').style.display = 'none';
+    await loadEventMediaList();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Téléverser';
+  }
+}
+
+async function deleteEventMedia(mediaId, mediaUrl) {
+  if (!confirm('Supprimer ce média définitivement ?')) return;
+
+  try {
+    if (mediaUrl) {
+      const path = mediaUrl.split('/').slice(-2).join('/');
+      await supabaseClient.storage.from('event-media').remove([path]);
+    }
+    const { error } = await supabaseClient.from('event_media').delete().eq('id', mediaId);
+    if (error) throw error;
+    toast('Média supprimé');
+    await loadEventMediaList();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
 }
 
 // ── START ──────────────────────────────────────────────────────────────────

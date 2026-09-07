@@ -40,6 +40,7 @@ class AuthState {
 
   bool get isAuthenticated => status == AuthStatus.authenticated;
   bool get isArtisan => profile?.isArtisan ?? false;
+  bool get isAdmin => profile?.isAdmin ?? false;
 }
 
 /// Toute action qui exige une identité (réserver, publier un avis,

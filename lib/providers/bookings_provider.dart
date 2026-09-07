@@ -44,6 +44,9 @@ class BookingsNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
     required DateTime date,
     PaymentMethod? paymentMethod,
     String? note,
+    String? timeSlotId,
+    String? slotStartTime,
+    String? slotEndTime,
   }) async {
     final userId = ref.read(authProvider).user?.id;
     if (userId == null) throw Exception('Connecte-toi pour finaliser ta réservation.');
@@ -63,6 +66,9 @@ class BookingsNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
       paymentMethod: paymentMethod,
       paymentStatus: PaymentStatus.pending,
       note: note,
+      timeSlotId: timeSlotId,
+      slotStartTime: slotStartTime,
+      slotEndTime: slotEndTime,
       createdAt: DateTime.now(),
     );
 
@@ -71,7 +77,8 @@ class BookingsNotifier extends StateNotifier<AsyncValue<List<Booking>>> {
       // Refresh la liste
       state = AsyncValue.data([created, ...(state.value ?? [])]);
       return created;
-    } catch (e) {
+    } catch (e, st) {
+      print("Erreur réservation: $e\\n$st");
       throw Exception("La réservation n'a pas pu être enregistrée. Vérifie ta connexion et réessaie.");
     }
   }

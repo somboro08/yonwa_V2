@@ -12,17 +12,19 @@ class ExperienceCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool expanded;
 
-  const ExperienceCard({super.key, required this.experience, required this.onTap, this.expanded = false});
+  final double? height;
+
+  const ExperienceCard({super.key, required this.experience, required this.onTap, this.expanded = false, this.height});
 
   @override
   Widget build(BuildContext context) {
     final categoryColor = AppColors.categoryColor(experience.category);
-    final height = expanded ? 260.0 : 220.0;
+    final cardHeight = height ?? (expanded ? 260.0 : 220.0);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: height,
+        height: cardHeight,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), color: AppColors.lightSurfaceRaised),
         child: Stack(

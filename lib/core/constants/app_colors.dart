@@ -25,7 +25,7 @@ class AppColors {
   static const Color darkInkFaint = Color(0xFF5C6883);
 
   // --- Accents (identiques dans les deux thèmes) ---
-  static const Color accentBlue = Color(0xFF2563EB); // action principale
+  static const Color accentBlue = Color.fromARGB(255, 239, 142, 14); // action principale
   static const Color accentRose = Color(0xFFE85D75); // catégorie: danse
   static const Color accentOrange = Color(0xFFF2994A); // catégorie: gastronomie
   static const Color accentYellow = Color(0xFFE8B93F); // catégorie: artisanat

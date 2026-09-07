@@ -9,6 +9,9 @@ import '../providers/bookings_provider.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import 'booking_detail_screen.dart';
+import '../providers/tickets_provider.dart';
+import '../models/ticket.dart';
+import 'ticket_view_screen.dart';
 
 class BookingsScreen extends ConsumerStatefulWidget {
   const BookingsScreen({super.key});
@@ -25,6 +28,8 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
     super.initState();
     final isArtisan = ref.read(authProvider).isArtisan;
     if (isArtisan) {
+      _tabController = TabController(length: 3, vsync: this);
+    } else {
       _tabController = TabController(length: 2, vsync: this);
     }
   }
@@ -72,29 +77,32 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-          child: Text('Réservations', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+          child: Text('Mes Tickets & Réservations', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
         ),
-        if (isArtisan && _tabController != null)
+        if (_tabController != null)
           TabBar(
             controller: _tabController,
             labelColor: ink,
             unselectedLabelColor: inkSoft,
             indicatorColor: AppColors.accentBlue,
-            tabs: const [
-              Tab(text: 'Mes voyages'),
-              Tab(text: 'Mes expériences (Artisan)'),
+            isScrollable: true,
+            tabs: [
+              const Tab(text: 'Mes Tickets'),
+              const Tab(text: 'Historique'),
+              if (isArtisan) const Tab(text: 'Mon espace artisan'),
             ],
           ),
         Expanded(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: isArtisan && _tabController != null
+              child: _tabController != null
                   ? TabBarView(
                       controller: _tabController,
                       children: [
+                        _UserTicketsList(ref: ref),
                         _UserBookingsList(ref: ref),
-                        _ArtisanBookingsList(ref: ref),
+                        if (isArtisan) _ArtisanBookingsList(ref: ref),
                       ],
                     )
                   : _UserBookingsList(ref: ref),
@@ -102,6 +110,100 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Liste des tickets de l'acheteur. Le ticket reste rattaché à l'acheteur initial.
+/// Il peut être partagé (QR, code, PDF) sans changer de propriétaire.
+class _UserTicketsList extends StatelessWidget {
+  final WidgetRef ref;
+  const _UserTicketsList({required this.ref});
+
+  @override
+  Widget build(BuildContext context) {
+    final ticketsAsync = ref.watch(myTicketsProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
+    return ticketsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Text('Erreur : $e', style: TextStyle(color: inkSoft))),
+      data: (tickets) {
+        if (tickets.isEmpty) {
+          return const _EmptyState(message: 'Tu n\'as pas encore de ticket.\nAchète ta première expérience !');
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: tickets.length,
+          itemBuilder: (context, i) {
+            final t = tickets[i];
+            Color statusColor;
+            switch (t.status) {
+              case 'VALID':
+                statusColor = AppColors.success;
+                break;
+              case 'USED':
+                statusColor = AppColors.warning;
+                break;
+              default:
+                statusColor = AppColors.danger;
+            }
+            return GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => TicketViewScreen(ticket: t),
+              )),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border.all(color: border),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42, height: 42,
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.qr_code_2, color: statusColor, size: 22),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t.ticketCode, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink)),
+                          Text(t.ticketType == 'FREE_REWARD' ? 'Ticket gratuit' : 'Ticket payant',
+                              style: TextStyle(fontSize: 12, color: inkSoft)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        t.status == 'VALID' ? 'VALIDE' : t.status == 'USED' ? 'UTILISÉ' : t.status,
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: statusColor),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(Icons.chevron_right, color: inkSoft, size: 18),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -219,6 +321,8 @@ class _BookingCard extends StatelessWidget {
                   Text(booking.experienceTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: ink)),
                   const SizedBox(height: 4),
                   Text(DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), style: TextStyle(fontSize: 12.5, color: inkSoft)),
+                  if (booking.slotStartTime != null)
+                    Text('Créneau: ${booking.slotStartTime} — ${booking.slotEndTime ?? ""}', style: TextStyle(fontSize: 11.5, color: AppColors.accentBlue, fontWeight: FontWeight.w500)),
                   if (booking.fullName.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text('Par: ${booking.fullName}', style: TextStyle(fontSize: 11.5, color: inkSoft)),

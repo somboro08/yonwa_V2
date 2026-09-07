@@ -9,19 +9,31 @@ class AiAssistantService {
   static const _mistralEndpoint = 'https://api.mistral.ai/v1/chat/completions';
   static const _geminiEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
 
-  Future<String> ask(String userMessage, {Experience? context, List<Map<String, String>>? history}) async {
+  Future<String> ask(String userMessage, {Experience? context, List<Map<String, String>>? history, List<Experience>? allExperiences}) async {
     final mistralKey = dotenv.env['MISTRAL_API_KEY'] ?? '';
     final geminiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
 
-    final systemContext = context != null
-        ? "Tu es l'assistant de la plateforme d'expériences culturelles béninoises. "
-            "L'utilisateur regarde actuellement : ${context.title} à ${context.city}, "
-            "guidé par ${context.guideName}. Durée : ${context.duration}. "
-            "Tarif : ${context.priceFcfa} FCFA. Description : ${context.description}. "
-            "Réponds en français, de façon chaleureuse et concise, et donne envie de réserver."
-        : "Tu es l'assistant de la plateforme d'expériences culturelles béninoises. "
-            "Aide l'utilisateur à trouver une expérience adaptée à ce qu'il cherche. Réponds en français, brièvement.";
+    String experiencesListText = "";
+    if (allExperiences != null && allExperiences.isNotEmpty) {
+      experiencesListText = "\n\nVoici le catalogue des expériences disponibles :\n";
+      for (var exp in allExperiences) {
+        experiencesListText += "- ID: ${exp.id} | Titre: ${exp.title} | Ville: ${exp.city} | Prix: ${exp.priceFcfa} FCFA\n";
+      }
+    }
 
+    String systemContext = "Tu es Grio, l'assistant de la plateforme d'expériences culturelles béninoises Yonwa. "
+        "Ton but est d'aider les utilisateurs à découvrir le Bénin et de recommander des expériences de la plateforme."
+        "$experiencesListText\n"
+        "IMPORTANT: Tu dois OBLIGATOIREMENT répondre avec un format JSON strict ayant cette structure exacte :\n"
+        "{\n"
+        "  \"message\": \"Ta réponse amicale, courte et concise en français\",\n"
+        "  \"experienceIds\": [\"id_experience_1\", \"id_experience_2\"] // Mets les IDs des expériences recommandées, ou [] si aucune\n"
+        "}";
+
+    if (context != null) {
+      systemContext += "\nL'utilisateur consulte actuellement : ${context.title} à ${context.city}, guidé par ${context.guideName}. "
+          "Durée : ${context.duration}. Tarif : ${context.priceFcfa} FCFA. Description : ${context.description}.";
+    }
     // 1. Tenter avec Mistral AI si la clé est disponible
     if (mistralKey.isNotEmpty) {
       try {
@@ -44,7 +56,7 @@ class AiAssistantService {
           body: jsonEncode({
             'model': 'open-mistral-7b',
             'messages': messages,
-            'max_tokens': 250,
+            'max_tokens': 500,
           }),
         );
 
@@ -91,11 +103,17 @@ class AiAssistantService {
   }
 
   String _fallbackAnswer(String userMessage, Experience? context) {
+    String msg;
     if (context != null) {
-      return "Je n'ai pas pu joindre le service IA à l'instant, mais voici ce que je sais : "
+      msg = "Je n'ai pas pu joindre mes serveurs à l'instant, mais voici ce que je sais : "
           "${context.title} dure ${context.duration} et coûte ${context.priceFcfa} FCFA, "
           "à ${context.city} avec ${context.guideName}.";
+    } else {
+      msg = "Je suis Grio, mais je n'ai pas pu joindre mes serveurs à l'instant. Réessaie dans un moment.";
     }
-    return "Je n'ai pas pu joindre le service IA à l'instant. Réessaie dans un moment.";
+    return jsonEncode({
+      "message": msg,
+      "experienceIds": []
+    });
   }
 }

@@ -43,14 +43,25 @@ class BookingsService {
         .toList();
   }
 
-  /// Créer une réservation
+  /// Créer une réservation (via RPC security definer)
   Future<Booking> create(Booking booking) async {
     if (!_ready) throw Exception("Supabase non disponible. Vérifie ta connexion.");
-    final response = await _client!
-        .from('bookings')
-        .insert(booking.toJson())
-        .select()
-        .single();
+    final response = await _client!.rpc('create_booking', params: {
+      'p_experience_id': booking.experienceId,
+      'p_experience_title': booking.experienceTitle,
+      'p_experience_image_url': booking.experienceImageUrl,
+      'p_user_id': booking.userId,
+      'p_full_name': booking.fullName,
+      'p_phone': booking.phone,
+      'p_participants': booking.participants,
+      'p_date': booking.date.toIso8601String(),
+      'p_total_fcfa': booking.totalFcfa,
+      'p_status': booking.status,
+      'p_payment_method': booking.paymentMethod?.name,
+      'p_payment_status': booking.paymentStatus?.name,
+      'p_note': booking.note,
+      'p_time_slot_id': booking.timeSlotId,
+    });
     return Booking.fromJson(response);
   }
 

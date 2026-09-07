@@ -13,13 +13,9 @@ import 'widgets/immersive_video_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Charge .env — ne bloque jamais le démarrage si le fichier est absent
-  // ou incomplet (mode démo avec données mockées à la place).
   try {
     await dotenv.load(fileName: '.env');
-  } catch (_) {
-    // pas de .env : l'app tourne en mode démo (mock_data.dart)
-  }
+  } catch (_) {}
 
   await initializeDateFormatting('fr_FR', null);
 
@@ -55,19 +51,15 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
   bool _showSplash = true;
   bool _showImmersive = false;
 
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 1600), () async {
-      if (!mounted) return;
-      final show = await ImmersiveVideoScreen.shouldShow();
-      if (mounted) {
-        setState(() {
-          _showSplash = false;
-          _showImmersive = show;
-        });
-      }
-    });
+  void _onSplashComplete() async {
+    if (!mounted) return;
+    final show = await ImmersiveVideoScreen.shouldShow();
+    if (mounted) {
+      setState(() {
+        _showSplash = false;
+        _showImmersive = show;
+      });
+    }
   }
 
   void _onImmersiveComplete() {
@@ -80,7 +72,7 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
 
     Widget home;
     if (_showSplash) {
-      home = const SplashScreen();
+      home = SplashScreen(onComplete: _onSplashComplete);
     } else if (_showImmersive) {
       home = ImmersiveVideoScreen(onComplete: _onImmersiveComplete);
     } else {

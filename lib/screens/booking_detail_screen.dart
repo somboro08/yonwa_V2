@@ -102,6 +102,8 @@ class BookingDetailScreen extends ConsumerWidget {
                 _Row(label: 'Nom', value: booking.fullName, ink: ink, inkSoft: inkSoft),
                 _Row(label: 'Téléphone', value: booking.phone, ink: ink, inkSoft: inkSoft),
                 _Row(label: 'Date', value: DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), ink: ink, inkSoft: inkSoft),
+                if (booking.slotStartTime != null)
+                  _Row(label: 'Créneau', value: '${booking.slotStartTime} — ${booking.slotEndTime ?? ""}', ink: ink, inkSoft: inkSoft),
                 _Row(label: 'Participants', value: '${booking.participants}', ink: ink, inkSoft: inkSoft),
                 if (booking.paymentMethod != null) _Row(label: 'Paiement', value: booking.paymentMethod!.label, ink: ink, inkSoft: inkSoft),
                 if (booking.paymentStatus != null) _Row(label: 'Statut paiement', value: booking.paymentStatus!.label, ink: ink, inkSoft: inkSoft),

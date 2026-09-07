@@ -1,36 +1,100 @@
 import 'package:flutter/material.dart';
-import '../core/constants/app_colors.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-class SplashScreen extends StatelessWidget {
-  const SplashScreen({super.key});
+class SplashScreen extends StatefulWidget {
+  final VoidCallback onComplete;
+  const SplashScreen({super.key, required this.onComplete});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.5),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+
+    _controller.forward();
+
+    Future.delayed(const Duration(milliseconds: 2400), () {
+      if (mounted) widget.onComplete();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
-    final bg = isDark ? AppColors.darkBg : AppColors.lightBg;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: bg,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                'assets/icons/icon.png',
-                width: 80,
-                height: 80,
-                fit: BoxFit.cover,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Background image
+          Image.asset(
+            'assets/images/splashcreen.png',
+            fit: BoxFit.cover,
+            width: screenWidth,
+            height: screenHeight,
+          ),
+
+          // Dark overlay
+          Container(
+            color: Colors.black.withValues(alpha: 0.3),
+          ),
+
+          // Centered animated text
+          Center(
+            child: SlideTransition(
+              position: _slideAnimation,
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Container(
+                  width: screenWidth * 0.6,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white, width: 2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    'yonwa',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.jost(
+                      fontSize: 48,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 18),
-            Text('yonwa', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
-            const SizedBox(height: 6),
-            Text("Vis le Bénin autrement", style: TextStyle(fontSize: 13, color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft)),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

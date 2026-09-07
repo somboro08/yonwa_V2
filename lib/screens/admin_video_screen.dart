@@ -10,7 +10,7 @@ import '../services/storage_service.dart';
 import '../services/supabase_client_provider.dart';
 
 /// Écran admin pour uploader des vidéos dans le bucket video_immersive.
-/// Accessible depuis le profil si l'utilisateur est admin/artisan.
+/// Accessible depuis le profil si l'utilisateur est admin.
 class AdminVideoScreen extends ConsumerStatefulWidget {
   const AdminVideoScreen({super.key});
 
@@ -103,6 +103,24 @@ class _AdminVideoScreenState extends ConsumerState<AdminVideoScreen> {
               Text('Connecte-toi pour gérer les vidéos', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 18),
               ElevatedButton(onPressed: () => showAdaptiveSheet(context: context, builder: (context) => const AuthSheet()), child: const Text('Se connecter')),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    if (!authState.isAdmin) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Vidéos immersives')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              HugeIcon(icon: HugeIcons.strokeRoundedUser, color: inkSoft, size: 40),
+              const SizedBox(height: 14),
+              Text('Accès réservé aux administrateurs', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Text('Seuls les administrateurs peuvent gérer les vidéos immersives.', style: TextStyle(fontSize: 13, color: inkSoft)),
             ]),
           ),
         ),

@@ -7,6 +7,7 @@ import '../models/chat_message.dart';
 import '../models/experience.dart';
 import '../services/ai_assistant_service.dart';
 import 'auth_provider.dart';
+import 'experiences_provider.dart';
 
 const _kLocalHistoryKey = 'ai_chat_history_v1';
 
@@ -87,7 +88,12 @@ class ChatNotifier extends StateNotifier<ChatState> {
     state = state.copyWith(messages: [...state.messages, userMessage], isResponding: true);
     await _persistMessage(userMessage);
 
-    final replyText = await _service.ask(text, context: experienceContext);
+    List<Experience> allExperiences = [];
+    try {
+      allExperiences = await ref.read(experiencesProvider.future);
+    } catch (_) {}
+
+    final replyText = await _service.ask(text, context: experienceContext, allExperiences: allExperiences);
 
     final assistantMessage = ChatMessage(id: _uuid.v4(), role: ChatRole.assistant, content: replyText, timestamp: DateTime.now(), experienceId: experienceContext?.id);
     state = state.copyWith(messages: [...state.messages, assistantMessage], isResponding: false);

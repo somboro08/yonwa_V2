@@ -12,13 +12,16 @@ import '../widgets/skeleton_loader.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../widgets/onboarding_sheet.dart';
 import '../widgets/immersive_video_screen.dart';
+import '../widgets/events_section.dart';
 import '../models/experience.dart';
+import '../models/event.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   final void Function(Experience) onExperienceTap;
   final VoidCallback onSeeMoreTap;
+  final void Function(Event) onEventTap;
 
-  const HomeScreen({super.key, required this.onExperienceTap, required this.onSeeMoreTap});
+  const HomeScreen({super.key, required this.onExperienceTap, required this.onSeeMoreTap, required this.onEventTap});
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -59,150 +62,375 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
 
-    return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(experiencesProvider),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          const _HeroCarousel(),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => ImmersiveVideoScreen(onComplete: () => Navigator.of(context).pop()),
-              )),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                  borderRadius: BorderRadius.circular(14),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isDesktop = constraints.maxWidth >= 1200;
+        final isTablet = constraints.maxWidth >= 768 && constraints.maxWidth < 1200;
+
+        return RefreshIndicator(
+          onRefresh: () async => ref.invalidate(experiencesProvider),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              if (!isDesktop) ...[
+                const _HeroCarousel(),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildImmersionButton(isDark, ink, inkSoft),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32, height: 24,
-                      decoration: BoxDecoration(color: AppColors.accentBlue.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                      child: const Icon(Icons.play_circle_fill, color: AppColors.accentBlue, size: 16),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Immersion vidéo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
-                          Text('Découvre le Bénin en images', style: TextStyle(fontSize: 11, color: inkSoft)),
-                        ],
-                      ),
-                    ),
-                    HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: inkSoft, size: 14),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Recommandé pour toi',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink),
-                ),
-                GestureDetector(
-                  onTap: widget.onSeeMoreTap,
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
+                const SizedBox(height: 16),
+              ],
+              
+              if (!isDesktop)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Voir plus', style: TextStyle(color: AppColors.accentBlue, fontSize: 13, fontWeight: FontWeight.w600)),
-                      HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.accentBlue, size: 14),
+                      Text(
+                        'Recommandé pour toi',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink),
+                      ),
+                      GestureDetector(
+                        onTap: widget.onSeeMoreTap,
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('Voir plus', style: TextStyle(color: AppColors.accentBlue, fontSize: 13, fontWeight: FontWeight.w600)),
+                            HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: AppColors.accentBlue, size: 14),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          recommendedAsync.when(
-            loading: () => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: List.generate(3, (i) => const Padding(
-                  padding: EdgeInsets.only(bottom: 14),
-                  child: ExperienceCardSkeleton(),
-                )),
-              ),
-            ),
-            error: (err, st) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                'Impossible de charger les expériences pour le moment.',
-                style: TextStyle(color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft),
-              ),
-            ),
-            data: (experiences) => experiences.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
+              const SizedBox(height: 14),
+              recommendedAsync.when(
+                loading: () => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: List.generate(3, (i) => const Padding(
+                      padding: EdgeInsets.only(bottom: 14),
+                      child: ExperienceCardSkeleton(),
+                    )),
+                  ),
+                ),
+                error: (err, st) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Text(
+                    'Impossible de charger les expériences pour le moment.',
+                    style: TextStyle(color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft),
+                  ),
+                ),
+                data: (experiences) {
+                  if (experiences.isEmpty) {
+                    return _buildEmptyState(inkSoft);
+                  }
+
+                  if (isDesktop) {
+                    final topExperiences = experiences.take(3).toList();
+                    final gridExperiences = experiences.skip(3).toList();
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 40),
-                        HugeIcon(icon: HugeIcons.strokeRoundedCompass01, color: inkSoft, size: 48),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Aucune expérience disponible pour le moment.',
-                          style: TextStyle(fontSize: 15, color: inkSoft),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: _DesktopHeroSection(
+                            topExperiences: topExperiences,
+                            onExperienceTap: widget.onExperienceTap,
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          "Reviens bientôt, de nouvelles expériences arrivent !",
-                          style: TextStyle(fontSize: 13, color: inkSoft.withValues(alpha: 0.7)),
+                        const SizedBox(height: 32),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Row(
+                            children: [
+                              Text('À la une', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                              const Spacer(),
+                              Expanded(child: _buildImmersionButton(isDark, ink, inkSoft)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: _MagazineGrid(
+                            experiences: gridExperiences.isEmpty ? experiences : gridExperiences, // Fallback si < 3
+                            onExperienceTap: widget.onExperienceTap,
+                          ),
                         ),
                       ],
+                    );
+                  }
+
+                  if (isTablet) {
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
+                        childAspectRatio: 0.9,
+                      ),
+                      itemCount: experiences.take(6).length,
+                      itemBuilder: (context, i) => ExperienceCard(
+                        experience: experiences[i],
+                        onTap: () => widget.onExperienceTap(experiences[i]),
+                      ),
+                    );
+                  }
+
+                  // Mobile
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      children: experiences
+                          .take(6)
+                          .map((exp) => Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: ExperienceCard(
+                                  experience: exp,
+                                  onTap: () => widget.onExperienceTap(exp),
+                                ),
+                              ))
+                          .toList(),
                     ),
-                  )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isWide = constraints.maxWidth >= 600;
-                      if (isWide) {
-                        return GridView.builder(
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            childAspectRatio: 1.1,
-                          ),
-                          itemCount: experiences.take(6).length,
-                          itemBuilder: (context, i) => ExperienceCard(
-                            experience: experiences[i],
-                            onTap: () => widget.onExperienceTap(experiences[i]),
-                          ),
-                        );
-                      }
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          children: experiences
-                              .take(6)
-                              .map((exp) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 14),
-                                    child: ExperienceCard(
-                                      experience: exp,
-                                      onTap: () => widget.onExperienceTap(exp),
-                                    ),
-                                  ))
-                              .toList(),
-                        ),
-                      );
-                    },
-                  ),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              EventsSection(onEventTap: widget.onEventTap),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildImmersionButton(bool isDark, Color ink, Color inkSoft) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => ImmersiveVideoScreen(onComplete: () => Navigator.of(context).pop()),
+      )),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32, height: 24,
+              decoration: BoxDecoration(color: AppColors.accentBlue.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+              child: const Icon(Icons.play_circle_fill, color: AppColors.accentBlue, size: 16),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Immersion vidéo', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: ink)),
+                  Text('Découvre le Bénin en images', style: TextStyle(fontSize: 11, color: inkSoft)),
+                ],
+              ),
+            ),
+            HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: inkSoft, size: 14),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(Color inkSoft) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          const SizedBox(height: 40),
+          HugeIcon(icon: HugeIcons.strokeRoundedCompass01, color: inkSoft, size: 48),
+          const SizedBox(height: 16),
+          Text(
+            'Aucune expérience disponible pour le moment.',
+            style: TextStyle(fontSize: 15, color: inkSoft),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            "Reviens bientôt, de nouvelles expériences arrivent !",
+            style: TextStyle(fontSize: 13, color: inkSoft.withValues(alpha: 0.7)),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DesktopHeroSection extends StatelessWidget {
+  final List<Experience> topExperiences;
+  final void Function(Experience) onExperienceTap;
+
+  const _DesktopHeroSection({required this.topExperiences, required this.onExperienceTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 45% Carousel
+        const Expanded(
+          flex: 45,
+          child: _HeroCarousel(),
+        ),
+        const SizedBox(width: 20),
+        // 55% Right block
+        Expanded(
+          flex: 55,
+          child: SizedBox(
+            height: 240, // Match the carousel height approximately
+            child: topExperiences.isEmpty 
+              ? const SizedBox() 
+              : Column(
+                  children: [
+                    Expanded(
+                      flex: 12,
+                      child: ExperienceCard(
+                        experience: topExperiences[0],
+                        onTap: () => onExperienceTap(topExperiences[0]),
+                        height: null, // Let it expand
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Expanded(
+                      flex: 10,
+                      child: Row(
+                        children: [
+                          if (topExperiences.length > 1)
+                            Expanded(
+                              child: ExperienceCard(
+                                experience: topExperiences[1],
+                                onTap: () => onExperienceTap(topExperiences[1]),
+                                height: null,
+                              ),
+                            ),
+                          const SizedBox(width: 16),
+                          if (topExperiences.length > 2)
+                            Expanded(
+                              child: ExperienceCard(
+                                experience: topExperiences[2],
+                                onTap: () => onExperienceTap(topExperiences[2]),
+                                height: null,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MagazineGrid extends StatelessWidget {
+  final List<Experience> experiences;
+  final void Function(Experience) onExperienceTap;
+
+  const _MagazineGrid({required this.experiences, required this.onExperienceTap});
+
+  @override
+  Widget build(BuildContext context) {
+    if (experiences.isEmpty) return const SizedBox();
+
+    // Microsoft Start style asymmetrical grid
+    // Row 1: Large (left, 2 flex), 2 Small (right, column, 1 flex each)
+    // Row 2: 3 Medium (1 flex each)
+    // For simplicity, we just use Row and Column based on how many items we have.
+    
+    return Column(
+      children: [
+        if (experiences.isNotEmpty)
+          SizedBox(
+            height: 300,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: ExperienceCard(
+                    experience: experiences[0],
+                    onTap: () => onExperienceTap(experiences[0]),
+                    height: null,
+                  ),
+                ),
+                if (experiences.length > 1) const SizedBox(width: 16),
+                if (experiences.length > 1)
+                  Expanded(
+                    flex: 1,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ExperienceCard(
+                            experience: experiences[1],
+                            onTap: () => onExperienceTap(experiences[1]),
+                            height: null,
+                          ),
+                        ),
+                        if (experiences.length > 2) const SizedBox(height: 16),
+                        if (experiences.length > 2)
+                          Expanded(
+                            child: ExperienceCard(
+                              experience: experiences[2],
+                              onTap: () => onExperienceTap(experiences[2]),
+                              height: null,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (experiences.length > 3) const SizedBox(height: 16),
+        if (experiences.length > 3)
+          SizedBox(
+            height: 220,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ExperienceCard(
+                    experience: experiences[3],
+                    onTap: () => onExperienceTap(experiences[3]),
+                    height: null,
+                  ),
+                ),
+                if (experiences.length > 4) const SizedBox(width: 16),
+                if (experiences.length > 4)
+                  Expanded(
+                    child: ExperienceCard(
+                      experience: experiences[4],
+                      onTap: () => onExperienceTap(experiences[4]),
+                      height: null,
+                    ),
+                  ),
+                if (experiences.length > 5) const SizedBox(width: 16),
+                if (experiences.length > 5)
+                  Expanded(
+                    child: ExperienceCard(
+                      experience: experiences[5],
+                      onTap: () => onExperienceTap(experiences[5]),
+                      height: null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

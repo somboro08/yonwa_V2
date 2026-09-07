@@ -76,6 +76,19 @@ create policy "Un artisan crée ses propres expériences" on experiences for ins
 create policy "Un artisan modifie ses propres expériences" on experiences for update using (auth.uid() = guide_id);
 create policy "Un artisan supprime ses propres expériences" on experiences for delete using (auth.uid() = guide_id);
 
+-- Les administrateurs peuvent gérer toutes les expériences
+create policy "Les admins peuvent voir toutes les expériences" on experiences for select using (
+  exists (select 1 from profiles where profiles.id = auth.uid() and profiles.is_admin = true)
+);
+create policy "Les admins peuvent créer toutes les expériences" on experiences for insert with check (
+  exists (select 1 from profiles where profiles.id = auth.uid() and profiles.is_admin = true)
+);
+create policy "Les admins peuvent modifier toutes les expériences" on experiences for update using (
+  exists (select 1 from profiles where profiles.id = auth.uid() and profiles.is_admin = true)
+);
+create policy "Les admins peuvent supprimer toutes les expériences" on experiences for delete using (
+  exists (select 1 from profiles where profiles.id = auth.uid() and profiles.is_admin = true)
+);
 
 -- ─────────────────────────────────────────────────────────────
 -- RÉSERVATIONS

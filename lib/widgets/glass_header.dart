@@ -54,42 +54,73 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Layout desktop : une seule ligne — logo à gauche, actions à droite.
+  /// Layout desktop : barre de recherche, créer, actions. (Logo est dans la sidebar)
   Widget _buildDesktopLayout(Color ink, bool isDark) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 6, 24, 6),
+      padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
       child: Row(
         children: [
-          Text(
-            'yonwa',
-            style: GoogleFonts.sora(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: ink,
+          // Grande barre de recherche (fake input)
+          Expanded(
+            child: GestureDetector(
+              onTap: onSearchTap,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                ),
+                child: Row(
+                  children: [
+                    HugeIcon(icon: HugeIcons.strokeRoundedSearch01, color: isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint, size: 18),
+                    const SizedBox(width: 12),
+                    Text('Rechercher des expériences...', style: TextStyle(color: isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint, fontSize: 13.5)),
+                  ],
+                ),
+              ),
             ),
           ),
-          const Spacer(),
-          _HeaderIconButton(onTap: onSearchTap, icon: HugeIcons.strokeRoundedSearch01, ink: ink),
-          const SizedBox(width: 8),
+          const SizedBox(width: 24),
+          // Bouton Créer
+          GestureDetector(
+            onTap: () {}, // À implémenter plus tard
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: AppColors.accentBlue,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: const [
+                  HugeIcon(icon: HugeIcons.strokeRoundedAdd01, color: Colors.white, size: 18),
+                  SizedBox(width: 8),
+                  Text('Créer', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
           _HeaderIconButton(onTap: onNotificationsTap, icon: HugeIcons.strokeRoundedNotification01, ink: ink),
-          const SizedBox(width: 8),
-          _HeaderIconButton(onTap: onMessagesTap, icon: HugeIcons.strokeRoundedMessage01, ink: ink),
           const SizedBox(width: 12),
+          _HeaderIconButton(onTap: onMessagesTap, icon: HugeIcons.strokeRoundedMessage01, ink: ink),
+          const SizedBox(width: 20),
           if (isAuthenticated)
             CircleAvatar(
-              radius: 14,
+              radius: 18,
               backgroundColor: AppColors.accentBlue,
               child: Text(
                 userInitial ?? 'U',
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
               ),
             )
           else
             GestureDetector(
               onTap: onAuthTap,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: ink,
                   borderRadius: BorderRadius.circular(20),
@@ -98,7 +129,7 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
                   'Se connecter',
                   style: TextStyle(
                     color: isDark ? AppColors.darkBg : AppColors.lightBg,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

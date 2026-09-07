@@ -87,12 +87,12 @@ class AppBottomNav extends StatelessWidget {
   }
 }
 
-/// Sidebar flottante web — large avec icônes + labels sur desktop.
-class AppSidebar extends StatelessWidget {
+/// Sidebar fixe web/desktop (>= 1200px) — 90px de large, icônes centrées.
+class DesktopSidebar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const AppSidebar({super.key, required this.currentIndex, required this.onTap});
+  const DesktopSidebar({super.key, required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -102,69 +102,138 @@ class AppSidebar extends StatelessWidget {
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkFaint = isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
-      child: Container(
-        width: 200,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: border),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(isDark ? 0.35 : 0.06), blurRadius: 30, offset: const Offset(0, 12))],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return Container(
+      width: 90,
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border(right: BorderSide(color: border)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03), blurRadius: 10, offset: const Offset(2, 0))],
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 32),
+          // Logo
+          Text(
+            'y.',
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: ink, letterSpacing: -1),
+          ),
+          const SizedBox(height: 40),
+          // Menus
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemCount: kNavDestinations.length,
+              itemBuilder: (context, i) {
+                final dest = kNavDestinations[i];
+                final active = i == currentIndex;
+                final isFab = i == 3;
+                final isProfile = i == 4;
+
+                if (isProfile) return const SizedBox.shrink(); // Handled at the bottom
+
+                return _SidebarItem(
+                  dest: dest,
+                  active: active,
+                  isPrimary: isFab,
+                  ink: ink,
+                  inkFaint: inkFaint,
+                  onTap: () => onTap(i),
+                );
+              },
+            ),
+          ),
+          // Profil en bas
+          _SidebarItem(
+            dest: kNavDestinations[4],
+            active: currentIndex == 4,
+            isPrimary: false,
+            ink: ink,
+            inkFaint: inkFaint,
+            onTap: () => onTap(4),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _SidebarItem extends StatelessWidget {
+  final NavDestination dest;
+  final bool active;
+  final bool isPrimary;
+  final Color ink;
+  final Color inkFaint;
+  final VoidCallback onTap;
+
+  const _SidebarItem({
+    required this.dest,
+    required this.active,
+    required this.isPrimary,
+    required this.ink,
+    required this.inkFaint,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        height: 72,
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 20),
-              child: Text(
-                'yonwa',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink, letterSpacing: -0.5),
+            // Barre verticale active
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              left: 0,
+              top: active ? 10 : 36,
+              bottom: active ? 10 : 36,
+              width: 3,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.accentBlue,
+                  borderRadius: const BorderRadius.only(topRight: Radius.circular(3), bottomRight: Radius.circular(3)),
+                ),
               ),
             ),
-            ...List.generate(kNavDestinations.length, (i) {
-              final dest = kNavDestinations[i];
-              final active = i == currentIndex;
-              final isFab = i == 3;
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: isFab
-                          ? AppColors.accentBlue
-                          : (active ? AppColors.accentBlue.withOpacity(0.10) : Colors.transparent),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        HugeIcon(
-                          icon: dest.icon,
-                          color: isFab ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            dest.label,
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                              color: isFab ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+            // Background et contenu
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: isPrimary
+                    ? AppColors.accentBlue
+                    : (active ? AppColors.accentBlue.withValues(alpha: 0.1) : Colors.transparent),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  HugeIcon(
+                    icon: dest.icon,
+                    color: isPrimary ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
+                    size: 22,
                   ),
-                ),
-              );
-            }),
+                  const SizedBox(height: 4),
+                  Text(
+                    dest.label,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                      color: isPrimary ? Colors.white : (active ? AppColors.accentBlue : inkFaint),
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),

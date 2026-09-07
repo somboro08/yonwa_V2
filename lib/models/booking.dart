@@ -16,6 +16,10 @@ class Booking extends Equatable {
   final PaymentMethod? paymentMethod;
   final PaymentStatus? paymentStatus;
   final String? note;
+  final String? timeSlotId;
+  final String? slotStartTime;
+  final String? slotEndTime;
+  final String? kkiapayTransactionId;
   final DateTime createdAt;
 
   const Booking({
@@ -33,6 +37,10 @@ class Booking extends Equatable {
     this.paymentMethod,
     this.paymentStatus,
     this.note,
+    this.timeSlotId,
+    this.slotStartTime,
+    this.slotEndTime,
+    this.kkiapayTransactionId,
     required this.createdAt,
   });
 
@@ -52,6 +60,10 @@ class Booking extends Equatable {
       paymentMethod: json['payment_method'] != null ? PaymentMethod.values.firstWhere((e) => e.name == json['payment_method'], orElse: () => PaymentMethod.cash) : null,
       paymentStatus: json['payment_status'] != null ? PaymentStatus.values.firstWhere((e) => e.name == json['payment_status'], orElse: () => PaymentStatus.pending) : null,
       note: json['note'] as String?,
+      timeSlotId: json['time_slot_id'] as String?,
+      slotStartTime: json['slot_start_time'] as String?,
+      slotEndTime: json['slot_end_time'] as String?,
+      kkiapayTransactionId: json['kkiapay_transaction_id'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
   }
@@ -71,6 +83,10 @@ class Booking extends Equatable {
         'payment_method': paymentMethod?.name,
         'payment_status': paymentStatus?.name,
         'note': note,
+        'time_slot_id': timeSlotId,
+        'slot_start_time': slotStartTime,
+        'slot_end_time': slotEndTime,
+        'kkiapay_transaction_id': kkiapayTransactionId,
         'created_at': createdAt.toIso8601String(),
       };
 
@@ -89,6 +105,10 @@ class Booking extends Equatable {
     PaymentMethod? paymentMethod,
     PaymentStatus? paymentStatus,
     String? note,
+    String? timeSlotId,
+    String? slotStartTime,
+    String? slotEndTime,
+    String? kkiapayTransactionId,
     DateTime? createdAt,
   }) {
     return Booking(
@@ -106,6 +126,10 @@ class Booking extends Equatable {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       paymentStatus: paymentStatus ?? this.paymentStatus,
       note: note ?? this.note,
+      timeSlotId: timeSlotId ?? this.timeSlotId,
+      slotStartTime: slotStartTime ?? this.slotStartTime,
+      slotEndTime: slotEndTime ?? this.slotEndTime,
+      kkiapayTransactionId: kkiapayTransactionId ?? this.kkiapayTransactionId,
       createdAt: createdAt ?? this.createdAt,
     );
   }

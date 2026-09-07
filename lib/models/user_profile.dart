@@ -8,6 +8,7 @@ class UserProfile extends Equatable {
   final String? phone;
   final String? bio;
   final bool isArtisan;
+  final bool isAdmin;
   final DateTime createdAt;
 
   const UserProfile({
@@ -18,6 +19,7 @@ class UserProfile extends Equatable {
     this.phone,
     this.bio,
     this.isArtisan = false,
+    this.isAdmin = false,
     required this.createdAt,
   });
 
@@ -30,6 +32,7 @@ class UserProfile extends Equatable {
       phone: json['phone'] as String?,
       bio: json['bio'] as String?,
       isArtisan: json['is_artisan'] as bool? ?? false,
+      isAdmin: json['is_admin'] as bool? ?? false,
       createdAt: DateTime.parse(json['created_at'] as String? ?? DateTime.now().toIso8601String()),
     );
   }
@@ -42,6 +45,7 @@ class UserProfile extends Equatable {
     'phone': phone,
     'bio': bio,
     'is_artisan': isArtisan,
+    'is_admin': isAdmin,
   };
 
   /// Seulement les champs modifiables (pas l'id ni le created_at)
@@ -51,6 +55,7 @@ class UserProfile extends Equatable {
     'phone': phone,
     'bio': bio,
     'is_artisan': isArtisan,
+    'is_admin': isAdmin,
   };
 
   UserProfile copyWith({
@@ -60,6 +65,7 @@ class UserProfile extends Equatable {
     String? phone,
     String? bio,
     bool? isArtisan,
+    bool? isAdmin,
   }) {
     return UserProfile(
       id: id,
@@ -69,10 +75,11 @@ class UserProfile extends Equatable {
       phone: phone ?? this.phone,
       bio: bio ?? this.bio,
       isArtisan: isArtisan ?? this.isArtisan,
+      isAdmin: isAdmin ?? this.isAdmin,
       createdAt: createdAt,
     );
   }
 
   @override
-  List<Object?> get props => [id, displayName, isArtisan];
+  List<Object?> get props => [id, displayName, isArtisan, isAdmin];
 }

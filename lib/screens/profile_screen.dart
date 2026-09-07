@@ -12,6 +12,9 @@ import 'experience_detail_screen.dart';
 import 'publish_experience_screen.dart';
 import 'travel_journal_screen.dart';
 import 'admin_video_screen.dart';
+import 'admin_events_screen.dart';
+import 'artisan_calendar_screen.dart';
+import 'artisan_experiences_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -143,12 +146,42 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
+                    icon: HugeIcons.strokeRoundedLayers01,
+                    label: 'Mes expériences',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ArtisanExperiencesScreen()),
+                    ),
+                  ),
+                if (profile?.isArtisan == true)
+                  _SettingsTile(
+                    icon: HugeIcons.strokeRoundedCalendar03,
+                    label: 'Mon agenda',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ArtisanCalendarScreen()),
+                    ),
+                  ),
+                if (profile?.isAdmin == true)
+                  _SettingsTile(
                     icon: HugeIcons.strokeRoundedPlay,
                     label: 'Vidéos immersives',
                     ink: ink,
                     border: border,
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const AdminVideoScreen()),
+                    ),
+                  ),
+                if (profile?.isAdmin == true)
+                  _SettingsTile(
+                    icon: HugeIcons.strokeRoundedCalendar03,
+                    label: 'Gérer les événements',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AdminEventsScreen()),
                     ),
                   ),
                 _SettingsTile(icon: HugeIcons.strokeRoundedNotification01, label: 'Notifications', ink: ink, border: border, onTap: () {}),

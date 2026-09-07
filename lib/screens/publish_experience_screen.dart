@@ -8,9 +8,13 @@ import '../providers/experiences_provider.dart';
 import '../services/storage_service.dart';
 import '../services/experiences_service.dart';
 import '../services/supabase_client_provider.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
 
 class PublishExperienceScreen extends ConsumerStatefulWidget {
-  const PublishExperienceScreen({super.key});
+  final Experience? editExperience;
+  const PublishExperienceScreen({super.key, this.editExperience});
 
   @override
   ConsumerState<PublishExperienceScreen> createState() => _PublishExperienceScreenState();
@@ -31,16 +35,36 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
   String _selectedCategory = 'culture';
 
   final List<String> _cities = ['Cotonou', 'Ouidah', 'Porto-Novo', 'Abomey', 'Ganvié'];
-  final List<Map<String, String>> _categories = [
-    {'value': 'culture', 'label': 'Culture'},
-    {'value': 'artisanat', 'label': 'Artisanat'},
-    {'value': 'danse', 'label': 'Arts & Musique'},
-    {'value': 'gastronomie', 'label': 'Gastronomie'},
+  final List<String> _categories = [
+    'Culture',
+    'Artisanat',
+    'Arts & Musique',
+    'Gastronomie',
   ];
 
   final List<XFile> _pickedImages = [];
   final List<XFile> _pickedVideos = [];
   bool _isSubmitting = false;
+  bool get _isEditing => widget.editExperience != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.editExperience != null) {
+      final exp = widget.editExperience!;
+      _titleController.text = exp.title;
+      _taglineController.text = exp.tagline;
+      _descriptionController.text = exp.description;
+      _durationController.text = exp.duration;
+      _groupSizeController.text = exp.groupSize;
+      _priceController.text = exp.priceFcfa.toString();
+      _latitudeController.text = exp.latitude.toString();
+      _longitudeController.text = exp.longitude.toString();
+      _selectedCity = exp.city;
+      final catMap = {'Culture': 'Culture', 'Artisanat': 'Artisanat', 'Arts & Musique': 'danse', 'Gastronomie': 'gastronomie'};
+      _selectedCategory = catMap.entries.where((e) => e.value == exp.category).map((e) => e.key).firstOrNull ?? exp.category;
+    }
+  }
 
   @override
   void dispose() {
@@ -65,6 +89,101 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
     }
   }
 
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Le service de localisation est désactivé.')));
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permission de localisation refusée.')));
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permission de localisation refusée définitivement.')));
+      return;
+    }
+
+    try {
+      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      setState(() {
+        _latitudeController.text = position.latitude.toStringAsFixed(6);
+        _longitudeController.text = position.longitude.toStringAsFixed(6);
+      });
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e')));
+    }
+  }
+
+  Future<void> _pickLocationOnMap() async {
+    LatLng currentCenter = LatLng(
+      double.tryParse(_latitudeController.text) ?? 6.37,
+      double.tryParse(_longitudeController.text) ?? 2.39,
+    );
+    LatLng? pickedLocation = currentCenter;
+
+    final result = await showDialog<LatLng>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(builder: (context, setStateDialog) {
+          return AlertDialog(
+            title: const Text('Choisir sur la carte'),
+            content: SizedBox(
+              width: double.maxFinite,
+              height: 400,
+              child: FlutterMap(
+                options: MapOptions(
+                  initialCenter: currentCenter,
+                  initialZoom: 13,
+                  onTap: (tapPosition, point) {
+                    setStateDialog(() {
+                      pickedLocation = point;
+                    });
+                  },
+                ),
+                children: [
+                  TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.example.yonwa',
+                    retinaMode: RetinaMode.isHighDensity(context),
+                  ),
+                  if (pickedLocation != null)
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: pickedLocation!,
+                          width: 40,
+                          height: 40,
+                          child: const Icon(Icons.location_pin, color: Colors.red, size: 40),
+                        )
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+              ElevatedButton(onPressed: () => Navigator.pop(context, pickedLocation), child: const Text('Valider')),
+            ],
+          );
+        });
+      },
+    );
+
+    if (result != null) {
+      setState(() {
+        _latitudeController.text = result.latitude.toStringAsFixed(6);
+        _longitudeController.text = result.longitude.toStringAsFixed(6);
+      });
+    }
+  }
+
   Future<void> _pickVideos() async {
     final picker = ImagePicker();
     final video = await picker.pickVideo(source: ImageSource.gallery);
@@ -81,7 +200,7 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_pickedImages.isEmpty) {
+    if (!_isEditing && _pickedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Veuillez ajouter au moins une image illustrative.')),
       );
@@ -94,110 +213,106 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
       final client = ref.read(supabaseClientProvider);
       if (client == null) throw Exception("Supabase non configuré.");
 
-      // ✅ CORRECTIF RLS : session validée + rafraîchie si nécessaire
-      // requireActiveSession() garantit que auth.uid() != NULL côté Postgres
       final session = await requireActiveSession(client);
       final userId = session.user.id;
       final profile = ref.read(authProvider).profile;
 
-      debugPrint('[PublishExp] ✅ session.user.id: $userId');
-      debugPrint('[PublishExp] ✅ token expires in: ${(session.expiresAt ?? 0) - DateTime.now().millisecondsSinceEpoch ~/ 1000}s');
-
       final storageService = StorageService(client);
       final List<String> imageUrls = [];
+      final List<String> videoUrls = [];
 
-      // 1. Upload des images vers Supabase Storage
+      if (_isEditing) {
+        // Garder les images/vidéos existantes
+        imageUrls.addAll(widget.editExperience!.images);
+        videoUrls.addAll(widget.editExperience!.videos);
+      }
+
+      // Upload des nouvelles images
       for (int i = 0; i < _pickedImages.length; i++) {
         final img = _pickedImages[i];
         final bytes = await img.readAsBytes();
         final ext = img.name.split('.').last;
         final path = '$userId/${DateTime.now().millisecondsSinceEpoch}_$i.$ext';
-
-        final url = await storageService.uploadFile(
-          bucket: 'experience-images',
-          path: path,
-          bytes: bytes,
-          contentType: 'image/$ext',
-        );
-        if (url != null) {
-          imageUrls.add(url);
-        }
+        final url = await storageService.uploadFile(bucket: 'experience-images', path: path, bytes: bytes, contentType: 'image/$ext');
+        if (url != null) imageUrls.add(url);
       }
 
-      // 1b. Upload des vidéos si présentes
-      final List<String> videoUrls = [];
+      // Upload des nouvelles vidéos
       for (int i = 0; i < _pickedVideos.length; i++) {
         final vid = _pickedVideos[i];
         final bytes = await vid.readAsBytes();
         final ext = vid.name.split('.').last;
         final path = '$userId/video_${DateTime.now().millisecondsSinceEpoch}_$i.$ext';
-
-        final url = await storageService.uploadFile(
-          bucket: 'experience-images',
-          path: path,
-          bytes: bytes,
-          upsert: true,
-        );
-        if (url != null) {
-          videoUrls.add(url);
-        }
+        final url = await storageService.uploadFile(bucket: 'experience-images', path: path, bytes: bytes, upsert: true);
+        if (url != null) videoUrls.add(url);
       }
 
-      if (imageUrls.isEmpty) throw Exception("Échec de l'upload des images.");
+      if (!_isEditing && imageUrls.isEmpty) throw Exception("Échec de l'upload des images.");
 
-      // 2. Création de l'objet expérience
-      final experience = Experience(
-        id: '',
-        title: _titleController.text.trim(),
-        tagline: _taglineController.text.trim(),
-        description: _descriptionController.text.trim(),
-        city: _selectedCity,
-        category: _selectedCategory,
-        guideName: profile?.displayName ?? session.user.email?.split('@').first ?? 'Artisan local',
-        guideId: userId,  // ← UUID identique à auth.uid() côté Postgres
-        images: imageUrls,
-        videos: videoUrls,
-        rating: 5.0,
-        reviewCount: 0,
-        duration: _durationController.text.trim(),
-        groupSize: _groupSizeController.text.trim(),
-        priceFcfa: int.parse(_priceController.text.trim()),
-        latitude: double.tryParse(_latitudeController.text.trim()) ?? 6.37,
-        longitude: double.tryParse(_longitudeController.text.trim()) ?? 2.39,
-        isActive: true,
-      );
-
-      // ✅ Debug : log de la payload avant INSERT
-      debugPrint('[PublishExp] toInsertJson: ${experience.toInsertJson()}');
+      final categoryMap = {'Culture': 'culture', 'Artisanat': 'artisanat', 'Arts & Musique': 'danse', 'Gastronomie': 'gastronomie'};
+      final dbCategory = categoryMap[_selectedCategory] ?? _selectedCategory.toLowerCase();
 
       final experiencesService = ExperiencesService(client);
-      final created = await experiencesService.create(experience);
 
-      if (!mounted) return;
-
-      if (created != null) {
+      if (_isEditing) {
+        // Mode édition : update
+        await experiencesService.update(widget.editExperience!.id, {
+          'title': _titleController.text.trim(),
+          'tagline': _taglineController.text.trim(),
+          'description': _descriptionController.text.trim(),
+          'city': _selectedCity,
+          'category': dbCategory,
+          'images': imageUrls,
+          'videos': videoUrls,
+          'duration': _durationController.text.trim(),
+          'group_size': _groupSizeController.text.trim(),
+          'price_fcfa': int.parse(_priceController.text.trim()),
+          'latitude': double.tryParse(_latitudeController.text.trim()) ?? 6.37,
+          'longitude': double.tryParse(_longitudeController.text.trim()) ?? 2.39,
+        });
         ref.invalidate(experiencesProvider);
         ref.invalidate(artisanExperiencesProvider(userId));
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Votre expérience a été publiée avec succès !')),
-        );
-        Navigator.of(context).pop();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Expérience modifiée avec succès !')));
+          Navigator.of(context).pop();
+        }
       } else {
-        throw Exception("Impossible d'enregistrer l'expérience.");
-      }
-
-    } catch (e) {
-      debugPrint('[PublishExp] ERREUR: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur : $e')),
+        // Mode création
+        final experience = Experience(
+          id: '',
+          title: _titleController.text.trim(),
+          tagline: _taglineController.text.trim(),
+          description: _descriptionController.text.trim(),
+          city: _selectedCity,
+          category: dbCategory,
+          guideName: profile?.displayName ?? session.user.email?.split('@').first ?? 'Artisan local',
+          guideId: userId,
+          images: imageUrls,
+          videos: videoUrls,
+          rating: 5.0,
+          reviewCount: 0,
+          duration: _durationController.text.trim(),
+          groupSize: _groupSizeController.text.trim(),
+          priceFcfa: int.parse(_priceController.text.trim()),
+          latitude: double.tryParse(_latitudeController.text.trim()) ?? 6.37,
+          longitude: double.tryParse(_longitudeController.text.trim()) ?? 2.39,
+          isActive: true,
         );
+        final created = await experiencesService.create(experience);
+        if (!mounted) return;
+        if (created != null) {
+          ref.invalidate(experiencesProvider);
+          ref.invalidate(artisanExperiencesProvider(userId));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Votre expérience a été publiée avec succès !')));
+          Navigator.of(context).pop();
+        } else {
+          throw Exception("Impossible d'enregistrer l'expérience.");
+        }
       }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
     } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -210,7 +325,7 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Publier une Expérience'),
+        title: Text(_isEditing ? 'Modifier l\'expérience' : 'Publier une Expérience'),
         actions: [
           IconButton(
             onPressed: _isSubmitting ? null : _submit,
@@ -220,213 +335,319 @@ class _PublishExperienceScreenState extends ConsumerState<PublishExperienceScree
           ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(
-              'Créez une offre attractive pour faire découvrir la richesse de votre patrimoine béninois.',
-              style: TextStyle(fontSize: 13.5, color: inkSoft),
-            ),
-            const SizedBox(height: 24),
-            
-            // Sélecteur d'images horizontales
-            Text('Images illustratives', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 120,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _pickedImages.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == _pickedImages.length) {
-                    return GestureDetector(
-                      onTap: _pickImages,
-                      child: Container(
-                        width: 120,
-                        margin: const EdgeInsets.only(right: 12),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: border, width: 1.5),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Icon(Icons.add_a_photo_outlined, color: inkSoft, size: 28),
-                      ),
-                    );
-                  }
-                  
-                  final imgFile = _pickedImages[index];
-                  return Stack(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isDesktop = constraints.maxWidth >= 1200;
+          final isTablet = constraints.maxWidth >= 768;
+          final isWide = isDesktop || isTablet;
+          final horizontalPad = isDesktop ? (constraints.maxWidth - 800) / 2 : 24.0;
+
+          return Form(
+            key: _formKey,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(horizontalPad, 24, horizontalPad, 40),
+              children: [
+                Text(
+                  'Créez une offre attractive pour faire découvrir la richesse de votre patrimoine béninois.',
+                  style: TextStyle(fontSize: 13.5, color: inkSoft),
+                ),
+                const SizedBox(height: 24),
+
+                // Ligne 1 : Images + Vidéos coté à côte sur desktop
+                if (isWide)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 120,
-                        margin: const EdgeInsets.only(right: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: Image.network(
-                          imgFile.path,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(color: Colors.grey),
+                      Expanded(child: _buildImagesSection(ink, inkSoft, border)),
+                      const SizedBox(width: 24),
+                      Expanded(child: _buildVideosSection(ink, inkSoft, border, isDark)),
+                    ],
+                  )
+                else ...[_buildImagesSection(ink, inkSoft, border), const SizedBox(height: 24), _buildVideosSection(ink, inkSoft, border, isDark)],
+
+                const SizedBox(height: 24),
+
+                // Titre + Accroche
+                if (isWide)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _titleController,
+                          decoration: const InputDecoration(labelText: 'Titre de l\'expérience'),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
                         ),
                       ),
-                      Positioned(
-                        top: 4,
-                        right: 16,
-                        child: GestureDetector(
-                          onTap: () => _removeImage(index),
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _taglineController,
+                          decoration: const InputDecoration(labelText: 'Phrase d\'accroche'),
+                          validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                        ),
+                      ),
+                    ],
+                  )
+                else ...[  
+                  TextFormField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(labelText: 'Titre de l\'expérience'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _taglineController,
+                    decoration: const InputDecoration(labelText: 'Phrase d\'accroche (ex: Vibrez au rythme du Vodoun)'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                  ),
+                ],
+
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _descriptionController,
+                  maxLines: 4,
+                  decoration: const InputDecoration(labelText: 'Description détaillée'),
+                  validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                ),
+                const SizedBox(height: 16),
+
+                // Ville + Catégorie sur une ligne
+                Row(
+                  children: [
+                    Expanded(
+                      child: Autocomplete<String>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text.isEmpty) return _cities;
+                          return _cities.where((option) => option.toLowerCase().contains(textEditingValue.text.toLowerCase()));
+                        },
+                        onSelected: (selection) => _selectedCity = selection,
+                        fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                          if (controller.text.isEmpty && _selectedCity.isNotEmpty) controller.text = _selectedCity;
+                          return TextFormField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            decoration: const InputDecoration(labelText: 'Ville'),
+                            onChanged: (val) => _selectedCity = val,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Autocomplete<String>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text.isEmpty) return _categories;
+                          return _categories.where((option) => option.toLowerCase().contains(textEditingValue.text.toLowerCase()));
+                        },
+                        onSelected: (selection) => _selectedCategory = selection,
+                        fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                          if (controller.text.isEmpty && _selectedCategory.isNotEmpty) controller.text = _selectedCategory;
+                          return TextFormField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            decoration: const InputDecoration(labelText: 'Catégorie'),
+                            onChanged: (val) => _selectedCategory = val,
+                            validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // Durée + Taille groupe + Prix sur une ligne
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _durationController,
+                        decoration: const InputDecoration(labelText: 'Durée (ex: 2h)'),
+                        validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _groupSizeController,
+                        decoration: const InputDecoration(labelText: 'Taille du groupe'),
+                        validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _priceController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Tarif / pers. (FCFA)'),
+                        validator: (v) => v == null || int.tryParse(v) == null ? 'Requis' : null,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Localisation
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _latitudeController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(labelText: 'Latitude'),
                             ),
-                            child: const Icon(Icons.close, color: Colors.white, size: 14),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _longitudeController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              decoration: const InputDecoration(labelText: 'Longitude'),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-            Text('Vidéo message de l\'artisan (optionnel)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 100,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _pickedVideos.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == _pickedVideos.length) {
-                    return GestureDetector(
-                      onTap: _pickVideos,
-                      child: Container(
-                        width: 100, margin: const EdgeInsets.only(right: 12),
-                        decoration: BoxDecoration(border: Border.all(color: border, width: 1.5), borderRadius: BorderRadius.circular(16), color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.videocam, color: inkSoft, size: 24), const SizedBox(height: 4), Text('Ajouter\nune vidéo', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: inkSoft))]),
-                      ),
-                    );
-                  }
-                  final vidFile = _pickedVideos[index];
-                  return Stack(
-                    children: [
-                      Container(
-                        width: 100, margin: const EdgeInsets.only(right: 12),
-                        decoration: BoxDecoration(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised, borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
-                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.videocam, color: AppColors.accentBlue, size: 28), const SizedBox(height: 4), Text(vidFile.name.length > 20 ? '${vidFile.name.substring(0, 17)}...' : vidFile.name, style: TextStyle(fontSize: 9, color: inkSoft))]),
-                      ),
-                      Positioned(
-                        top: 4, right: 16,
-                        child: GestureDetector(
-                          onTap: () => _removeVideo(index),
-                          child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: const Icon(Icons.close, color: Colors.white, size: 14)),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Titre de l\'expérience'),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _taglineController,
-              decoration: const InputDecoration(labelText: 'Phrase d\'accroche (ex: Vibrez au rythme du Vodoun)'),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descriptionController,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Description détaillée'),
-              validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
-            ),
-            const SizedBox(height: 16),
-            
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCity,
-              decoration: const InputDecoration(labelText: 'Ville'),
-              items: _cities.map((city) => DropdownMenuItem<String>(value: city, child: Text(city))).toList(),
-              onChanged: (val) => setState(() => _selectedCity = val ?? 'Cotonou'),
-            ),
-            const SizedBox(height: 16),
-            
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: const InputDecoration(labelText: 'Catégorie'),
-              items: _categories.map((cat) => DropdownMenuItem<String>(value: cat['value']!, child: Text(cat['label']!))).toList(),
-              onChanged: (val) => setState(() => _selectedCategory = val ?? 'culture'),
-            ),
-            const SizedBox(height: 16),
-            
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _durationController,
-                    decoration: const InputDecoration(labelText: 'Durée (ex: 2h, 1 jour)'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.my_location),
+                      tooltip: 'Position actuelle',
+                      onPressed: _getCurrentLocation,
+                      style: IconButton.styleFrom(backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.map),
+                      tooltip: 'Choisir sur la carte',
+                      onPressed: _pickLocationOnMap,
+                      style: IconButton.styleFrom(backgroundColor: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextFormField(
-                    controller: _groupSizeController,
-                    decoration: const InputDecoration(labelText: 'Taille du groupe'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Requis' : null,
+                const SizedBox(height: 40),
+                ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
+                  child: _isSubmitting
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Text('Publier l\'expérience', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            
-            TextFormField(
-              controller: _priceController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Tarif par personne (FCFA)'),
-              validator: (v) => v == null || int.tryParse(v) == null ? 'Tarif numérique requis' : null,
-            ),
-            const SizedBox(height: 16),
-
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _latitudeController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Latitude (optionnel)'),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextFormField(
-                    controller: _longitudeController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Longitude (optionnel)'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _isSubmitting ? null : _submit,
-              child: _isSubmitting
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('Publier l\'expérience'),
-            ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+
+  Widget _buildImagesSection(Color ink, Color inkSoft, Color border) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Images illustratives', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 120,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _pickedImages.length + 1,
+            itemBuilder: (context, index) {
+              if (index == _pickedImages.length) {
+                return GestureDetector(
+                  onTap: _pickImages,
+                  child: Container(
+                    width: 120,
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: border, width: 1.5),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(Icons.add_a_photo_outlined, color: inkSoft, size: 28),
+                  ),
+                );
+              }
+              final imgFile = _pickedImages[index];
+              return Stack(
+                children: [
+                  Container(
+                    width: 120,
+                    margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+                    clipBehavior: Clip.antiAlias,
+                    child: Image.network(
+                      imgFile.path,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(color: Colors.grey),
+                    ),
+                  ),
+                  Positioned(
+                    top: 4, right: 16,
+                    child: GestureDetector(
+                      onTap: () => _removeImage(index),
+                      child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: const Icon(Icons.close, color: Colors.white, size: 14)),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideosSection(Color ink, Color inkSoft, Color border, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Vidéo (optionnel)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: ink)),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 120,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: _pickedVideos.length + 1,
+            itemBuilder: (context, index) {
+              if (index == _pickedVideos.length) {
+                return GestureDetector(
+                  onTap: _pickVideos,
+                  child: Container(
+                    width: 120, margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(border: Border.all(color: border, width: 1.5), borderRadius: BorderRadius.circular(16), color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.videocam, color: inkSoft, size: 28), const SizedBox(height: 4), Text('Ajouter une vidéo', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: inkSoft))]),
+                  ),
+                );
+              }
+              final vidFile = _pickedVideos[index];
+              return Stack(
+                children: [
+                  Container(
+                    width: 120, margin: const EdgeInsets.only(right: 12),
+                    decoration: BoxDecoration(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised, borderRadius: BorderRadius.circular(16), border: Border.all(color: border)),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.videocam, color: AppColors.accentBlue, size: 28), const SizedBox(height: 4), Text(vidFile.name.length > 20 ? '${vidFile.name.substring(0, 17)}...' : vidFile.name, style: TextStyle(fontSize: 9, color: inkSoft))]),
+                  ),
+                  Positioned(
+                    top: 4, right: 16,
+                    child: GestureDetector(
+                      onTap: () => _removeVideo(index),
+                      child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle), child: const Icon(Icons.close, color: Colors.white, size: 14)),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
