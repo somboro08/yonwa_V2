@@ -44,15 +44,25 @@ jobs:
       - name: Build Android APK (split by ABI)
         run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
 
-      - name: Upload APK (arm64-v8a) to Supabase Storage
+      - name: Upload APKs (arm64-v8a and armeabi-v7a) to Supabase Storage
         run: |
-          APK_PATH=$(find build/app/outputs/flutter-apk -name "*arm64-v8a*.apk" | head -n 1)
-          echo "📦 APK size: $(du -sh $APK_PATH | cut -f1)"
+          APK_64=$(find build/app/outputs/flutter-apk -name "*arm64-v8a*.apk" | head -n 1)
+          APK_32=$(find build/app/outputs/flutter-apk -name "*armeabi-v7a*.apk" | head -n 1)
+          
+          echo "📦 Uploading arm64-v8a (64-bit)..."
           curl -s -X POST \
-            "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release.apk" \
+            "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release-arm64.apk" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE }}" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
-            --data-binary @$APK_PATH
-          echo "✅ APK uploaded to Supabase Storage!"
-          echo "🔗 Download URL: ${{ secrets.SUPABASE_URL }}/storage/v1/object/public/releases/app-release.apk"
+            --data-binary @$APK_64
+            
+          echo "📦 Uploading armeabi-v7a (32-bit)..."
+          curl -s -X POST \
+            "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release-arm32.apk" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE }}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @$APK_32
+            
+          echo "✅ Both APKs uploaded to Supabase Storage!"
