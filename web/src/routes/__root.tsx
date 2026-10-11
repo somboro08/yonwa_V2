@@ -1,5 +1,4 @@
 import { createRootRoute, HeadContent, Outlet } from "@tanstack/react-router";
-import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppFrame } from "@/components/app-frame";
 import appCss from "../styles.css?url";
 
@@ -42,7 +41,6 @@ export const Route = createRootRoute({
   component: () => (
     <>
       <HeadContent />
-      <PreviewHostBridge />
       <AppFrame>
         <Outlet />
       </AppFrame>
