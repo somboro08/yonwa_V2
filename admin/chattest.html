@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Vocal Real-Time avec Gemini 2.5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+        }
+
+        .title {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .api-section {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .api-section label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .api-section input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .api-section input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .api-section input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .mic-button-wrapper {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .mic-button {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 50px;
+            transition: all 0.3s ease;
+            position: relative;
+            background: linear-gradient(135deg, #4285f4, #8b5cf6);
+            color: white;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
+        }
+
+        .mic-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 50px rgba(139, 92, 246, 0.6);
+        }
+
+        .mic-button:active {
+            transform: scale(0.95);
+        }
+
+        .mic-button.active {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: pulse-ring 1.5s ease-out infinite;
+        }
+
+        .mic-button:disabled {
+            background: #374151;
+            cursor: not-allowed;
+            box-shadow: none;
+            animation: none;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+            }
+            70% {
+                box-shadow: 0 0 0 40px rgba(239, 68, 68, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .status-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        .status-text.listening {
+            color: #fbbf24;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .waveform {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 3px;
+            height: 60px;
+            margin: 20px 0;
+        }
+
+        .waveform-bar {
+            width: 4px;
+            background: linear-gradient(to top, #4285f4, #8b5cf6, #ec4899);
+            border-radius: 2px;
+            transition: height 0.05s ease;
+        }
+
+        .transcript-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 25px;
+            min-height: 80px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .transcript-label {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .transcript-entry {
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .transcript-entry:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .transcript-you {
+            color: #60a5fa;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .transcript-gemini {
+            color: #34d399;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .transcript-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .error-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 15px;
+            color: #fca5a5;
+            font-size: 13px;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .voice-select {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .voice-select option {
+            background: #1a1a2e;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title">🎙️ Gemini Live Audio</div>
+        <div class="subtitle">Conversation vocale en temps réel • Gemini 2.5 Flash</div>
+
+        <div class="api-section">
+            <label>🔑 Clé API Google Gemini</label>
+            <input type="password" id="apiKeyInput" placeholder="Entrez votre clé API..." />
+        </div>
+
+        <div class="mic-button-wrapper">
+            <button class="mic-button" id="micButton" disabled title="Démarrer la conversation">
+                🎤
+            </button>
+        </div>
+        <div class="status-text" id="statusText">Entrez votre clé API pour commencer</div>
+
+        <div class="waveform" id="waveform">
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+            <div class="waveform-bar" style="height:10px"></div>
+        </div>
+
+        <div class="settings-row">
+            <select class="voice-select" id="voiceSelect">
+                <option value="Puck">Voix: Puck (masculine)</option>
+                <option value="Charon">Voix: Charon (masculine)</option>
+                <option value="Kore">Voix: Kore (féminine)</option>
+                <option value="Fenrir">Voix: Fenrir (masculine)</option>
+                <option value="Aoede">Voix: Aoede (féminine)</option>
+            </select>
+        </div>
+
+        <div class="transcript-box" id="transcriptBox">
+            <div class="transcript-label">📝 Transcription en direct</div>
+            <div id="transcriptContent" style="color: rgba(255,255,255,0.4);">
+                La transcription apparaîtra ici...
+            </div>
+        </div>
+
+        <div class="error-box" id="errorBox"></div>
+    </div>
+
+    <script type="module">
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        const MODEL = "gemini-2.5-flash-live-001"; // Modèle Live Audio
+        const HOST = "generativelanguage.googleapis.com";
+        const WS_URL = `wss://${HOST}/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent`;
+
+        // ============================================
+        // ÉLÉMENTS DOM
+        // ============================================
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const micButton = document.getElementById('micButton');
+        const statusText = document.getElementById('statusText');
+        const waveform = document.getElementById('waveform');
+        const transcriptContent = document.getElementById('transcriptContent');
+        const transcriptBox = document.getElementById('transcriptBox');
+        const errorBox = document.getElementById('errorBox');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const waveformBars = document.querySelectorAll('.waveform-bar');
+
+        // ============================================
+        // ÉTAT GLOBAL
+        // ============================================
+        let apiKey = '';
+        let isConnected = false;
+        let isMicActive = false;
+        let ws = null;
+        let audioContext = null;
+        let mediaStream = null;
+        let processor = null;
+        let audioQueue = [];
+        let isPlayingAudio = false;
+        let currentSource = null;
+        let transcriptEntries = [];
+
+        // ============================================
+        // GESTION DE LA CLÉ API
+        // ============================================
+        apiKeyInput.addEventListener('input', () => {
+            apiKey = apiKeyInput.value.trim();
+            micButton.disabled = !apiKey;
+            if (apiKey) {
+                statusText.textContent = 'Prêt • Cliquez sur le micro pour parler';
+                statusText.className = 'status-text';
+            } else {
+                statusText.textContent = 'Entrez votre clé API pour commencer';
+                statusText.className = 'status-text';
+            }
+        });
+
+        // Vérifier si une clé est stockée
+        const savedKey = localStorage.getItem('gemini_api_key');
+        if (savedKey) {
+            apiKeyInput.value = savedKey;
+            apiKey = savedKey;
+            micButton.disabled = false;
+            statusText.textContent = 'Prêt • Cliquez sur le micro pour parler';
+            statusText.className = 'status-text';
+        }
+
+        // ============================================
+        // WEBSOCKET - CONNEXION
+        // ============================================
+        function connectWebSocket() {
+            return new Promise((resolve, reject) => {
+                const url = `${WS_URL}?key=${apiKey}`;
+                ws = new WebSocket(url);
+
+                ws.onopen = () => {
+                    console.log('✅ WebSocket connecté');
+                    
+                    // Envoyer la configuration initiale
+                    const setupMessage = {
+                        setup: {
+                            model: `models/${MODEL}`,
+                            generation_config: {
+                                temperature: 0.7,
+                                speech_config: {
+                                    voice_config: {
+                                        prebuilt_voice_config: {
+                                            voice_name: voiceSelect.value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    ws.send(JSON.stringify(setupMessage));
+                    resolve();
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        // Gemini peut envoyer des messages texte ou binaires
+                        if (event.data instanceof Blob) {
+                            // Données audio (PCM)
+                            handleAudioData(event.data);
+                        } else {
+                            // Message JSON
+                            const data = JSON.parse(event.data);
+                            handleServerMessage(data);
+                        }
+                    } catch (e) {
+                        console.error('Erreur parsing message:', e);
+                    }
+                };
+
+                ws.onerror = (error) => {
+                    console.error('❌ Erreur WebSocket:', error);
+                    reject(new Error('Erreur de connexion WebSocket'));
+                };
+
+                ws.onclose = (event) => {
+                    console.log('🔌 WebSocket fermé:', event.code, event.reason);
+                    isConnected = false;
+                    stopMicrophone();
+                    updateUIState();
+                };
+            });
+        }
+
+        // ============================================
+        // GESTION DES MESSAGES DU SERVEUR
+        // ============================================
+        function handleServerMessage(data) {
+            console.log('📩 Message reçu:', data);
+
+            // Transcription de l'utilisateur
+            if (data.serverContent?.turnComplete === false && 
+                data.serverContent?.modelTurn?.parts) {
+                // Pas de transcription utilisateur ici
+            }
+
+            // Réponse du modèle
+            if (data.serverContent?.modelTurn?.parts) {
+                for (const part of data.serverContent.modelTurn.parts) {
+                    if (part.text) {
+                        addTranscript('Gemini', part.text);
+                    }
+                }
+            }
+
+            // Texte en cours (streaming)
+            if (data.modelTurn?.parts) {
+                for (const part of data.modelTurn.parts) {
+                    if (part.text) {
+                        updateLastGeminiTranscript(part.text);
+                    }
+                }
+            }
+
+            // Détection de parole (VAD)
+            if (data.serverContent?.interrupted) {
+                console.log('🛑 Interruption détectée');
+                stopCurrentAudio();
+            }
+
+            // Fin du tour
+            if (data.serverContent?.turnComplete === true) {
+                console.log('✅ Tour terminé');
+            }
+        }
+
+        // ============================================
+        // GESTION AUDIO - RÉCEPTION
+        // ============================================
+        async function handleAudioData(blob) {
+            const arrayBuffer = await blob.arrayBuffer();
+            audioQueue.push(arrayBuffer);
+            if (!isPlayingAudio) {
+                playNextAudio();
+            }
+        }
+
+        async function playNextAudio() {
+            if (audioQueue.length === 0) {
+                isPlayingAudio = false;
+                return;
+            }
+
+            isPlayingAudio = true;
+            const arrayBuffer = audioQueue.shift();
+
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 24000 // Gemini Live utilise 24kHz
+                });
+            }
+
+            try {
+                // Convertir PCM 16-bit en AudioBuffer
+                const pcmData = new Int16Array(arrayBuffer);
+                const floatData = new Float32Array(pcmData.length);
+                for (let i = 0; i < pcmData.length; i++) {
+                    floatData[i] = pcmData[i] / 32768.0;
+                }
+
+                const audioBuffer = audioContext.createBuffer(1, floatData.length, 24000);
+                audioBuffer.getChannelData(0).set(floatData);
+
+                currentSource = audioContext.createBufferSource();
+                currentSource.buffer = audioBuffer;
+                currentSource.connect(audioContext.destination);
+                currentSource.onended = () => {
+                    playNextAudio();
+                };
+                currentSource.start();
+            } catch (e) {
+                console.error('Erreur lecture audio:', e);
+                playNextAudio();
+            }
+        }
+
+        function stopCurrentAudio() {
+            if (currentSource) {
+                try {
+                    currentSource.stop();
+                } catch (e) {}
+                currentSource = null;
+            }
+            audioQueue = [];
+            isPlayingAudio = false;
+        }
+
+        // ============================================
+        // GESTION MICROPHONE - ENVOI AUDIO
+        // ============================================
+        async function startMicrophone() {
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 16000
+                });
+
+                const source = audioContext.createMediaStreamSource(mediaStream);
+                processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+
+                processor.onaudioprocess = (e) => {
+                    if (!isConnected || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+                    const inputData = e.inputBuffer.getChannelData(0);
+                    
+                    // Convertir Float32 en Int16 PCM
+                    const pcmData = new Int16Array(inputData.length);
+                    for (let i = 0; i < inputData.length; i++) {
+                        pcmData[i] = Math.max(-32768, Math.min(32767, inputData[i] * 32768));
+                    }
+
+                    // Envoyer les données audio via WebSocket
+                    const message = {
+                        realtimeInput: {
+                            mediaChunks: [btoa(String.fromCharCode(...new Uint8Array(pcmData.buffer)))]
+                        }
+                    };
+                    
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify(message));
+                    }
+
+                    // Mettre à jour la waveform
+                    updateWaveform(inputData);
+                };
+
+                isMicActive = true;
+                console.log('🎤 Microphone activé');
+            } catch (error) {
+                console.error('❌ Erreur microphone:', error);
+                showError('Impossible d\'accéder au microphone: ' + error.message);
+                throw error;
+            }
+        }
+
+        function stopMicrophone() {
+            if (processor) {
+                processor.disconnect();
+                processor = null;
+            }
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            if (audioContext && audioContext.state !== 'closed') {
+                audioContext.close();
+                audioContext = null;
+            }
+            isMicActive = false;
+            resetWaveform();
+            console.log('🔇 Microphone désactivé');
+        }
+
+        // ============================================
+        // WAVEFORM VISUALISATION
+        // ============================================
+        function updateWaveform(audioData) {
+            const step = Math.floor(audioData.length / waveformBars.length);
+            for (let i = 0; i < waveformBars.length; i++) {
+                const value = Math.abs(audioData[i * step]);
+                const height = Math.min(50, Math.max(4, value * 80));
+                waveformBars[i].style.height = height + 'px';
+            }
+        }
+
+        function resetWaveform() {
+            waveformBars.forEach(bar => {
+                bar.style.height = '10px';
+            });
+        }
+
+        // ============================================
+        // TRANSCRIPTION
+        // ============================================
+        function addTranscript(speaker, text) {
+            const entry = { speaker, text, id: Date.now() };
+            transcriptEntries.push(entry);
+            renderTranscript();
+        }
+
+        function updateLastGeminiTranscript(text) {
+            // Mettre à jour la dernière entrée Gemini ou en créer une nouvelle
+            const lastEntry = transcriptEntries[transcriptEntries.length - 1];
+            if (lastEntry && lastEntry.speaker === 'Gemini' && !lastEntry.final) {
+                lastEntry.text = text;
+            } else {
+                transcriptEntries.push({ speaker: 'Gemini', text, id: Date.now(), final: false });
+            }
+            renderTranscript();
+            
+            // Marquer comme final après un délai
+            setTimeout(() => {
+                const entry = transcriptEntries.find(e => e.id === transcriptEntries[transcriptEntries.length - 1]?.id);
+                if (entry) entry.final = true;
+            }, 2000);
+        }
+
+        function renderTranscript() {
+            if (transcriptEntries.length === 0) {
+                transcriptContent.innerHTML = '<span style="color: rgba(255,255,255,0.4);">La transcription apparaîtra ici...</span>';
+                return;
+            }
+
+            transcriptContent.innerHTML = transcriptEntries.slice(-10).map(entry => `
+                <div class="transcript-entry">
+                    <div class="transcript-${entry.speaker === 'Vous' ? 'you' : 'gemini'}">
+                        ${entry.speaker === 'Vous' ? '🎤 Vous' : '🤖 Gemini'}
+                    </div>
+                    <div class="transcript-text">${entry.text}</div>
+                </div>
+            `).join('');
+            
+            transcriptBox.scrollTop = transcriptBox.scrollHeight;
+        }
+
+        // ============================================
+        // BOUTON MICRO
+        // ============================================
+        micButton.addEventListener('click', async () => {
+            if (!apiKey) {
+                showError('Veuillez entrer votre clé API');
+                return;
+            }
+
+            if (isMicActive) {
+                // Arrêter la conversation
+                await stopConversation();
+            } else {
+                // Démarrer la conversation
+                await startConversation();
+            }
+        });
+
+        async function startConversation() {
+            try {
+                // Sauvegarder la clé API
+                localStorage.setItem('gemini_api_key', apiKey);
+
+                statusText.textContent = 'Connexion en cours...';
+                statusText.className = 'status-text';
+                micButton.disabled = true;
+
+                // Connecter WebSocket
+                await connectWebSocket();
+                isConnected = true;
+
+                // Démarrer le microphone
+                await startMicrophone();
+
+                // Mettre à jour l'UI
+                micButton.classList.add('active');
+                micButton.innerHTML = '⏹️';
+                micButton.disabled = false;
+                statusText.textContent = '🎙️ En conversation... Parlez !';
+                statusText.className = 'status-text listening';
+                
+                showError('');
+
+            } catch (error) {
+                console.error('Erreur démarrage:', error);
+                showError('Erreur: ' + error.message);
+                stopConversation();
+            }
+        }
+
+        async function stopConversation() {
+            // Fermer WebSocket
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+
+            // Arrêter le microphone
+            stopMicrophone();
+            
+            // Arrêter l'audio en cours
+            stopCurrentAudio();
+
+            // Réinitialiser l'état
+            isConnected = false;
+            isMicActive = false;
+            audioQueue = [];
+
+            // Mettre à jour l'UI
+            micButton.classList.remove('active');
+            micButton.innerHTML = '🎤';
+            micButton.disabled = !apiKey;
+            statusText.textContent = apiKey ? 'Prêt • Cliquez sur le micro pour parler' : 'Entrez votre clé API pour commencer';
+            statusText.className = 'status-text';
+            
+            resetWaveform();
+        }
+
+        function updateUIState() {
+            if (!isConnected && !isMicActive) {
+                micButton.classList.remove('active');
+                micButton.innerHTML = '🎤';
+                statusText.textContent = apiKey ? 'Prêt • Cliquez sur le micro pour parler' : 'Entrez votre clé API pour commencer';
+                statusText.className = 'status-text';
+            }
+        }
+
+        // ============================================
+        // GESTION ERREURS
+        // ============================================
+        function showError(message) {
+            errorBox.textContent = '⚠️ ' + message;
+            errorBox.classList.add('show');
+            setTimeout(() => {
+                errorBox.classList.remove('show');
+            }, 8000);
+        }
+
+        // ============================================
+        // GESTION TOUCHE ESPACE (Push-to-talk optionnel)
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && !isMicActive && apiKey && !e.target.closest('input, select, textarea')) {
+                e.preventDefault();
+                startConversation();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.code === 'Space' && isMicActive) {
+                e.preventDefault();
+                stopConversation();
+            }
+        });
+
+        // ============================================
+        // NETTOYAGE À LA FERMETURE
+        // ============================================
+        window.addEventListener('beforeunload', () => {
+            stopConversation();
+        });
+
+        console.log('🚀 Gemini Live Audio prêt !');
+        console.log('📋 Modèle:', MODEL);
+        console.log('💡 Conseil: Maintenez la barre d\'espace pour parler (push-to-talk)');
+    </script>
+</body>
+</html>

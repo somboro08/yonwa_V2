@@ -92,6 +92,7 @@
       <span>Événements</span>
       <kbd>4</kbd>
     </button>
+    <button class="nav-item" data-tab="applications"><span>✓</span><span>Candidatures artisan</span><kbd>5</kbd></button>
   </nav>
   <div class="sidebar-user">
     <div class="email" id="userEmail"></div>
@@ -140,6 +141,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="section reveal" id="sectionApplications">
+      <header class="section-header"><h1>Candidatures artisan</h1><p class="subtitle">Dossiers, pièces justificatives et décisions de l’équipe Yonwa</p></header>
+      <div class="card"><div class="card-header"><h2>Dossiers reçus</h2><span id="applicationCount"></span></div><div class="card-body" style="padding:0"><div class="table-wrap"><table><thead><tr><th>Activité</th><th>Responsable</th><th>Ville</th><th>Soumise le</th><th>Statut</th><th></th></tr></thead><tbody id="applicationsBody"></tbody></table></div></div></div>
     </div>
 
     <!-- SECTION EXPERIENCES -->
@@ -541,7 +547,7 @@
 
 <script>
 const SUPABASE_URL = 'https://wqotcsmbisxsjbybhhdn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indxb3Rjc21iaXN4c2pieWJoaGRuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MjU3Nzc5OSwiZXhwIjoyMDk4MTUzNzk5fQ.zgPhdT_yK1tMqeWsRw4zjz8yTGBauBI1R1pF90YstPU';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indxb3Rjc21iaXN4c2pieWJoaGRuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1Nzc3OTksImV4cCI6MjA5ODE1Mzc5OX0.sECEwtPZjyAbfT7pbq9NLIk3Gos1z8fZxNq3V0jQ32A';
 const STORAGE_BUCKET = 'images';
 
 // Icons definitions (SVG primitives)
@@ -617,6 +623,7 @@ async function init() {
     if (e.key === '2') switchTab('experiences');
     if (e.key === '3') switchTab('slides');
     if (e.key === '4') switchTab('events');
+    if (e.key === '5') switchTab('applications');
   });
 
   // Collapse / Expand system console drawer
@@ -709,13 +716,19 @@ async function logout() {
   document.getElementById('loginError').style.display = 'none';
 }
 
-function onAuth() {
+async function onAuth() {
+  if (!currentUser) return;
+  const { data: profile, error } = await supabaseClient.from('profiles').select('is_admin').eq('id', currentUser.id).maybeSingle();
+  if (error || !profile?.is_admin) {
+    currentUser = null;
+    await supabaseClient.auth.signOut();
+    document.getElementById('loginScreen').classList.add('open');
+    showError('Ce compte ne dispose pas des droits administrateur.');
+    return;
+  }
   document.getElementById('loginScreen').classList.remove('open');
-  document.getElementById('userEmail').textContent = currentUser?.email || 'Admin';
-  loadUsers();
-  loadExperiences();
-  loadSlides();
-  loadEvents();
+  document.getElementById('userEmail').textContent = currentUser.email || 'Admin';
+  loadUsers(); loadExperiences(); loadSlides(); loadEvents(); loadApplications();
 }
 
 // ── TABS ───────────────────────────────────────────────────────────────────
@@ -742,6 +755,38 @@ function switchTab(tab) {
   if (tab === 'users') loadUsers();
   if (tab === 'experiences') loadExperiences();
   if (tab === 'events') loadEvents();
+  if (tab === 'applications') loadApplications();
+}
+
+const safeText = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+async function loadApplications() {
+  const body = document.getElementById('applicationsBody');
+  if (!body || !supabaseClient) return;
+  body.innerHTML = '<tr><td colspan="6">Chargement des dossiers…</td></tr>';
+  const { data, error } = await supabaseClient.from('artisan_applications').select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)').order('updated_at', { ascending: false });
+  if (error) { body.innerHTML = `<tr><td colspan="6">${safeText(error.message)}</td></tr>`; return; }
+  document.getElementById('applicationCount').textContent = `${data.length} dossier(s)`;
+  body.innerHTML = data.map(app => `<tr><td><strong>${safeText(app.activity_name || 'Brouillon')}</strong><br><small>${safeText(app.activity_type)}</small></td><td>${safeText(app.manager_full_name)}<br><small>${safeText(app.profiles?.email)}</small></td><td>${safeText(app.city)}</td><td>${app.submitted_at ? new Date(app.submitted_at).toLocaleDateString('fr-FR') : 'Brouillon'}</td><td>${safeText(app.status)}</td><td><button class="btn btn-outline" onclick="openApplication('${app.id}')">Ouvrir</button></td></tr>`).join('');
+}
+async function openApplication(id) {
+  const { data: app, error } = await supabaseClient.from('artisan_applications').select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)').eq('id', id).single();
+  if (error || !app) return toast(error?.message || 'Dossier introuvable', 'error');
+  const media = [];
+  for (const path of app.media_paths || []) { const { data } = await supabaseClient.storage.from('artisan-applications').createSignedUrl(path, 900); if (data?.signedUrl) media.push(`<a target="_blank" rel="noreferrer" href="${data.signedUrl}">Ouvrir ${safeText(path.split('/').pop())}</a>`); }
+  let identity = 'Pièce non jointe';
+  if (app.identity_document_path) { const { data } = await supabaseClient.storage.from('artisan-applications').createSignedUrl(app.identity_document_path, 900); if (data?.signedUrl) identity = `<a target="_blank" rel="noreferrer" href="${data.signedUrl}">Consulter la pièce d’identité</a>`; }
+  const detail = [['Activité',app.activity_name],['Type',app.activity_type],['Description',app.activity_description],['Expérience',app.activity_years ? `${app.activity_years} ans` : '—'],['Responsable',app.manager_full_name],['Rôle',app.manager_role],['Téléphone',app.manager_phone || app.profiles?.phone],['E-mail',app.manager_email || app.profiles?.email],['Adresse',app.business_address],['Ville / quartier',`${app.city} · ${app.district}`],['Lieu de l’activité',app.activity_location],['Prix',`${app.unit_price_fcfa ?? '—'} FCFA / ${app.unit_label}`],['Durée / groupe',`${app.duration} · ${app.group_size}`],['Public / disponibilité',`${app.audience} · ${JSON.stringify(app.availability || {})}`]].map(([k,v])=>`<p><b>${safeText(k)} :</b> ${safeText(v)}</p>`).join('');
+  const modal = document.createElement('div'); modal.className = 'modal-overlay open'; modal.style.zIndex = '10000'; modal.innerHTML = `<div class="modal" style="max-width:780px;max-height:90vh;overflow:auto"><div class="modal-content"><div style="display:flex;justify-content:space-between"><h2>${safeText(app.activity_name)} · ${safeText(app.status)}</h2><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Fermer</button></div><div style="line-height:1.7;margin:20px 0">${detail}<p><b>Photos et vidéos :</b> ${media.join(' · ') || 'Aucun média'}</p><p><b>Identité :</b> ${identity}</p></div><label for="applicationMessage">Message envoyé dans l’application et en notification</label><textarea id="applicationMessage" maxlength="4000" style="width:100%;min-height:100px" placeholder="Explique la décision ou les éléments à compléter…">${safeText(app.admin_message)}</textarea><div class="modal-actions"><button class="btn btn-outline" onclick="reviewApplication('${id}','rejected',this)">Refuser</button><button class="btn btn-outline" onclick="reviewApplication('${id}','on_hold',this)">Mettre en attente</button><button class="btn btn-primary" onclick="reviewApplication('${id}','approved',this)">Valider l’artisan</button></div></div></div>`;
+  document.body.appendChild(modal);
+}
+async function reviewApplication(id,status,button) {
+  const message = button.closest('.modal-content').querySelector('#applicationMessage').value.trim();
+  if (!message) return toast('Ajoute un message pour la personne.', 'error');
+  button.disabled = true;
+  const { error } = await supabaseClient.rpc('review_artisan_application',{p_application_id:id,p_status:status,p_message:message});
+  button.disabled = false;
+  if (error) return toast(error.message,'error');
+  toast('Décision enregistrée et notification envoyée.'); button.closest('.modal-overlay').remove(); loadApplications();
 }
 
 // ── TOAST ──────────────────────────────────────────────────────────────────

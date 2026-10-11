@@ -283,3 +283,83 @@ create policy "video_immersive_delete" on storage.objects for delete using (
   and auth.role() = 'authenticated'
   and exists (select 1 from auth.users where id = auth.uid() and raw_user_meta_data->>'is_admin' = 'true')
 );
+
+-- Bucket "immersive-media" : séries immersives (photos & vidéos 9:16)
+drop policy if exists "immersive_media_select" on storage.objects;
+drop policy if exists "immersive_media_insert" on storage.objects;
+drop policy if exists "immersive_media_update" on storage.objects;
+drop policy if exists "immersive_media_delete" on storage.objects;
+create policy "immersive_media_select" on storage.objects for select using (bucket_id = 'immersive-media');
+create policy "immersive_media_insert" on storage.objects for insert with check (
+  bucket_id = 'immersive-media' and auth.role() = 'authenticated'
+);
+create policy "immersive_media_update" on storage.objects for update using (
+  bucket_id = 'immersive-media' and auth.role() = 'authenticated'
+) with check (
+  bucket_id = 'immersive-media' and auth.role() = 'authenticated'
+);
+create policy "immersive_media_delete" on storage.objects for delete using (
+  bucket_id = 'immersive-media' and auth.role() = 'authenticated'
+);
+
+-- ─────────────────────────────────────────────────────────────
+-- SÉRIES & CONTENUS IMMERSIFS (IMMERSIVE_CONTENTS)
+-- ─────────────────────────────────────────────────────────────
+create table if not exists immersive_contents (
+  id uuid primary key default uuid_generate_v4(),
+  artisan_id uuid references profiles(id) on delete cascade not null,
+  experience_id uuid references experiences(id) on delete set null,
+  title text not null,
+  description text,
+  media_url text not null,
+  media_type text not null default 'video',
+  thumbnail_url text,
+  duration_seconds integer,
+  allow_download boolean not null default true,
+  view_count integer not null default 0,
+  reaction_count integer not null default 0,
+  comment_count integer not null default 0,
+  saved_count integer not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table immersive_contents enable row level security;
+create policy "Contenus immersifs visibles publiquement" on immersive_contents for select using (true);
+create policy "Un artisan crée ses contenus immersifs" on immersive_contents for insert with check (auth.uid() = artisan_id);
+create policy "Un artisan modifie ses contenus immersifs" on immersive_contents for update using (auth.uid() = artisan_id);
+create policy "Un artisan supprime ses contenus immersifs" on immersive_contents for delete using (auth.uid() = artisan_id);
+
+-- ─────────────────────────────────────────────────────────────
+-- COMMENTAIRES DES CONTENUS IMMERSIFS
+-- ─────────────────────────────────────────────────────────────
+create table if not exists immersive_comments (
+  id uuid primary key default uuid_generate_v4(),
+  content_id uuid references immersive_contents(id) on delete cascade not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  author text not null,
+  body text not null,
+  parent_id uuid references immersive_comments(id) on delete cascade,
+  like_count integer not null default 0,
+  created_at timestamptz default now()
+);
+
+alter table immersive_comments enable row level security;
+create policy "Commentaires immersifs visibles publiquement" on immersive_comments for select using (true);
+create policy "Un utilisateur publie un commentaire" on immersive_comments for insert with check (auth.uid() = user_id);
+create policy "Un utilisateur supprime son commentaire" on immersive_comments for delete using (auth.uid() = user_id);
+
+-- ─────────────────────────────────────────────────────────────
+-- LIKES & SAVES IMMERSIFS
+-- ─────────────────────────────────────────────────────────────
+create table if not exists immersive_likes (
+  content_id uuid references immersive_contents(id) on delete cascade not null,
+  user_id uuid references auth.users(id) on delete cascade not null,
+  created_at timestamptz default now(),
+  primary key (content_id, user_id)
+);
+
+alter table immersive_likes enable row level security;
+create policy "Likes immersifs visibles publiquement" on immersive_likes for select using (true);
+create policy "Un utilisateur ajoute un enregistrement" on immersive_likes for insert with check (auth.uid() = user_id);
+create policy "Un utilisateur retire son like" on immersive_likes for delete using (auth.uid() = user_id);
+

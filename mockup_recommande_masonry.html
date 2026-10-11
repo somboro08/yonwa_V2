@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YONWA - Maquette Mobile « Recommandé pour toi » Masonry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+      color: #111827;
+    }
+
+    /* Cadre téléphone mobile pour présentation produit */
+    .phone-container {
+      width: 420px;
+      max-width: 100%;
+      height: 915px;
+      background: #FFFFFF;
+      border-radius: 46px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.25), 0 0 0 10px #1E293B, 0 0 0 12px #64748B;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barre de statut iOS / Mobile */
+    .status-bar {
+      height: 48px;
+      padding: 12px 24px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0F172A;
+      z-index: 30;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .status-bar-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .island-notch {
+      width: 110px;
+      height: 26px;
+      background: #000000;
+      border-radius: 20px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+    }
+
+    /* Zone scrollable */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 0 100px 0;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* HEADER FIXE OU SUPÉRIEUR */
+    .header-bar {
+      padding: 10px 20px 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+
+    .logo-text {
+      font-family: 'Sora', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0F172A;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-connect {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1.2px solid #E2E8F0;
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1E293B;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-connect:hover {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8FAFC;
+      border: 1px solid #F1F5F9;
+      color: #334155;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: #F1F5F9;
+    }
+
+    /* CAROUSEL / BANNER PRINCIPAL */
+    .carousel-section {
+      padding: 0 18px;
+      margin-top: 4px;
+    }
+
+    .hero-banner {
+      width: 100%;
+      height: 220px;
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(239, 142, 14, 0.15);
+      background-color: #2D241E;
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.85) 100%);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-location-badge {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hero-title-group h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      margin-bottom: 4px;
+    }
+
+    .hero-title-group p {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.2px;
+    }
+
+    .pagination-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+
+    .dot.active {
+      width: 22px;
+      background: #EF8E0E;
+    }
+
+    /* BLOC IMMERSION VIDÉO */
+    .immersion-section {
+      padding: 0 18px;
+      margin-top: 14px;
+    }
+
+    .immersion-card {
+      background: linear-gradient(135deg, rgba(239, 142, 14, 0.08) 0%, #FFFFFF 100%);
+      border: 1.2px solid rgba(239, 142, 14, 0.35);
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(239, 142, 14, 0.07);
+      transition: transform 0.2s;
+    }
+
+    .immersion-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .immersion-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #EF8E0E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .immersion-texts {
+      flex: 1;
+    }
+
+    .immersion-texts h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .immersion-texts p {
+      font-size: 11.5px;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .immersion-arrow {
+      color: #64748B;
+      display: flex;
+      align-items: center;
+    }
+
+    /* SECTION RECOMMANDÉ POUR TOI */
+    .recommande-section {
+      padding: 0 18px;
+      margin-top: 20px;
+    }
+
+    .recommande-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .recommande-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.3px;
+    }
+
+    .see-more-link {
+      color: #EF8E0E;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    /* GRILLE MASONRY (2 COLONNES AVEC DÉCALAGE DE 80PX) */
+    .masonry-grid {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .masonry-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* La colonne de droite commence décalée vers le bas de ~80px */
+    .masonry-col.right-col {
+      padding-top: 80px;
+    }
+
+    /* STYLE DE LA CARD DÉTAILLÉE */
+    .experience-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid #EAECEF;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .experience-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+    }
+
+    /* 1. Grande image immersive en haut avec coins arrondis */
+    .card-image-box {
+      width: 100%;
+      height: 155px;
+      position: relative;
+      overflow: hidden;
+      background: #F1F5F9;
+    }
+
+    .card-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .experience-card:hover .card-image-box img {
+      transform: scale(1.04);
+    }
+
+    /* 2. Badge orange de lieu placé sur l'image */
+    .location-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #EF8E0E;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(239, 142, 14, 0.45);
+      z-index: 2;
+    }
+
+    /* 3. Zone d'information blanche */
+    .card-content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background: #FFFFFF;
+    }
+
+    /* 4. Titre en noir, bold, lisible */
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.3;
+      margin-bottom: 5px;
+      min-height: 35px;
+    }
+
+    /* 5. Courte description en gris moyen */
+    .card-description {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.35;
+      margin-bottom: 10px;
+      min-height: 30px;
+    }
+
+    /* 6. Trois badges de confiance visibles */
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .trust-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* « Certifié » en orange pâle */
+    .badge-certified {
+      background: #FFEDD5;
+      color: #C2410C;
+    }
+
+    /* « Sécurisé » en vert pâle */
+    .badge-secure {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    /* « Authentique » en jaune pâle */
+    .badge-authentic {
+      background: #FEF9C3;
+      color: #A16207;
+    }
+
+    /* 7. Bouton orange pleine largeur avec texte « Réserver » */
+    .btn-reserve {
+      width: 100%;
+      background: #EF8E0E;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 3px 10px rgba(239, 142, 14, 0.25);
+    }
+
+    .btn-reserve:hover {
+      background: #E07D05;
+      transform: translateY(-1px);
+    }
+
+    .btn-reserve:active {
+      transform: translateY(0);
+    }
+
+    /* BARRE DE NAVIGATION INFÉRIEURE FIXE */
+    .bottom-nav {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      height: 66px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      border: 1px solid #EAECEF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 6px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94A3B8;
+      font-size: 10px;
+      font-weight: 600;
+      gap: 3px;
+      cursor: pointer;
+      width: 60px;
+      transition: color 0.2s;
+    }
+
+    .nav-item.active {
+      color: #EF8E0E;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    /* Bouton central flottant assistant YONWA */
+    .assistant-fab {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF9F2E 0%, #EF8E0E 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(239, 142, 14, 0.45);
+      transform: translateY(-12px);
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      transition: transform 0.2s;
+    }
+
+    .assistant-fab:hover {
+      transform: translateY(-14px) scale(1.04);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-container">
+    <!-- Barre de statut du téléphone -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="island-notch"></div>
+      <div class="status-bar-icons">
+        <!-- Réseau -->
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor">
+          <rect x="0" y="8" width="3" height="4" rx="0.5"/>
+          <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.5"/>
+          <rect x="9" y="3" width="3" height="9" rx="0.5"/>
+          <rect x="13.5" y="0.5" width="3" height="11.5" rx="0.5"/>
+        </svg>
+        <!-- Wifi -->
+        <svg width="15" height="12" viewBox="0 0 15 12" fill="currentColor">
+          <path d="M7.5 3C9.6 3 11.5 3.8 12.9 5.2L14.3 3.8C12.5 2 10.1 1 7.5 1C4.9 1 2.5 2 0.7 3.8L2.1 5.2C3.5 3.8 5.4 3 7.5 3ZM7.5 6.5C8.8 6.5 10 7 10.9 7.9L12.3 6.5C11.1 5.3 9.4 4.5 7.5 4.5C5.6 4.5 3.9 5.3 2.7 6.5L4.1 7.9C5 7 6.2 6.5 7.5 6.5ZM7.5 10C8.3 10 9 9.3 9 8.5C9 7.7 8.3 7 7.5 7C6.7 7 6 7.7 6 8.5C6 9.3 6.7 10 7.5 10Z"/>
+        </svg>
+        <!-- Batterie -->
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="currentColor">
+          <rect x="0.5" y="0.5" width="20" height="11" rx="2.5" fill="none" stroke="currentColor"/>
+          <rect x="2" y="2" width="16" height="8" rx="1.5"/>
+          <path d="M22 4C22.6 4 23 4.4 23 5V7C23 7.6 22.6 8 22 8V4Z"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Contenu scrollable de l'application -->
+    <div class="screen-content">
+
+      <!-- Header YONWA -->
+      <header class="header-bar">
+        <span class="logo-text">yonwa</span>
+        <div class="header-actions">
+          <button class="btn-connect">Se connecter</button>
+          <!-- Recherche -->
+          <div class="icon-btn" title="Recherche">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <!-- Notifications -->
+          <div class="icon-btn" title="Notifications">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </div>
+          <!-- Discussion -->
+          <div class="icon-btn" title="Discussion">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- Carousel Hero avec l'artisan qui façonne l'objet en argile -->
+      <section class="carousel-section">
+        <div class="hero-banner">
+          <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?q=80&w=900&auto=format&fit=crop" alt="Artisan potier façonnant l'argile">
+          <div class="hero-banner-overlay">
+            <div class="hero-location-badge">
+              <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21s-8-7.5-8-12a8 8 0 1 1 16 0c0 4.5-8 12-8 12z"/>
+                <circle cx="12" cy="9" r="2.5"/>
+              </svg>
+              <span>Abomey · Artisanat</span>
+            </div>
+            <div class="hero-title-group">
+              <h2>Façonnez votre premier objet en argile</h2>
+              <p>Artisanat</p>
+            </div>
+          </div>
+        </div>
+        <!-- Points de pagination -->
+        <div class="pagination-dots">
+          <div class="dot active"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </section>
+
+      <!-- Bloc Immersion Vidéo -->
+      <section class="immersion-section">
+        <div class="immersion-card">
+          <div class="immersion-icon">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="4" stroke-width="2"/>
+              <path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="immersion-texts">
+            <h3>Immersion vidéo</h3>
+            <p>Découvre le Bénin en images</p>
+          </div>
+          <div class="immersion-arrow">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="m9 18 6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION RECOMMANDÉ POUR TOI : GRILLE MASONRY (2 COLONNES) -->
+      <section class="recommande-section">
+        <div class="recommande-header">
+          <h2 class="recommande-title">Recommandé pour toi</h2>
+          <a class="see-more-link" href="#explore">Voir plus ›</a>
+        </div>
+
+        <div class="masonry-grid">
+
+          <!-- COLONNE GAUCHE (commence en haut) -->
+          <div class="masonry-col left-col">
+
+            <!-- Card 1 : Ouidah -->
+            <article class="experience-card">
+              <div class="card-image-box">
+                <!-- Feu de camp / contes nocturnes -->
+                <img src="https://images.unsplash.com/photo-1517824806704-9040b037703b?q=80&w=700&auto=format&fit=crop" alt="Soirée de contes autour d'un feu de bois">
+                <div class="location-badge">
+                  <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21s-7-6.5-7-10.5a7 7 0 1 1 14 0c0 4-7 10.5-7 10.5z" stroke-width="2.5"/>
+                  </svg>
+                  <span>Ouidah</span>
+                </div>
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">Soirée de contes autour d’un feu de bois</h3>
+                <p class="card-description">Quand les étoiles illuminent les histoires de nos ancêtres.</p>
+                <div class="trust-badges">
+                  <span class="trust-badge badge-certified">Certifié</span>
+                  <span class="trust-badge badge-secure">Sécurisé</span>
+                  <span class="trust-badge badge-authentic">Authentique</span>
+                </div>
+                <button class="btn-reserve">Réserver</button>
+              </div>
+            </article>
+
+            <!-- Card 3 : Abomey -->
+            <article class="experience-card">
+              <div class="card-image-box">
+                <!-- Atelier de poterie traditionnelle -->
+                <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?q=80&w=700&auto=format&fit=crop" alt="Atelier de poterie traditionnelle">
+                <div class="location-badge">
+                  <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21s-7-6.5-7-10.5a7 7 0 1 1 14 0c0 4-7 10.5-7 10.5z" stroke-width="2.5"/>
+                  </svg>
+                  <span>Abomey</span>
+                </div>
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">Atelier de poterie traditionnelle</h3>
+                <p class="card-description">Crée ton propre objet en argile avec des artisans passionnés.</p>
+                <div class="trust-badges">
+                  <span class="trust-badge badge-certified">Certifié</span>
+                  <span class="trust-badge badge-secure">Sécurisé</span>
+                  <span class="trust-badge badge-authentic">Authentique</span>
+                </div>
+                <button class="btn-reserve">Réserver</button>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- COLONNE DROITE (décalée vers le bas de 80px pour l'effet Masonry éditorial) -->
+          <div class="masonry-col right-col">
+
+            <!-- Card 2 : Porto-Novo -->
+            <article class="experience-card">
+              <div class="card-image-box">
+                <!-- Balade en pirogue -->
+                <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?q=80&w=700&auto=format&fit=crop" alt="Balade en pirogue au fil des rivières sacrées">
+                <div class="location-badge">
+                  <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21s-7-6.5-7-10.5a7 7 0 1 1 14 0c0 4-7 10.5-7 10.5z" stroke-width="2.5"/>
+                  </svg>
+                  <span>Porto-Novo</span>
+                </div>
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">Balade en pirogue au fil des rivières sacrées</h3>
+                <p class="card-description">Explore la nature et les traditions autour des rivières.</p>
+                <div class="trust-badges">
+                  <span class="trust-badge badge-certified">Certifié</span>
+                  <span class="trust-badge badge-secure">Sécurisé</span>
+                  <span class="trust-badge badge-authentic">Authentique</span>
+                </div>
+                <button class="btn-reserve">Réserver</button>
+              </div>
+            </article>
+
+            <!-- Card 4 : Ganvié -->
+            <article class="experience-card">
+              <div class="card-image-box">
+                <!-- Village lacustre de Ganvié -->
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=700&auto=format&fit=crop" alt="Découverte du lac Nokoué et de Ganvié">
+                <div class="location-badge">
+                  <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21s-7-6.5-7-10.5a7 7 0 1 1 14 0c0 4-7 10.5-7 10.5z" stroke-width="2.5"/>
+                  </svg>
+                  <span>Ganvié</span>
+                </div>
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">Découverte du lac Nokoué et de Ganvié</h3>
+                <p class="card-description">Visite le village lacustre et rencontre ses habitants.</p>
+                <div class="trust-badges">
+                  <span class="trust-badge badge-certified">Certifié</span>
+                  <span class="trust-badge badge-secure">Sécurisé</span>
+                  <span class="trust-badge badge-authentic">Authentique</span>
+                </div>
+                <button class="btn-reserve">Réserver</button>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Barre de navigation inférieure YONWA -->
+    <nav class="bottom-nav">
+      <div class="nav-item active">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Accueil</span>
+      </div>
+
+      <div class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        <span>Explorer</span>
+      </div>
+
+      <!-- Bouton flottant central assistant -->
+      <div class="assistant-fab" title="Assistant Yonwa">
+        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10a9.96 9.96 0 0 1-4.7-1.17L2 22l1.17-5.3A9.96 9.96 0 0 1 2 12C2 6.477 6.477 2 12 2z" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Réservations</span>
+      </div>
+
+      <div class="nav-item">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profil</span>
+      </div>
+    </nav>
+  </div>
+
+</body>
+</html>
