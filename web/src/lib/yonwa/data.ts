@@ -1,0 +1,440 @@
+import type { EventItem, Experience, Review } from "./types";
+
+const img = (id: string, w = 1400) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+export const EXPERIENCES: Experience[] = [
+  {
+    id: "exp-gelede",
+    title: "Danse Gèlèdé traditionnelle",
+    tagline: "Vibrez au rythme des esprits anciens",
+    description:
+      "Découvrez la danse sacrée des masques Gèlèdé, tradition fon transmise depuis des siècles. Adjovi vous accueille dans une cour familiale à Cotonou : maquillage, rythme des tambours, puis initiation aux pas. Une immersion respectueuse, guidée, jamais folklorisée.",
+    includes: ["Costume d’initiation", "Atelier tambour", "Tisane d’accueil"],
+    city: "Cotonou",
+    category: "danse",
+    guideName: "Adjovi Kponou",
+    guideId: "guide-adjovi",
+    guideBio:
+      "Danseuse et gardienne du Gèlèdé, Adjovi transmet la tradition dans sa cour depuis quinze ans.",
+    images: [
+      img("photo-1516450360452-9312f5e86fc7"),
+      img("photo-1493225457124-a3eb161ffa5f"),
+      img("photo-1489749798305-4fea3ae63d43"),
+    ],
+    rating: 4.9,
+    reviewCount: 28,
+    bookingsCount: 142,
+    duration: "2 h",
+    groupSize: "4–8 personnes",
+    priceFcfa: 15000,
+    latitude: 6.3703,
+    longitude: 2.3912,
+  },
+  {
+    id: "exp-sculpture",
+    title: "Atelier de sculpture sur bois",
+    tagline: "Créez votre propre pièce avec un maître",
+    description:
+      "Dans l’atelier familial d’Abomey, Foly vous initie à la sculpture béninoise : choix du bois, outils, motifs royaux. Vous repartez avec une pièce commencée de vos mains — pas un souvenir de vitrine.",
+    includes: ["Bois et outils", "Tablier", "Votre sculpture"],
+    city: "Abomey",
+    category: "sculpture",
+    guideName: "Foly Assogba",
+    guideId: "guide-foly",
+    guideBio:
+      "Maître sculpteur, troisième génération. Ses pièces ornent des cours royales d’Abomey.",
+    images: [
+      img("photo-1452860606245-08befc0ff44b"),
+      img("photo-1513364776144-60967b0f800f"),
+      img("photo-1578926288905-3280a76f26dd"),
+    ],
+    rating: 4.8,
+    reviewCount: 19,
+    bookingsCount: 86,
+    duration: "3 h",
+    groupSize: "2–6 personnes",
+    priceFcfa: 20000,
+    latitude: 7.1829,
+    longitude: 1.9911,
+  },
+  {
+    id: "exp-sel",
+    title: "Sel marin traditionnel",
+    tagline: "Le geste millénaire des étangs de Ouidah",
+    description:
+      "Suivez Kokou sur les marais salants de la côte. De la récolte au conditionnement, vous comprenez pourquoi le sel de Ouidah a un goût de mer et d’histoire. Matinée en plein air, chapeau conseillé.",
+    includes: ["Visite des étangs", "Dégustation", "Sachet de sel"],
+    city: "Ouidah",
+    category: "gastronomie",
+    guideName: "Kokou Dansou",
+    guideId: "guide-kokou",
+    guideBio: "Producteur de sel, héritier d’une lignée de sauniers de la côte.",
+    images: [
+      img("photo-1507525428034-b723cf961d3e"),
+      img("photo-1464037866556-6812c9d1c72e"),
+      img("photo-1476514525535-07fb3b4ae5f1"),
+    ],
+    rating: 4.7,
+    reviewCount: 14,
+    bookingsCount: 61,
+    duration: "4 h",
+    groupSize: "5–15 personnes",
+    priceFcfa: 12000,
+    latitude: 6.3667,
+    longitude: 2.085,
+  },
+  {
+    id: "exp-pagne",
+    title: "Couture de pagnes",
+    tagline: "Vis l’art du tissu comme un local",
+    description:
+      "Nadège ouvre son atelier de Cotonou : choix du pagne, coupe, finitions. Vous apprenez à lire un motif et repartez avec une pièce portable — chemise, pochette ou wrap selon votre niveau.",
+    includes: ["Tissu pagne", "Machine et fil", "Votre création"],
+    city: "Cotonou",
+    category: "artisanat",
+    guideName: "Nadège Houinsou",
+    guideId: "guide-nadege",
+    guideBio: "Couturière et styliste, elle habille mariages et scènes depuis 2012.",
+    images: [
+      img("photo-1594736797933-d0501ba2fe65"),
+      img("photo-1489987707025-afc232f7ea0f"),
+      img("photo-1445205170230-053b83016050"),
+    ],
+    rating: 4.6,
+    reviewCount: 11,
+    bookingsCount: 74,
+    duration: "2 h 30",
+    groupSize: "3–8 personnes",
+    priceFcfa: 14000,
+    latitude: 6.365,
+    longitude: 2.418,
+  },
+  {
+    id: "exp-ganvie",
+    title: "Pirogue à Ganvié",
+    tagline: "La Venise de l’Afrique, au fil de l’eau",
+    description:
+      "Toussaint vous embarque au petit matin sur le lac Nokoué. Maisons sur pilotis, marché flottant, filets tendus. Le silence de l’eau, puis les voix. Une lecture du village par quelqu’un qui y est né.",
+    includes: ["Pirogue privée", "Guide local", "Pause chez l’habitant"],
+    city: "Ganvié",
+    category: "culture",
+    guideName: "Toussaint Hounkpe",
+    guideId: "guide-toussaint",
+    guideBio: "Piroguier de Ganvié. Il raconte le lac comme on raconte une famille.",
+    images: [
+      img("photo-1528183429752-a97d0bf99b5a"),
+      img("photo-1489392191049-fc10c97e64b6"),
+      img("photo-1547471080-7cc2caa01a7e"),
+    ],
+    rating: 4.9,
+    reviewCount: 41,
+    bookingsCount: 210,
+    duration: "3 h",
+    groupSize: "2–6 personnes",
+    priceFcfa: 18000,
+    latitude: 6.4667,
+    longitude: 2.4167,
+  },
+  {
+    id: "exp-palais",
+    title: "Palais royaux d’Abomey",
+    tagline: "Mémoire des rois du Dahomey",
+    description:
+      "Hélène, historienne et guide certifiée, ouvre les cours palatiales : bas-reliefs, trônes, récits de conquête et de résistance. Une visite lente, précise, loin des groupes pressés.",
+    includes: ["Billet musée", "Récit historique", "Pause sous le fromager"],
+    city: "Abomey",
+    category: "culture",
+    guideName: "Hélène Agoli",
+    guideId: "guide-helene",
+    guideBio: "Historienne de l’art, elle travaille avec le musée d’Abomey depuis 2016.",
+    images: [
+      img("photo-1516026672322-bc52d61a55d5"),
+      img("photo-1578662996442-48f60103fc96"),
+      img("photo-1547471080-7cc2caa01a7e"),
+    ],
+    rating: 4.8,
+    reviewCount: 33,
+    bookingsCount: 168,
+    duration: "2 h 30",
+    groupSize: "4–12 personnes",
+    priceFcfa: 10000,
+    latitude: 7.185,
+    longitude: 1.988,
+  },
+  {
+    id: "exp-maquis",
+    title: "Cuisine du maquis",
+    tagline: "Pâte, sauce d’arachide, poisson braisé",
+    description:
+      "Mama Fati vous prend en cuisine dans son maquis de Cotonou. Marché le matin, feu de bois, gestes exacts. Vous déjeunez ce que vous avez cuisiné — et vous emportez les recettes manuscrites.",
+    includes: ["Marché", "Cours", "Déjeuner"],
+    city: "Cotonou",
+    category: "gastronomie",
+    guideName: "Mama Fati",
+    guideId: "guide-fati",
+    guideBio: "Cuisinière de maquis, connue pour sa sauce d’arachide et son accueil.",
+    images: [
+      img("photo-1555939594-58d7cb561ad1"),
+      img("photo-1604329760661-e71dc83f8f26"),
+      img("photo-1504674900247-0877df9cc836"),
+    ],
+    rating: 4.9,
+    reviewCount: 52,
+    bookingsCount: 231,
+    duration: "3 h",
+    groupSize: "2–8 personnes",
+    priceFcfa: 8000,
+    latitude: 6.372,
+    longitude: 2.39,
+  },
+  {
+    id: "exp-vodoun",
+    title: "Tambours et chants vodoun",
+    tagline: "Écouter avant de comprendre",
+    description:
+      "À Ouidah, Dossou introduit le rythme vodoun sans spectacle. Vocabulaire des peaux, appels et réponses, puis un cercle de chant. Une porte d’entrée respectueuse, jamais une mise en scène.",
+    includes: ["Cercle de percussion", "Explication des rythmes", "Eau de coco"],
+    city: "Ouidah",
+    category: "danse",
+    guideName: "Dossou Agbo",
+    guideId: "guide-dossou",
+    guideBio: "Percussionniste et initiateur. Il enseigne d’abord l’écoute.",
+    images: [
+      img("photo-1511671782779-c97d3d27a1d4"),
+      img("photo-1516450360452-9312f5e86fc7"),
+      img("photo-1489749798305-4fea3ae63d43"),
+    ],
+    rating: 4.8,
+    reviewCount: 22,
+    bookingsCount: 97,
+    duration: "2 h",
+    groupSize: "4–10 personnes",
+    priceFcfa: 16000,
+    latitude: 6.363,
+    longitude: 2.09,
+  },
+  {
+    id: "exp-bronze",
+    title: "Bronze de Porto-Novo",
+    tagline: "Cire perdue, feu et patience",
+    description:
+      "Koffi ouvre la fonderie : modèle en cire, moule, coulée. Vous assistez à une fonte et gravez votre monogramme sur une petite pièce. Chaleur, étincelles, silence concentré.",
+    includes: ["Démonstration de fonte", "Votre bronze", "Gants"],
+    city: "Porto-Novo",
+    category: "artisanat",
+    guideName: "Koffi Mensah",
+    guideId: "guide-koffi",
+    guideBio: "Fondeur, formé à la cire perdue. Atelier ouvert aux voyageurs depuis 2018.",
+    images: [
+      img("photo-1578926288905-3280a76f26dd"),
+      img("photo-1452860606245-08befc0ff44b"),
+      img("photo-1513364776144-60967b0f800f"),
+    ],
+    rating: 4.7,
+    reviewCount: 16,
+    bookingsCount: 54,
+    duration: "3 h",
+    groupSize: "2–6 personnes",
+    priceFcfa: 22000,
+    latitude: 6.4969,
+    longitude: 2.6283,
+  },
+  {
+    id: "exp-dantokpa",
+    title: "Marché de Dantokpa",
+    tagline: "Le plus grand marché d’Afrique de l’Ouest",
+    description:
+      "Aïcha vous guide dans le labyrinthe de Dantokpa : pagnes, épices, fétiches, poissons. Elle enseigne à marchander sans offenser, à lire un étal, à rentrer avec ce qu’il faut — pas trop.",
+    includes: ["Parcours guidé", "Dégustation d’épices", "Liste d’adresses"],
+    city: "Cotonou",
+    category: "culture",
+    guideName: "Aïcha Bio",
+    guideId: "guide-aicha",
+    guideBio: "Commerçante et guide. Elle connaît Dantokpa allée par allée.",
+    images: [
+      img("photo-1523805009345-7448845a9e53"),
+      img("photo-1464037866556-6812c9d1c72e"),
+      img("photo-1594736797933-d0501ba2fe65"),
+    ],
+    rating: 4.6,
+    reviewCount: 37,
+    bookingsCount: 188,
+    duration: "2 h",
+    groupSize: "2–8 personnes",
+    priceFcfa: 6000,
+    latitude: 6.376,
+    longitude: 2.433,
+  },
+  {
+    id: "exp-poterie",
+    title: "Poterie de Sè",
+    tagline: "Argile, tour et feu de brousse",
+    description:
+      "Yvette vous installe au tour dans le village de potières près d’Abomey. Façonnage, séchage, cuisson. Vous laissez une pièce cuire et repartez avec une autre, déjà née.",
+    includes: ["Argile", "Tour", "Pièce à emporter"],
+    city: "Abomey",
+    category: "artisanat",
+    guideName: "Yvette Sossou",
+    guideId: "guide-yvette",
+    guideBio: "Potière de Sè. Elle enseigne le geste avant le décor.",
+    images: [
+      img("photo-1565193566173-7a0ee3dbe261"),
+      img("photo-1452860606245-08befc0ff44b"),
+      img("photo-1489392191049-fc10c97e64b6"),
+    ],
+    rating: 4.8,
+    reviewCount: 13,
+    bookingsCount: 47,
+    duration: "3 h",
+    groupSize: "2–6 personnes",
+    priceFcfa: 13000,
+    latitude: 7.17,
+    longitude: 1.97,
+  },
+  {
+    id: "exp-porte",
+    title: "Porte du Non-Retour",
+    tagline: "Marcher la mémoire d’Ouidah",
+    description:
+      "Pierre conduit la Route des Esclaves jusqu’à la Porte du Non-Retour. Récit documenté, silences, arbres à fétiches. Une visite exigente, nécessaire, tenue avec dignité.",
+    includes: ["Parcours commenté", "Temps de recueillement", "Carnet de lecture"],
+    city: "Ouidah",
+    category: "culture",
+    guideName: "Pierre Adjovi",
+    guideId: "guide-pierre",
+    guideBio: "Guide-historien à Ouidah. Il refuse le tourisme de cliché.",
+    images: [
+      img("photo-1507525428034-b723cf961d3e"),
+      img("photo-1516026672322-bc52d61a55d5"),
+      img("photo-1476514525535-07fb3b4ae5f1"),
+    ],
+    rating: 5,
+    reviewCount: 44,
+    bookingsCount: 176,
+    duration: "2 h 30",
+    groupSize: "4–15 personnes",
+    priceFcfa: 9000,
+    latitude: 6.318,
+    longitude: 2.085,
+  },
+];
+
+export const EVENTS: EventItem[] = [
+  {
+    id: "evt-vodoun",
+    title: "Festival des Arts Vodoun",
+    subtitle: "Ouidah · 10 janvier",
+    description:
+      "Processions, danses et autels ouverts. Le rendez-vous annuel qui relie mémoire et création contemporaine sur la Route des Esclaves.",
+    city: "Ouidah",
+    posterUrl: img("photo-1516450360452-9312f5e86fc7"),
+    eventDate: "2027-01-10",
+  },
+  {
+    id: "evt-pirogue",
+    title: "Fête de la pirogue",
+    subtitle: "Ganvié · 15 octobre",
+    description:
+      "Courses sur le lac Nokoué, chants, filets levés. Le village flottant célèbre l’eau qui le porte.",
+    city: "Ganvié",
+    posterUrl: img("photo-1528183429752-a97d0bf99b5a"),
+    eventDate: "2026-10-15",
+  },
+  {
+    id: "evt-carnaval",
+    title: "Carnaval de Porto-Novo",
+    subtitle: "Porto-Novo · 20 décembre",
+    description:
+      "Masques, fanfares et rues colorées de la capitale. Une fête populaire, politique et joyeuse.",
+    city: "Porto-Novo",
+    posterUrl: img("photo-1523805009345-7448845a9e53"),
+    eventDate: "2026-12-20",
+  },
+  {
+    id: "evt-gelede",
+    title: "Nuit Gèlèdé",
+    subtitle: "Cotonou · 8 novembre",
+    description:
+      "Masques, chœurs de femmes, tambours jusqu’à l’aube. Une nuit pour honorer les mères.",
+    city: "Cotonou",
+    posterUrl: img("photo-1493225457124-a3eb161ffa5f"),
+    eventDate: "2026-11-08",
+  },
+  {
+    id: "evt-gastro",
+    title: "Semaine de la gastronomie",
+    subtitle: "Cotonou · 5 mars",
+    description:
+      "Maquis, chefs et productrices. Cinq jours pour goûter le Bénin assiette après assiette.",
+    city: "Cotonou",
+    posterUrl: img("photo-1555939594-58d7cb561ad1"),
+    eventDate: "2027-03-05",
+  },
+];
+
+export const REVIEWS: Review[] = [
+  {
+    id: "r1",
+    experienceId: "exp-gelede",
+    author: "Camille L.",
+    rating: 5,
+    comment: "Adjovi explique chaque pas. On n’est pas spectateur, on est invité.",
+    createdAt: "2026-08-12",
+  },
+  {
+    id: "r2",
+    experienceId: "exp-ganvie",
+    author: "Marc D.",
+    rating: 5,
+    comment: "Le lac à 6 h du matin, sans haut-parleur. Exactement ce que je cherchais.",
+    createdAt: "2026-07-03",
+  },
+  {
+    id: "r3",
+    experienceId: "exp-maquis",
+    author: "Inès K.",
+    rating: 5,
+    comment: "La sauce d’arachide de Mama Fati m’habite encore. Recettes claires.",
+    createdAt: "2026-09-01",
+  },
+  {
+    id: "r4",
+    experienceId: "exp-porte",
+    author: "Samuel R.",
+    rating: 5,
+    comment: "Pierre tient le silence. Une visite qui change la façon de marcher.",
+    createdAt: "2026-06-18",
+  },
+  {
+    id: "r5",
+    experienceId: "exp-sculpture",
+    author: "Léa B.",
+    rating: 5,
+    comment: "Foly est exigeant et drôle. Ma petite statue trône sur mon bureau.",
+    createdAt: "2026-05-22",
+  },
+];
+
+export function getExperience(id: string) {
+  return EXPERIENCES.find((e) => e.id === id);
+}
+
+export function getEvent(id: string) {
+  return EVENTS.find((e) => e.id === id);
+}
+
+export function getGuideExperiences(guideId: string) {
+  return EXPERIENCES.filter((e) => e.guideId === guideId);
+}
+
+export function similarTo(exp: Experience, limit = 3) {
+  return EXPERIENCES.filter(
+    (e) => e.id !== exp.id && (e.category === exp.category || e.city === exp.city),
+  ).slice(0, limit);
+}
+
+export const CATALOG_DIGEST = EXPERIENCES.map(
+  (e) =>
+    `${e.id}|${e.title}|${e.city}|${e.category}|${e.priceFcfa}|${e.duration}|${e.guideName}|${e.tagline}`,
+).join("\n");

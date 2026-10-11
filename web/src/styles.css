@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Cardot — le display font livré dans /public/font (« cargot » côté design). */
+@font-face {
+  font-family: "Cardot";
+  src: url("/font/Cardot-lxq6q.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cardot";
+  src: url("/font/CardotSemibold-1jzKM.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+
+  --color-bg: var(--yonwa-bg);
+  --color-fg: var(--yonwa-fg);
+  --color-muted: var(--yonwa-muted);
+  --color-faint: var(--yonwa-faint);
+  --color-surface: var(--yonwa-surface);
+  --color-raised: var(--yonwa-raised);
+  --color-border: var(--yonwa-border);
+  --color-primary: #ef8e0e;
+  --color-primary-fg: #ffffff;
+  --color-navy: #0b1220;
+  --color-cat-danse: #e85d75;
+  --color-cat-gastro: #f2994a;
+  --color-cat-craft: #e8b93f;
+  --color-cat-culture: #ef8e0e;
+  --color-success: #2e9e5b;
+  --color-danger: #e85d75;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius: 14px;
+
+  --shadow-border: 0px 0px 0px 1px rgba(21, 24, 31, 0.06),
+    0px 1px 2px -1px rgba(21, 24, 31, 0.06), 0px 8px 24px -12px rgba(21, 24, 31, 0.12);
+  --shadow-border-hover: 0px 0px 0px 1px rgba(21, 24, 31, 0.1),
+    0px 8px 28px -10px rgba(21, 24, 31, 0.16);
+}
+
+:root {
+  --yonwa-bg: #f7f5f1;
+  --yonwa-fg: #15181f;
+  --yonwa-muted: #6b7180;
+  --yonwa-faint: #a6abb6;
+  --yonwa-surface: #ffffff;
+  --yonwa-raised: #f9fafb;
+  --yonwa-border: #eaeaec;
+  --shadow-border: 0px 0px 0px 1px rgba(21, 24, 31, 0.06),
+    0px 1px 2px -1px rgba(21, 24, 31, 0.06), 0px 8px 24px -12px rgba(21, 24, 31, 0.12);
+  --shadow-border-hover: 0px 0px 0px 1px rgba(21, 24, 31, 0.1),
+    0px 8px 28px -10px rgba(21, 24, 31, 0.16);
+}
+
+.dark {
+  --yonwa-bg: #0b1220;
+  --yonwa-fg: #f3f5f9;
+  --yonwa-muted: #9aa6bc;
+  --yonwa-faint: #5c6883;
+  --yonwa-surface: #111a2e;
+  --yonwa-raised: #16213a;
+  --yonwa-border: #22304a;
+  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html,
+  body,
+  #app {
+    min-height: 100%;
+    background: var(--yonwa-bg);
+    color: var(--yonwa-fg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  img {
+    outline: 1px solid color-mix(in oklab, var(--yonwa-fg) 10%, transparent);
+    outline-offset: -1px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, #ef8e0e 35%, transparent);
+    color: var(--yonwa-fg);
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-cardot {
+  font-family: "Cardot", "Fraunces", Georgia, serif;
+}
+
+/* Entrée du texte du hero : glissé depuis la droite + fondu. */
+@utility hero-text-in {
+  animation: yonwa-hero-text-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes yonwa-hero-text-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes yonwa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes yonwa-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,11 @@
+import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft01Icon, TicketsIcon } from "@/lib/hi";
+import { Hi } from "@/lib/icons";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+import { validateTicket } from "@/lib/yonwa/supabase";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/ticket-validation")({ component: TicketValidationPage });
+function TicketValidationPage() { const [value, setValue] = useState(""); const [result, setResult] = useState<Record<string, unknown> | null>(null); const [loading, setLoading] = useState(false); async function submit(event: React.FormEvent) { event.preventDefault(); if (!value.trim()) return; setLoading(true); setResult(null); try { setResult(await validateTicket({ qrToken: value.trim(), ticketCode: value.trim() })); } catch (error) { toast.error(error instanceof Error ? error.message : "Ticket invalide."); } finally { setLoading(false); } } return <div className="px-4 pt-6 md:px-8"><div className="mx-auto max-w-lg"><Link to="/profile" className="inline-flex items-center gap-2 text-sm text-muted"><Hi icon={ArrowLeft01Icon} size={16} />Profil</Link><div className="mt-6 rounded-[28px] bg-surface p-6 shadow-[var(--shadow-border)]"><span className="inline-flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"><Hi icon={TicketsIcon} size={22} /></span><h1 className="mt-4 font-display text-3xl">Valider un ticket</h1><p className="mt-1 text-sm text-muted">Réservé aux artisans et guides pour contrôler un QR Yonwa.</p><form className="mt-6 space-y-3" onSubmit={submit}><Label htmlFor="ticket-value">Code ou token QR</Label><Input id="ticket-value" value={value} onChange={(event) => setValue(event.target.value)} placeholder="YON…" autoComplete="off" /><Button type="submit" className="w-full" disabled={loading}>{loading ? "Vérification…" : "Vérifier le ticket"}</Button></form>{result ? <div className="mt-5 rounded-2xl bg-success/10 p-4 text-sm"><p className="font-medium text-success">Ticket vérifié</p><pre className="mt-2 whitespace-pre-wrap break-all text-xs text-muted">{JSON.stringify(result, null, 2)}</pre></div> : null}</div></div></div>; }
