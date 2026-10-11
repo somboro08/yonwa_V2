@@ -21,8 +21,8 @@
 }
 
 @theme {
-  --font-sans: "Jost", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Roboto", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --color-bg: var(--yonwa-bg);
   --color-fg: var(--yonwa-fg);
@@ -103,8 +103,9 @@
   h3 {
     text-wrap: balance;
     font-family: var(--font-display);
-    letter-spacing: -0.03em;
-    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
   }
 
   p {
@@ -132,7 +133,9 @@
 }
 
 @utility font-cardot {
-  font-family: "Cardot", "Fraunces", Georgia, serif;
+  font-family: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* Entrée du texte du hero : glissé depuis la droite + fondu. */

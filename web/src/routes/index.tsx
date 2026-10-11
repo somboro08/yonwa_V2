@@ -154,7 +154,7 @@ function Home() {
           }}
         />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 pt-24 pb-12 text-center sm:px-8 md:px-12 lg:px-16">
+        <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 pt-40 pb-12 text-center sm:px-8 md:px-12 lg:px-16">
           <div
             className={cn(
               "flex w-full flex-col items-center",

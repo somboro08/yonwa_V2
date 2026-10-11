@@ -4,29 +4,32 @@ import { Hi } from "@/lib/icons";
 import { formatDate } from "@/lib/yonwa/format";
 import type { EventItem } from "@/lib/yonwa/types";
 
+/**
+ * Carte événement au même format MSN : affiche en haut, ligne de date
+ * grise, titre gras et droit, ville en dessous.
+ */
 export function EventCard({ event }: { event: EventItem }) {
   return (
     <Link
       to="/event/$id"
       params={{ id: event.id }}
-      className="group relative block h-[220px] w-full overflow-hidden rounded-[24px] md:h-[240px]"
+      className="group flex flex-col overflow-hidden rounded-md bg-surface text-left shadow-[var(--shadow-border)] transition-shadow hover:shadow-[var(--shadow-border-hover)]"
     >
-      <img
-        src={event.posterUrl}
-        alt=""
-        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-      />
-      <div className="absolute inset-0 bg-linear-to-t from-navy/85 via-navy/25 to-transparent" />
-      <div className="absolute inset-0 rounded-[24px] ring-1 ring-white/10 ring-inset" />
-      <div className="absolute inset-x-0 bottom-0 p-4">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-white/80 uppercase">
-          <Hi icon={Calendar03Icon} size={12} />
-          {formatDate(event.eventDate, "d MMM")}
+      <div className="relative aspect-[16/10] w-full overflow-hidden">
+        <img
+          src={event.posterUrl}
+          alt=""
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+          <Hi icon={Calendar03Icon} size={13} />
+          {formatDate(event.eventDate, "d MMM")} · {event.city}
         </p>
-        <p className="mt-1 font-display text-lg leading-snug font-medium text-white">
+        <p className="mt-1 line-clamp-2 text-[17px] leading-snug font-bold text-fg">
           {event.title}
         </p>
-        <p className="mt-0.5 text-xs text-white/75">{event.city}</p>
       </div>
     </Link>
   );

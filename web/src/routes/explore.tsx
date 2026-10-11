@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Location01Icon, Search01Icon } from "@/lib/hi";
 import { Hi } from "@/lib/icons";
@@ -8,16 +8,32 @@ import { BeninMap } from "@/components/benin-map";
 import { cn } from "@/lib/utils";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 
-export const Route = createFileRoute("/explore")({ component: Explore });
+export const Route = createFileRoute("/explore")({
+  validateSearch: (search: Record<string, unknown>): { q: string; city: string | null } => ({
+    q: typeof search.q === "string" ? search.q : "",
+    city:
+      typeof search.city === "string" && (CITIES as string[]).includes(search.city)
+        ? search.city
+        : null,
+  }),
+  component: Explore,
+});
 
 const CATS = Object.entries(CATEGORY_META) as [Category, { label: string }][];
 
 function Explore() {
-  const [q, setQ] = useState("");
-  const [city, setCity] = useState<string | null>(null);
+  const search = Route.useSearch();
+  const [q, setQ] = useState(search.q);
+  const [city, setCity] = useState<string | null>(search.city);
   const [cat, setCat] = useState<Category | null>(null);
   const [map, setMap] = useState(false);
   const experiences = useYonwa((s: YonwaState) => s.experiences);
+
+  // Quand le header relance une recherche alors qu'on est déjà sur Explorer.
+  useEffect(() => {
+    setQ(search.q);
+    setCity(search.city);
+  }, [search.q, search.city]);
 
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -95,7 +111,7 @@ function Explore() {
       <p className="mt-6 text-xs font-medium tracking-wide text-muted uppercase tabular-nums">
         {list.length} expérience{list.length > 1 ? "s" : ""}
       </p>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {list.map((e) => (
           <ExperienceCard key={e.id} experience={e} />
         ))}
