@@ -269,45 +269,32 @@ function Home() {
             </div>
           </Reveal>
           <Reveal delay={80}>
-            <div className="mt-5 hidden grid-cols-12 gap-4 lg:grid">
-              {catalogLoading ? (
-                <>
-                  <div className="col-span-7">
-                    <ExperienceCardSkeleton featured />
-                  </div>
-                  <div className="col-span-5 grid gap-4">
-                    <ExperienceCardSkeleton />
-                    <ExperienceCardSkeleton />
-                  </div>
-                </>
-              ) : (
-                <>
-                  {featured[0] ? (
-                    <div className="col-span-7">
-                      <ExperienceCard experience={featured[0]} featured />
-                    </div>
-                  ) : null}
-                  <div className="col-span-5 grid gap-4">
-                    {featured.slice(1, 3).map((e) => (
-                      <ExperienceCard key={e.id} experience={e} />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </Reveal>
-          <Reveal delay={120}>
-            {/* Tablet layout (>= sm, < lg) : grille existante inchangée */}
-            <div className="mt-5 hidden gap-4 sm:grid sm:grid-cols-2 lg:hidden">
+            <div className="mt-5 hidden gap-4 sm:grid sm:grid-cols-3 lg:hidden">
               {catalogLoading
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <ExperienceCardSkeleton key={`sk-m-${i}`} />
+                ? Array.from({ length: 3 }).map((_, i) => (
+                    <ExperienceCardSkeleton key={`sk-t-${i}`} />
                   ))
                 : recommended.slice(0, 6).map((e) => (
                     <ExperienceCard key={e.id} experience={e} />
                   ))}
             </div>
-
+            <div className="mt-5 hidden gap-4 lg:grid lg:grid-cols-4">
+              {catalogLoading ? (
+                <>
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <ExperienceCardSkeleton key={`sk-d-${i}`} />
+                  ))}
+                </>
+              ) : (
+                <>
+                  {recommended.slice(0, 4).map((e) => (
+                    <ExperienceCard key={e.id} experience={e} />
+                  ))}
+                </>
+              )}
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
             {/* Mobile layout (< sm) : Grille Masonry 2 colonnes avec décalage vertical de 80px */}
             <div className="mt-5 flex items-start gap-3 sm:hidden">
               {catalogLoading ? (
@@ -344,12 +331,12 @@ function Home() {
             </div>
           </Reveal>
           <Reveal delay={160}>
-            <div className="mt-4 hidden grid-cols-3 gap-4 lg:grid">
+            <div className="mt-4 hidden gap-4 sm:grid sm:grid-cols-3 lg:grid-cols-4">
               {catalogLoading
-                ? Array.from({ length: 6 }).map((_, i) => (
+                ? Array.from({ length: 8 }).map((_, i) => (
                     <ExperienceCardSkeleton key={`sk-r-${i}`} />
                   ))
-                : rest.slice(0, 6).map((e) => (
+                : rest.slice(0, 8).map((e) => (
                     <ExperienceCard key={e.id} experience={e} />
                   ))}
             </div>

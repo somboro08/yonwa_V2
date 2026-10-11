@@ -58,31 +58,67 @@ function Profile() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 md:px-8">
-      {user.isArtisan ? <div className="mb-4 grid grid-cols-2 rounded-2xl bg-raised p-1">
+    <div className="mx-auto max-w-[1200px] px-4 pt-4 pb-12 md:px-8">
+      {user.isArtisan ? <div className="mx-auto mb-4 grid max-w-lg grid-cols-2 rounded-2xl bg-raised p-1 lg:mx-0 lg:max-w-none">
         <button type="button" onClick={() => setArtisanTab("profile")} className={`rounded-xl px-4 py-2.5 text-sm font-medium ${artisanTab === "profile" ? "bg-surface shadow-[var(--shadow-border)]" : "text-muted"}`}>Profil</button>
         <button type="button" onClick={() => setArtisanTab("balance")} className={`rounded-xl px-4 py-2.5 text-sm font-medium ${artisanTab === "balance" ? "bg-surface shadow-[var(--shadow-border)]" : "text-muted"}`}>Solde</button>
       </div> : null}
-      {user.isArtisan && artisanTab === "balance" ? <ArtisanBalancePanel userId={user.id} /> : <div className="pt-2">
-      <div className="flex items-center gap-4">
-        <span className="inline-flex size-16 items-center justify-center overflow-hidden rounded-full bg-primary text-xl font-semibold text-primary-fg">
-          {user.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="size-full object-cover" /> : user.displayName.slice(0, 1).toUpperCase()}
-        </span>
-        <div>
-          <h1 className="font-display text-2xl font-medium">{user.displayName}</h1>
-          <p className="text-sm text-muted">{user.email}</p>
-        </div>
-      </div>
+      {user.isArtisan && artisanTab === "balance" ? <div className="mx-auto max-w-2xl"><ArtisanBalancePanel userId={user.id} /></div> :
+      <div className="lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
+        {/* Colonne gauche façon Luma : identité sticky */}
+        <aside className="min-w-0 self-start lg:sticky lg:top-32 lg:space-y-4">
+          <div className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-border)]">
+            <div className="flex items-center gap-4">
+              <span className="inline-flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary text-xl font-semibold text-primary-fg">
+                {user.avatarUrl ? <img src={user.avatarUrl} alt="Avatar" className="size-full object-cover" /> : user.displayName.slice(0, 1).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <h1 className="truncate font-display text-2xl font-medium">{user.displayName}</h1>
+                <p className="truncate text-sm text-muted">{user.email}</p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Stat n={favs.length} l="Favoris" />
+              <Stat n={bookings.length} l="Réservations" />
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Link
+                to="/edit-profile"
+                className="rounded-xl bg-raised px-3 py-2.5 text-center text-sm font-medium"
+              >
+                Modifier
+              </Link>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="rounded-xl bg-raised px-3 py-2.5 text-sm font-medium"
+              >
+                {theme === "dark" ? "Mode clair" : "Mode sombre"}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => { void signOutSupabase(); signOut(); }}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-muted"
+            >
+              <Hi icon={Logout01Icon} size={16} />
+              Se déconnecter
+            </button>
+          </div>
+          <p className="hidden text-center text-xs text-faint lg:block">
+            {isSupabaseConfigured()
+              ? "Connecté au backend Supabase Yonwa."
+              : "Mode vitrine — les données vivent ici, Supabase se branche avec tes clés publiques."}
+          </p>
+        </aside>
 
-      <div className="mt-8 grid grid-cols-2 gap-3">
-        <Stat n={favs.length} l="Favoris" />
-        <Stat n={bookings.length} l="Réservations" />
-      </div>
-
-      <div className="mt-8 space-y-2">
+        {/* Colonne droite : actions en grille 2 colonnes sur desktop */}
+        <div className="min-w-0 pt-2">
+      <div className="mt-8 space-y-2 lg:mt-0">
+        <div className="lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:[&>*]:m-0 space-y-2">
         <Link
           to="/edit-profile"
-          className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 shadow-[var(--shadow-border)]"
+          className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 shadow-[var(--shadow-border)] lg:hidden"
         >
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-raised">✎</span>
           <span className="text-sm font-medium">Modifier mon profil</span>
@@ -169,20 +205,23 @@ function Profile() {
           </Link>
         ) : null}
 
-        <Row
-          icon={theme === "dark" ? Sun01Icon : Moon02Icon}
-          label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}
-          onClick={toggleTheme}
-        />
+        <div className="lg:hidden">
+          <Row
+            icon={theme === "dark" ? Sun01Icon : Moon02Icon}
+            label={theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"}
+            onClick={toggleTheme}
+          />
+          <Row icon={Logout01Icon} label="Se déconnecter" onClick={() => { void signOutSupabase(); signOut(); }} />
+        </div>
+        </div>
 
-        <Row icon={Logout01Icon} label="Se déconnecter" onClick={() => { void signOutSupabase(); signOut(); }} />
-      </div>
-
-      <p className="mt-10 text-center text-xs text-faint">
+      <p className="mt-10 text-center text-xs text-faint lg:hidden">
         {isSupabaseConfigured()
           ? "Connecté au backend Supabase Yonwa."
           : "Mode vitrine — les données vivent ici, Supabase se branche avec tes clés publiques."}
       </p>
+        </div>
+        </div>
       </div>}
     </div>
   );

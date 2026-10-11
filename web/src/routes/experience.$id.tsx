@@ -105,6 +105,15 @@ function ExperiencePage() {
     setImg((current) => (current + delta + media.length) % media.length);
   }
 
+  function goToBooking() {
+    if (!user) {
+      setAuth(true);
+      return;
+    }
+    if (!exp) return;
+    void navigate({ to: "/buy/$id", params: { id: exp.id } });
+  }
+
   async function book() {
     if (!user) {
       setAuth(true);
@@ -144,273 +153,368 @@ function ExperiencePage() {
     if (created) void navigate({ to: "/ticket/$id", params: { id: created.id } });
   }
 
-  return (
-    <div>
-      <div
-        className="relative"
-        onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}
-        onTouchEnd={(event) => {
-          if (touchStartX === null) return;
-          const endX = event.changedTouches[0]?.clientX ?? touchStartX;
-          const distance = endX - touchStartX;
-          if (Math.abs(distance) > 45) moveImage(distance > 0 ? -1 : 1);
-          setTouchStartX(null);
-        }}
+  /** Galerie photo façon Luma : visuel carré arrondi en colonne gauche.
+   *  Desktop : aspect-square + object-cover (recadrage minimal, comme la
+   *  référence). Le détail intégral reste visible dans la lightbox
+   *  (object-contain) + miniatures. */
+  const gallery = (desktop: boolean) => (
+    <div
+      className={cn(
+        "relative",
+        desktop && "overflow-hidden rounded-2xl bg-raised",
+      )}
+      onTouchStart={(event) => setTouchStartX(event.touches[0]?.clientX ?? null)}
+      onTouchEnd={(event) => {
+        if (touchStartX === null) return;
+        const endX = event.changedTouches[0]?.clientX ?? touchStartX;
+        const distance = endX - touchStartX;
+        if (Math.abs(distance) > 45) moveImage(distance > 0 ? -1 : 1);
+        setTouchStartX(null);
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => setGalleryOpen(true)}
+        className={cn(
+          "block w-full cursor-zoom-in overflow-hidden",
+          desktop ? "aspect-square" : "h-[42vh] min-h-[280px] md:h-[52vh]",
+        )}
+        aria-label="Ouvrir la galerie photos"
       >
+        <img
+          src={media[img]}
+          alt={`${exp.title} — photo ${img + 1}`}
+          className={cn(
+            "w-full",
+            desktop ? "aspect-square object-cover" : "h-full object-cover",
+          )}
+        />
+      </button>
+      {desktop ? null : (
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-bg via-transparent to-navy/20" />
+      )}
+      <div className="absolute top-4 right-4">
         <button
           type="button"
-          onClick={() => setGalleryOpen(true)}
-          className="block h-[42vh] min-h-[280px] w-full cursor-zoom-in md:h-[52vh]"
-          aria-label="Ouvrir la galerie photos"
+          onClick={() => toggleFav(exp.id)}
+          className="inline-flex size-11 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
+          aria-label="Favori"
         >
-          <img
-            src={media[img]}
-            alt={`${exp.title} — photo ${img + 1}`}
-            className="h-full w-full object-cover"
+          <Hi
+            icon={FavouriteIcon}
+            size={18}
+            className={fav ? "text-primary" : ""}
           />
         </button>
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-bg via-transparent to-navy/20" />
-        <div className="absolute top-4 right-4">
+      </div>
+      {media.length > 1 ? (
+        <>
           <button
             type="button"
-            onClick={() => toggleFav(exp.id)}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
-            aria-label="Favori"
+            onClick={() => moveImage(-1)}
+            className="absolute top-1/2 left-4 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
+            aria-label="Photo précédente"
           >
-            <Hi
-              icon={FavouriteIcon}
-              size={18}
-              className={fav ? "text-primary" : ""}
-            />
+            <Hi icon={ArrowLeft01Icon} size={19} />
           </button>
-        </div>
-        {media.length > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={() => moveImage(-1)}
-              className="absolute top-1/2 left-4 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
-              aria-label="Photo précédente"
-            >
-              <Hi icon={ArrowLeft01Icon} size={19} />
-            </button>
-            <button
-              type="button"
-              onClick={() => moveImage(1)}
-              className="absolute top-1/2 right-4 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
-              aria-label="Photo suivante"
-            >
-              <Hi icon={ArrowRight01Icon} size={19} />
-            </button>
-          </>
-        ) : null}
-        {media.length > 1 ? (
-          <div className="absolute inset-x-0 bottom-6 flex justify-center gap-1.5">
-            {media.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setImg(i)}
-                className={
-                  i === img
-                    ? "h-1.5 w-6 rounded-full bg-white"
-                    : "h-1.5 w-2 rounded-full bg-white/50"
-                }
-              />
-            ))}
-          </div>
-        ) : null}
-      </div>
-
+          <button
+            type="button"
+            onClick={() => moveImage(1)}
+            className="absolute top-1/2 right-4 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-navy/40 text-white backdrop-blur-sm"
+            aria-label="Photo suivante"
+          >
+            <Hi icon={ArrowRight01Icon} size={19} />
+          </button>
+        </>
+      ) : null}
       {media.length > 1 ? (
-        <div className="mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-3 md:px-8">
-          {media.map((src, i) => (
+        <div className="absolute inset-x-0 bottom-6 flex justify-center gap-1.5">
+          {media.map((_, i) => (
             <button
-              key={`${src}-${i}`}
+              key={i}
               type="button"
               onClick={() => setImg(i)}
-              className={cn(
-                "size-16 shrink-0 overflow-hidden rounded-xl border-2 transition-opacity md:size-20",
-                i === img ? "border-primary opacity-100" : "border-transparent opacity-60 hover:opacity-100",
-              )}
-              aria-label={`Afficher la photo ${i + 1}`}
-            >
-              <img src={src} alt="" className="h-full w-full object-cover" />
-            </button>
+              className={
+                i === img
+                  ? "h-1.5 w-6 rounded-full bg-white"
+                  : "h-1.5 w-2 rounded-full bg-white/50"
+              }
+            />
           ))}
         </div>
       ) : null}
+    </div>
+  );
 
-      <div className="mx-auto max-w-3xl px-4 pb-28 md:px-8">
-        <div className="-mt-8 relative rounded-[28px] bg-surface p-6 shadow-[var(--shadow-border)]">
-          <CategoryBadge category={exp.category} city={exp.city} />
-          <h1 className="mt-3 font-display text-3xl font-medium md:text-4xl">
-            {exp.title}
-          </h1>
-          <p className="mt-1 text-muted">{exp.tagline}</p>
-          <div className="mt-4 flex flex-wrap gap-4 text-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <Hi icon={StarIcon} size={15} />
-              <span className="tabular-nums font-medium">
-                {exp.rating.toFixed(1)}
-              </span>
-              <span className="text-muted">({exp.reviewCount} avis)</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-muted">
-              <Hi icon={Clock01Icon} size={15} />
-              {exp.duration}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-muted">
-              <Hi icon={UserGroupIcon} size={15} />
-              {exp.groupSize}
-            </span>
-          </div>
-          <p className="mt-5 text-[15px] leading-relaxed text-fg/90">
-            {exp.description}
-          </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {exp.includes.map((x) => (
-              <li
-                key={x}
-                className="rounded-full bg-raised px-3 py-1.5 text-xs font-medium text-muted"
-              >
-                {x}
-              </li>
-            ))}
-          </ul>
-
-          <Link
-            to="/artisan/$id"
-            params={{ id: exp.guideId }}
-            className="mt-6 flex items-center gap-3 rounded-2xl bg-raised p-3"
+  const thumbs = (desktop: boolean) =>
+    media.length > 1 ? (
+      <div className={cn(desktop ? "grid grid-cols-4 gap-2" : "mx-auto flex max-w-3xl gap-2 overflow-x-auto px-4 py-3 md:px-8")}>
+        {media.map((src, i) => (
+          <button
+            key={`${src}-${i}`}
+            type="button"
+            onClick={() => setImg(i)}
+            className={cn(
+              "shrink-0 overflow-hidden rounded-xl border-2 transition-opacity",
+              desktop ? "aspect-square w-full" : "size-16 md:size-20",
+              i === img ? "border-primary opacity-100" : "border-transparent opacity-60 hover:opacity-100",
+            )}
+            aria-label={`Afficher la photo ${i + 1}`}
           >
-            <span className="inline-flex size-11 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-fg">
-              {exp.guideName.slice(0, 1)}
-            </span>
-            <span>
-              <span className="block text-sm font-medium">{exp.guideName}</span>
-              <span className="block text-xs text-muted">{exp.guideBio}</span>
-            </span>
-          </Link>
+            <img src={src} alt="" className="h-full w-full object-cover" />
+          </button>
+        ))}
+      </div>
+    ) : null;
+
+  /** Colonne droite desktop façon Luma : titre, metas, statut, à propos,
+   *  lieu, avis, similaires. Le mobile garde sa mise en page existante. */
+  const content = (desktop: boolean) => (
+    <div className={cn(desktop ? "min-w-0" : "mx-auto max-w-3xl px-4 pb-28 md:px-8")}>
+      {/* Titre façon Luma */}
+      <h1 className={cn("font-display font-bold text-fg", desktop ? "text-4xl xl:text-5xl" : "mt-3 text-3xl md:text-4xl")}>
+        {exp.title}
+      </h1>
+      <p className="mt-2 text-[15px] text-muted">{exp.tagline}</p>
+
+      {/* Lignes meta façon Luma : date · lieu */}
+      <div className="mt-5 space-y-3">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-raised text-muted">
+            <Hi icon={Clock01Icon} size={17} />
+          </span>
+          <div className="text-sm">
+            <p className="font-bold">{exp.duration}</p>
+            <p className="text-xs text-muted">{exp.groupSize}</p>
+          </div>
         </div>
-
-        <section className="mt-8">
-          <h2 className="font-display text-xl font-medium">Où se trouve l'expérience ?</h2>
-          <p className="mt-1 text-sm text-muted">Retrouve le lieu avant de réserver ton immersion.</p>
-          <div className="mt-3">
-            <ExperienceMap
-              latitude={exp.latitude}
-              longitude={exp.longitude}
-              title={exp.title}
-              city={exp.city}
-            />
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-raised text-muted">
+            <Hi icon={UserGroupIcon} size={17} />
+          </span>
+          <div className="text-sm">
+            <p className="font-bold">{exp.city}</p>
+            <p className="text-xs text-muted">
+              <CategoryBadge category={exp.category} city={exp.city} />
+            </p>
           </div>
-        </section>
-
-        {/* Section Contenu de l'Artisan (Format 9:16) */}
-        <ArtisanMediaSection artisanId={exp.guideId} artisanName={exp.guideName} />
-
-        <section className="mt-8">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-medium">Avis ({reviews.length})</h2>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-raised text-primary">
+            <Hi icon={StarIcon} size={17} />
+          </span>
+          <div className="text-sm">
+            <p className="font-bold tabular-nums">
+              {exp.rating.toFixed(1)} <span className="font-normal text-muted">({exp.reviewCount} avis · {exp.bookingsCount} participations)</span>
+            </p>
           </div>
-          <div className="mt-3 space-y-3">
-            {reviews.map((r) => (
-              <article
-                key={r.id}
-                className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-border)]"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium">{r.author}</p>
-                  <div className="flex items-center gap-1 text-xs text-primary">
-                    <Hi icon={StarIcon} size={14} />
-                    <span>{r.rating}/5</span>
-                  </div>
-                </div>
-                <p className="mt-1 text-sm text-muted">{r.comment}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-4 rounded-2xl bg-surface p-4 shadow-[var(--shadow-border)]">
-            <h3 className="text-sm font-medium">Laisser un avis</h3>
-            <div className="mt-3 flex items-center gap-2">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRating(star)}
-                  className={`size-8 rounded-full border text-sm font-bold ${
-                    star <= rating ? "bg-primary text-primary-fg border-primary" : "bg-raised text-muted border-border"
-                  }`}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
-            <textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Partage ton expérience..."
-              rows={2}
-              className="mt-3 w-full rounded-xl bg-raised p-3 text-sm outline-none placeholder:text-faint"
-            />
-            <Button
-              size="sm"
-              className="mt-2"
-              onClick={async () => {
-                if (!user) {
-                  setAuth(true);
-                  return;
-                }
-                if (!comment.trim()) return;
-                try {
-                  const newRev = await createReviewInDb({
-                    experienceId: exp.id,
-                    userId: user.id,
-                    rating,
-                    comment: comment.trim(),
-                  });
-                  if (newRev) {
-                    setLocalReviews((prev) => [newRev, ...prev]);
-                    setComment("");
-                    toast.success("Avis publié avec succès !");
-                  } else {
-                    toast.success("Avis enregistré !");
-                  }
-                } catch (error) {
-                  toast.error(
-                    error instanceof Error && error.message
-                      ? error.message
-                      : "Erreur lors de la publication de l'avis.",
-                  );
-                }
-              }}
-            >
-              Publier l'avis
-            </Button>
-          </div>
-        </section>
-
-        {similar.length ? (
-          <section className="mt-8">
-            <h2 className="font-display text-xl font-medium">Dans le même souffle</h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              {similar.map((e) => (
-                <ExperienceCard key={e.id} experience={e} />
-              ))}
-            </div>
-          </section>
-        ) : null}
+        </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/90 px-4 py-3 backdrop-blur-xl md:px-8">
+      {/* Carte statut façon Luma */}
+      <div className="mt-5 rounded-2xl bg-raised p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-muted">À partir de</p>
+            <p className="text-xl font-bold tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
+            <p className="text-xs text-muted">par personne · annulation flexible</p>
+          </div>
+          {desktop ? (
+            <Button size="lg" onClick={goToBooking}>
+              Réserver
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Organisé par */}
+      <div className="mt-5">
+        <p className="text-xs text-muted">Organisé par</p>
+        <Link
+          to="/artisan/$id"
+          params={{ id: exp.guideId }}
+          className="mt-2 flex items-center gap-3 rounded-2xl bg-surface p-3 shadow-[var(--shadow-border)]"
+        >
+          <span className="inline-flex size-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-fg">
+            {exp.guideName.slice(0, 1)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-bold">{exp.guideName}</span>
+            <span className="block truncate text-xs text-muted">{exp.guideBio}</span>
+          </span>
+        </Link>
+      </div>
+
+      <section className="mt-8">
+        <h2 className="font-display text-xl font-bold">À propos</h2>
+        <p className="mt-2 text-[15px] leading-relaxed text-fg/90">
+          {exp.description}
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {exp.includes.map((x) => (
+            <li
+              key={x}
+              className="rounded-full bg-raised px-3 py-1.5 text-xs font-medium text-muted"
+            >
+              {x}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-8">
+        <p className="text-xs text-muted">Lieu</p>
+        <h2 className="mt-1 font-display text-xl font-bold">Où se trouve l'expérience ?</h2>
+        <p className="mt-1 text-sm text-muted">Retrouve le lieu avant de réserver ton immersion.</p>
+        <div className="mt-3">
+          <ExperienceMap
+            latitude={exp.latitude}
+            longitude={exp.longitude}
+            title={exp.title}
+            city={exp.city}
+          />
+        </div>
+      </section>
+
+      {/* Section Contenu de l'Artisan (Format 9:16) */}
+      <ArtisanMediaSection artisanId={exp.guideId} artisanName={exp.guideName} />
+
+      <section className="mt-8">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold">Avis ({reviews.length})</h2>
+        </div>
+        <div className="mt-3 space-y-3">
+          {reviews.map((r) => (
+            <article
+              key={r.id}
+              className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-border)]"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-bold">{r.author}</p>
+                <div className="flex items-center gap-1 text-xs text-primary">
+                  <Hi icon={StarIcon} size={14} />
+                  <span>{r.rating}/5</span>
+                </div>
+              </div>
+              <p className="mt-1 text-sm text-muted">{r.comment}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-surface p-4 shadow-[var(--shadow-border)]">
+          <h3 className="text-sm font-bold">Laisser un avis</h3>
+          <div className="mt-3 flex items-center gap-2">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                onClick={() => setRating(star)}
+                className={`size-8 rounded-full border text-sm font-bold ${
+                  star <= rating ? "bg-primary text-primary-fg border-primary" : "bg-raised text-muted border-border"
+                }`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+          <textarea
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Partage ton expérience..."
+            rows={2}
+            className="mt-3 w-full rounded-xl bg-raised p-3 text-sm outline-none placeholder:text-faint"
+          />
+          <Button
+            size="sm"
+            className="mt-2"
+            onClick={async () => {
+              if (!user) {
+                setAuth(true);
+                return;
+              }
+              if (!comment.trim()) return;
+              try {
+                const newRev = await createReviewInDb({
+                  experienceId: exp.id,
+                  userId: user.id,
+                  rating,
+                  comment: comment.trim(),
+                });
+                if (newRev) {
+                  setLocalReviews((prev) => [newRev, ...prev]);
+                  setComment("");
+                  toast.success("Avis publié avec succès !");
+                } else {
+                  toast.success("Avis enregistré !");
+                }
+              } catch (error) {
+                toast.error(
+                  error instanceof Error && error.message
+                    ? error.message
+                    : "Erreur lors de la publication de l'avis.",
+                );
+              }
+            }}
+          >
+            Publier l'avis
+          </Button>
+        </div>
+      </section>
+
+      {similar.length ? (
+        <section className="mt-8">
+          <h2 className="font-display text-xl font-bold">Dans le même souffle</h2>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {similar.map((e) => (
+              <ExperienceCard key={e.id} experience={e} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+
+  /** Carte prix desktop sous la galerie (colonne gauche façon Luma). */
+  const priceCard = (
+    <div className="rounded-2xl bg-surface p-5 shadow-[var(--shadow-border)]">
+      <p className="text-xs text-muted">À partir de</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
+      <p className="text-xs text-muted">par personne</p>
+      <Button className="mt-4 w-full" size="lg" onClick={goToBooking}>
+        Réserver
+      </Button>
+      <p className="mt-2 text-center text-xs text-muted">Confirmation rapide · paiement à la réservation</p>
+    </div>
+  );
+
+  return (
+    <div>
+      {/* Mobile : une seule colonne, barre de réservation fixée en bas */}
+      <div className="lg:hidden">
+        {gallery(false)}
+        {thumbs(false)}
+        {content(false)}
+      </div>
+
+      {/* Desktop façon Luma : visuel + prix à gauche (sticky), contenu à droite */}
+      <div className="mx-auto hidden max-w-[1200px] px-8 pt-6 pb-12 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-10">
+        <aside className="min-w-0 self-start lg:sticky lg:top-32 lg:space-y-4">
+          {gallery(true)}
+          {thumbs(true)}
+          {priceCard}
+        </aside>
+        <div className="min-w-0">
+          {content(true)}
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/90 px-4 py-3 backdrop-blur-xl md:px-8 lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div>
             <p className="text-xs text-muted">À partir de</p>
-            <p className="font-medium tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
+            <p className="font-bold tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
           </div>
-          <Button className="ml-auto" size="lg" onClick={() => void navigate({ to: "/buy/$id", params: { id: exp.id } })}>
+          <Button className="ml-auto" size="lg" onClick={goToBooking}>
             Réserver
           </Button>
         </div>
@@ -425,7 +529,7 @@ function ExperiencePage() {
             onClick={() => setOpen(false)}
           />
           <div className="relative w-full max-w-md rounded-t-[28px] bg-surface p-6 sm:rounded-[28px]">
-            <h2 className="font-display text-2xl font-medium">Réserver</h2>
+            <h2 className="font-display text-2xl font-bold">Réserver</h2>
             <p className="text-sm text-muted">{exp.title}</p>
             <div className="mt-4 space-y-3">
               <div>
@@ -500,7 +604,7 @@ function ExperiencePage() {
               </div>
               <div className="flex items-center justify-between pt-2">
                 <span className="text-sm text-muted">Total</span>
-                <span className="font-medium tabular-nums">{formatFcfa(total)}</span>
+                <span className="font-bold tabular-nums">{formatFcfa(total)}</span>
               </div>
               <Button className="w-full" size="lg" onClick={book}>
                 Confirmer · {formatFcfa(total)}
