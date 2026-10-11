@@ -69,6 +69,10 @@ export default async function yonwaOgMiddleware(
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
   if ((event.req.method ?? "GET").toUpperCase() !== "GET") return next();
+  // Compatibilité avec l'ancien format de lien d'installation (?install=1).
+  if (event.url.searchParams.get("install") === "1" && isDocumentPath(event.url.pathname)) {
+    return Response.redirect(new URL("/installer", event.url), 302);
+  }
   if (!isDocumentPath(event.url.pathname)) return next();
 
   const result = await next();

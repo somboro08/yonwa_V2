@@ -15,6 +15,7 @@ import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as EditProfileRouteImport } from './routes/edit-profile'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as InstallerRouteImport } from './routes/installer'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -69,6 +70,11 @@ const FavoritesRoute = FavoritesRouteImport.update({
 const JournalRoute = JournalRouteImport.update({
   id: '/journal',
   path: '/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstallerRoute = InstallerRouteImport.update({
+  id: '/installer',
+  path: '/installer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/edit-profile': typeof EditProfileRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
+  '/installer': typeof InstallerRoute
   '/journal': typeof JournalRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/edit-profile': typeof EditProfileRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
+  '/installer': typeof InstallerRoute
   '/journal': typeof JournalRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/edit-profile': typeof EditProfileRoute
   '/explore': typeof ExploreRoute
   '/favorites': typeof FavoritesRoute
+  '/installer': typeof InstallerRoute
   '/journal': typeof JournalRoute
   '/notifications': typeof NotificationsRoute
   '/profile': typeof ProfileRoute
@@ -247,6 +256,7 @@ export interface FileRouteTypes {
     | '/edit-profile'
     | '/explore'
     | '/favorites'
+    | '/installer'
     | '/journal'
     | '/notifications'
     | '/profile'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/edit-profile'
     | '/explore'
     | '/favorites'
+    | '/installer'
     | '/journal'
     | '/notifications'
     | '/profile'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/edit-profile'
     | '/explore'
     | '/favorites'
+    | '/installer'
     | '/journal'
     | '/notifications'
     | '/profile'
@@ -326,6 +338,7 @@ export interface RootRouteChildren {
   EditProfileRoute: typeof EditProfileRoute
   ExploreRoute: typeof ExploreRoute
   FavoritesRoute: typeof FavoritesRoute
+  InstallerRoute: typeof InstallerRoute
   JournalRoute: typeof JournalRoute
   NotificationsRoute: typeof NotificationsRoute
   ProfileRoute: typeof ProfileRoute
@@ -388,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/installer': {
+      id: '/installer'
+      path: '/installer'
+      fullPath: '/installer'
+      preLoaderRoute: typeof InstallerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal': {
@@ -540,6 +560,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditProfileRoute: EditProfileRoute,
   ExploreRoute: ExploreRoute,
   FavoritesRoute: FavoritesRoute,
+  InstallerRoute: InstallerRoute,
   JournalRoute: JournalRoute,
   NotificationsRoute: NotificationsRoute,
   ProfileRoute: ProfileRoute,

@@ -17,6 +17,9 @@ import {
   Plus,
   Search,
   Send,
+  Share,
+  Download,
+  Smartphone,
   Star,
   Sun,
   Ticket,
@@ -42,6 +45,9 @@ export const Moon02Icon = Moon;
 export const PlusSignIcon = Plus;
 export const Search01Icon = Search;
 export const SentIcon = Send;
+export const Share01Icon = Share;
+export const Download01Icon = Download;
+export const SmartphoneIcon = Smartphone;
 export const StarIcon = Star;
 export const Sun01Icon = Sun;
 export const TicketsIcon = Ticket;
