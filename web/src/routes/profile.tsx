@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   Compass01Icon,
+  Download01Icon,
   FavouriteIcon,
   Logout01Icon,
   Moon02Icon,
@@ -129,6 +130,18 @@ function Profile() {
         >
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-raised">💬</span>
           <span className="text-sm font-medium">Mes messages</span>
+        </Link>
+        <Link
+          to="/installer"
+          className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3.5 shadow-[var(--shadow-border)]"
+        >
+          <span className="inline-flex size-10 items-center justify-center rounded-full bg-raised">
+            <Hi icon={Download01Icon} size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Installer l'application</span>
+            <span className="block text-xs text-muted">Yonwa sur votre écran d'accueil</span>
+          </div>
         </Link>
         {user.isArtisan ? (
           <>
