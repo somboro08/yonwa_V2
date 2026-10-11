@@ -12,6 +12,8 @@
 .swiftpm/
 migrate_working_dir/
 .env
+/mobile/.env.mobile
+config.local.json
 # IntelliJ related
 *.iml
 *.ipr
@@ -31,6 +33,10 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+**/build/
+**/node_modules/
+**/dist/
+web/.vercel/
 /coverage/
 
 # Symbolication related
@@ -44,3 +50,18 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 /android/.kotlin/
+
+# Web QA / generated / local-only (ne pas pusher les lourds)
+web/screenshots/
+web/artifacts/
+web/.grok/
+web/.tanstack/
+web/preview.err
+web/preview.log
+web/*_tsc.txt
+web/tsc_output.txt
+web/vite_build.txt
+web/final_tsc.txt
+**/__MACOSX/
+supabase/.temp/
+supabase/remote_schema.sql
