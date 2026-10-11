@@ -1,0 +1,8 @@
+{
+  "SUPABASE_URL": "https://your-project.supabase.co",
+  "SUPABASE_ANON_KEY": "your-publishable-or-anon-key",
+  "GOOGLE_WEB_CLIENT_ID": "your-web-client-id.apps.googleusercontent.com",
+  "GOOGLE_IOS_CLIENT_ID": "your-ios-client-id.apps.googleusercontent.com",
+  "KKIAPAY_PUBLIC_KEY": "your-public-kkiapay-key",
+  "KKIAPAY_SANDBOX": "true"
+}
