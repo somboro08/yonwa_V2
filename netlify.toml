@@ -1,16 +1,22 @@
 # Netlify prend le sous-dossier web/ comme base : l'app (TanStack Start
 # + Nitro) vit là, pas à la racine du dépôt.
+# IMPORTANT : publish/functions sont relatifs à "base" (pas à la racine).
+# Le preset Nitro "netlify" (NITRO_PRESET ci-dessous) émet :
+#   - le statique dans web/dist (avec _redirects/_headers),
+#   - la fonction SSR dans web/.netlify/functions-internal (emballée
+#     automatiquement par Netlify, rien à déclarer).
 [build]
   base = "web"
   command = "npm run build"
-  publish = "web/.output/public"
-  functions = "web/.output/server"
+  publish = "dist"
 
 [build.environment]
-  # Node 22 comme en local ; preset Nitro pour Netlify (fonctions SSR).
+  # Node 22 comme en local ; preset Nitro pour Netlify (fonction SSR).
   NODE_VERSION = "22"
   NITRO_PRESET = "netlify"
 
 # Les clés publiques Supabase (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
 # se renseignent dans le dashboard Netlify (Site settings > Environment
 # variables), jamais dans ce fichier : web/.env n'est pas versionné.
+# Laisser les champs "Publish directory" / "Functions directory" de l'UI
+# vides : ce fichier fait foi (l'UI écrase le fichier si remplie).
