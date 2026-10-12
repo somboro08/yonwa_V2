@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight01Icon } from "@/lib/hi";
 import { Hi } from "@/lib/icons";
-import { cn } from "@/lib/utils";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { ExperienceCard } from "@/components/experience-card";
 import { ExperienceMasonryCard } from "@/components/experience-masonry-card";
@@ -59,11 +58,8 @@ function Home() {
   const events = useYonwa((s: YonwaState) => s.events);
   const catalogLoading = useYonwa((s: YonwaState) => s.catalogLoading);
   const [hero, setHero] = useState(0);
-  // Démarre masqué : la première entrée du texte joue à l'ouverture de page.
-  const [textOut, setTextOut] = useState(true);
   const [heroPaused, setHeroPaused] = useState(false);
   const [immersiveOpen, setImmersiveOpen] = useState(false);
-  const swapRef = useRef<number | undefined>(undefined);
 
   const recommended = useMemo(() => {
     const scored = experiences.map((e) => {
@@ -79,50 +75,23 @@ function Home() {
   const featured = recommended.slice(0, 3);
   const rest = recommended.slice(3);
   const discover = featured[hero] ?? featured[0];
-  const slide = HERO_SLIDES[hero % HERO_SLIDES.length] ?? HERO_SLIDES[0];
 
-  // Slide du texte du hero : le contenu sort en glissant à gauche, le
-  // nouveau entre par la droite (fondu + glissé), pendant que l'image de
-  // fond change en fondu.
-  const slideTo = (next: number) => {
-    if (next === hero) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setHero(next);
-      return;
-    }
-    window.clearTimeout(swapRef.current);
-    setTextOut(true);
-    swapRef.current = window.setTimeout(() => {
-      setHero(next);
-      setTextOut(false);
-    }, 320);
-  };
-
-  // Première entrée du texte dès le montage de la page.
-  useEffect(() => {
-    swapRef.current = window.setTimeout(() => setTextOut(false), 80);
-    return () => window.clearTimeout(swapRef.current);
-  }, []);
-
-  // Gentle auto-rotation for the hero, paused on hover/focus and skipped
-  // entirely for users who asked for reduced motion. L'intervalle est recréé
-  // à chaque changement de diapo pour repartir d'un cycle complet.
+  // Rotation douce des fonds du hero, en pause au survol/focus et
+  // désactivée pour les utilisateurs en reduced motion.
   useEffect(() => {
     if (heroPaused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
-      slideTo((hero + 1) % HERO_SLIDES.length);
+      setHero((current) => (current + 1) % HERO_SLIDES.length);
     }, 7000);
     return () => window.clearInterval(timer);
-    // slideTo ne dépend que de valeurs stables capturées ci-dessus.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [heroPaused, hero, textOut]);
+  }, [heroPaused]);
 
   return (
     <>
       <section
         data-hero-section
-        className="relative isolate h-[70vh] max-h-[820px] min-h-[560px] w-full overflow-hidden"
+        className="relative isolate h-[21vh] max-h-[250px] min-h-[190px] w-full overflow-hidden"
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
         onFocusCapture={() => setHeroPaused(true)}
@@ -154,100 +123,43 @@ function Home() {
           }}
         />
 
-        <div className="relative z-10 flex h-full flex-col items-center justify-center px-5 pt-40 pb-12 text-center sm:px-8 md:px-12 lg:px-16">
-          <div
-            className={cn(
-              "flex w-full flex-col items-center",
-              textOut
-                ? "-translate-x-7 opacity-0 transition-all duration-300 ease-out"
-                : "hero-text-in",
-            )}
-          >
-            <div className="flex items-center justify-center gap-3">
-              <span className="hidden h-px w-14 bg-[#f3c565]/70 sm:block" />
-              <span className="text-[10px] font-semibold tracking-[0.34em] text-[#f3c565] uppercase md:text-[11px]">
-                {slide.eyebrow}
-              </span>
-              <span className="hidden h-px w-14 bg-[#f3c565]/70 sm:block" />
-            </div>
-
-            <h1 className="font-cardot mt-4 text-5xl leading-[0.95] font-semibold text-white sm:text-6xl md:text-7xl lg:text-[82px]">
-              {slide.line1}
-              <br />
-              {slide.line2}
-              <br />
-              <span className="text-[#f3c565] italic">{slide.accent}</span>
-            </h1>
-
-            <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-white/75 md:text-base">
-              {slide.description}
-            </p>
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+        {/* Boutons juste sous la barre de recherche du header. */}
+        <div className="relative z-10 flex h-full flex-col items-center justify-end px-5 pt-[140px] pb-4 sm:px-8">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             {discover ? (
               <Link
                 to="/experience/$id"
                 params={{ id: discover.id }}
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#f3c565] px-7 text-sm font-semibold text-navy transition hover:bg-[#f7d284]"
+                className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#f3c565] px-6 text-[13px] font-semibold text-navy transition hover:bg-[#f7d284]"
               >
                 Découvrir
                 <Hi
                   icon={ArrowRight01Icon}
-                  size={16}
+                  size={15}
                   className="transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
             ) : (
               <Link
                 to="/explore"
-                className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#f3c565] px-7 text-sm font-semibold text-navy transition hover:bg-[#f7d284]"
+                className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#f3c565] px-6 text-[13px] font-semibold text-navy transition hover:bg-[#f7d284]"
               >
                 Découvrir
                 <Hi
                   icon={ArrowRight01Icon}
-                  size={16}
+                  size={15}
                   className="transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
             )}
             <Link
               to="/explore"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/45 px-6 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/10"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/45 px-5 text-[13px] font-medium text-white backdrop-blur-sm transition hover:bg-white/10"
             >
               Tout explorer
-              <Hi icon={ArrowRight01Icon} size={16} />
+              <Hi icon={ArrowRight01Icon} size={15} />
             </Link>
           </div>
-
-          <div className="mt-8 flex items-center justify-center gap-2">
-            {HERO_SLIDES.map((s, i) => (
-              <button
-                key={s.bg}
-                type="button"
-                aria-label={`Diapositive ${i + 1} : ${s.line1} ${s.line2} ${s.accent}`}
-                aria-current={i === hero}
-                onClick={() => slideTo(i)}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  i === hero
-                    ? "w-10 bg-[#f3c565]"
-                    : "w-3 bg-white/40 hover:bg-white/70",
-                )}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="pointer-events-none absolute right-6 bottom-8 hidden items-center gap-4 lg:flex">
-          <span className="h-px w-16 bg-[#f3c565]" />
-          <p className="text-right text-[10px] leading-[1.9] font-medium tracking-[0.28em] text-white/85 uppercase">
-            Des racines
-            <br />
-            Des rencontres
-            <br />
-            Des horizons
-          </p>
         </div>
       </section>
 

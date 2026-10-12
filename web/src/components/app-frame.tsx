@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { CITIES } from "@/lib/yonwa/types";
 import { AuthSheet, AssistantSheet, Onboarding, Splash } from "./overlays";
+import { HeaderPhraseCarousel } from "./header-phrase-carousel";
 import { Toaster } from "sonner";
 import { getLocalUser, getSupabase, getSupabaseSession, loadNotifications } from "@/lib/yonwa/supabase";
 
@@ -163,8 +164,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
                 : "sticky top-0 z-20 border-b border-border/70 bg-bg/80 backdrop-blur-xl",
             )}
           >
-            {/* Ligne 1 : logo · navigation · actions */}
-            <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center gap-2 md:gap-3">
+            {/* Ligne 1 : logo · navigation · carrousel · actions */}
+            <div className="relative mx-auto flex h-16 w-full max-w-[1400px] items-center gap-2 md:gap-3">
               {hideChrome ? (
                 <button
                   type="button"
@@ -218,6 +219,15 @@ export function AppFrame({ children }: { children: ReactNode }) {
                     );
                   })}
                 </nav>
+              ) : null}
+
+              {/* Carrousel des phrases du hero, centré sur la ligne 1 (desktop large) */}
+              {!hideChrome ? (
+                <div className="pointer-events-none absolute inset-0 hidden items-center justify-center xl:flex">
+                  <div className="pointer-events-auto">
+                    <HeaderPhraseCarousel overlay={overlay} />
+                  </div>
+                </div>
               ) : null}
 
               <div className="ml-auto flex items-center gap-1.5 md:gap-2">

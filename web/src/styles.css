@@ -143,6 +143,23 @@
   animation: yonwa-hero-text-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Carrousel vertical du header : la phrase entre par le bas + fondu. */
+@utility phrase-in {
+  animation: yonwa-phrase-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes yonwa-phrase-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes yonwa-hero-text-in {
   from {
     opacity: 0;
