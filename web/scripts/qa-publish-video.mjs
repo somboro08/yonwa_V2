@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
 const VIDEO = process.argv[3] || join(process.env.TEMP || "/tmp", "sample.mp4");
 const EMAIL = process.env.QA_EMAIL || "qa.artisan.1153591368@gmail.com";
-const PASSWORD = process.env.QA_PASSWORD || "Passw0rd!qa123";
+const PASSWORD = process.env.QA_PASSWORD || "";
 
 const OUT_DIR = join(process.cwd(), "screenshots");
 mkdirSync(OUT_DIR, { recursive: true });

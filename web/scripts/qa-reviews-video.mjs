@@ -11,8 +11,10 @@ import { readFileSync, existsSync } from "node:fs";
 
 const BASE = process.argv[2] || "http://127.0.0.1:3000";
 const QA_EMAIL = process.env.QA_EMAIL || "qa.artisan.1153591368@gmail.com";
-const QA_PASSWORD = process.env.QA_PASSWORD || "Passw0rd!qa123";
-const SUPABASE_URL = "https://wqotcsmbisxsjbybhhdn.supabase.co";
+const QA_PASSWORD = process.env.QA_PASSWORD || "";
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL ||
+  (readFileSync(new URL("../.env", import.meta.url), "utf8").match(/^VITE_SUPABASE_URL=(.+)$/m)?.[1] ?? "").trim();
 const existing = process.env.QA_CHROMIUM || "";
 
 const report = { video: null, review: null, console: [], bad: [], cleanup: "n/a" };

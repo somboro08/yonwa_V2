@@ -14,6 +14,10 @@
   # Node 22 comme en local ; preset Nitro pour Netlify (fonction SSR).
   NODE_VERSION = "22"
   NITRO_PRESET = "netlify"
+  # Les clés Supabase ANON + URL sont publiques par conception (fournies
+  # avec chaque app Supabase, embarquées dans le bundle client) : on les
+  # exclut du scan anti-secrets de Netlify, qui les signalerait sinon.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
 
 # Les clés publiques Supabase (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
 # se renseignent dans le dashboard Netlify (Site settings > Environment

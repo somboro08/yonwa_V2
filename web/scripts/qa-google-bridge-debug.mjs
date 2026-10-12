@@ -4,9 +4,11 @@ import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 
 const BASE = (process.argv[2] || "http://192.168.236.63:8085").replace(/\/+$/, "");
-const SUPABASE_URL = "https://wqotcsmbisxsjbybhhdn.supabase.co";
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL ||
+  (readFileSync(new URL("../.env", import.meta.url), "utf8").match(/^VITE_SUPABASE_URL=(.+)$/m)?.[1] ?? "").trim();
 const QA_EMAIL = process.env.QA_EMAIL || "qa.artisan.1153591368@gmail.com";
-const QA_PASSWORD = process.env.QA_PASSWORD || "Passw0rd!qa123";
+const QA_PASSWORD = process.env.QA_PASSWORD || "";
 const ANON = (readFileSync(new URL("../.env", import.meta.url), "utf8").match(/^VITE_SUPABASE_ANON_KEY=(.+)$/m)?.[1] ?? "").trim();
 const CHROME = process.env.QA_CHROMIUM || "";
 const PREFIX = process.env.QA_PREFIX || "debug-";
