@@ -55,11 +55,15 @@ export default defineConfig(({ command, isPreview, mode }) => {
   // Flutter reads the workspace .env. Reuse only the public Supabase values
   // in the browser build so mobile and web authenticate against the same
   // project without ever exposing the service-role key.
+  // On Netlify (or any CI), VITE_* set in the dashboard take precedence.
   const workspaceEnv = loadEnv(mode, "../mobile", "");
   const publicSupabase = {
-    url: workspaceEnv.SUPABASE_URL ?? "",
-    anonKey: workspaceEnv.SUPABASE_ANON_KEY ?? "",
+    url: process.env.VITE_SUPABASE_URL ?? workspaceEnv.SUPABASE_URL ?? "",
+    anonKey: process.env.VITE_SUPABASE_ANON_KEY ?? workspaceEnv.SUPABASE_ANON_KEY ?? "",
   };
+  // Netlify deploys with NITRO_PRESET=netlify (see netlify.toml at repo root).
+  // Default stays "vercel" so existing previews keep working.
+  const nitroPreset = (process.env.NITRO_PRESET ?? "vercel") as "vercel" | "netlify";
 
   return {
   server: {
@@ -86,7 +90,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
     // every other route must answer 200 in production — and mounts the
     // server/ middleware (install page, og injection).
     ...(command === "build" || isPreview
-      ? [nitro({ preset: "vercel", serverDir: "./server" })]
+      ? [nitro({ preset: nitroPreset, serverDir: "./server" })]
       : []),
     tailwindcss(),
     viteReact(),

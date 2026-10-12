@@ -1,0 +1,16 @@
+# Netlify prend le sous-dossier web/ comme base : l'app (TanStack Start
+# + Nitro) vit là, pas à la racine du dépôt.
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = "web/.output/public"
+  functions = "web/.output/server"
+
+[build.environment]
+  # Node 22 comme en local ; preset Nitro pour Netlify (fonctions SSR).
+  NODE_VERSION = "22"
+  NITRO_PRESET = "netlify"
+
+# Les clés publiques Supabase (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
+# se renseignent dans le dashboard Netlify (Site settings > Environment
+# variables), jamais dans ce fichier : web/.env n'est pas versionné.

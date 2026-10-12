@@ -68,3 +68,6 @@ supabase/remote_schema.sql
 landing/
 # Doublon source des polices (l'app sert web/public/font)
 web/font/
+
+# Local Netlify folder
+.netlify
