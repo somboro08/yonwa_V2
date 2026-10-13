@@ -1,1 +1,0 @@
-var e={danse:{label:`Arts & Musique`,token:`cat-danse`},gastronomie:{label:`Gastronomie`,token:`cat-gastro`},sculpture:{label:`Sculpture`,token:`cat-craft`},artisanat:{label:`Artisanat`,token:`cat-craft`},culture:{label:`Culture`,token:`cat-culture`}},t=[`Cotonou`,`Ouidah`,`Porto-Novo`,`Abomey`,`Ganvié`];export{t as n,e as t};

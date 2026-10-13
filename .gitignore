@@ -71,3 +71,5 @@ web/font/
 
 # Local Netlify folder
 .netlify
+# Nitro / build outputs (rebuild locally, deployed by CI)
+web/.output/
