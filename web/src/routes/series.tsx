@@ -13,6 +13,20 @@ const searchSchema = z.object({
 });
 
 export const Route = createFileRoute("/series")({
+  head: () => ({
+    meta: [
+      { title: "Séries vidéo des artisans du Bénin | Yonwa" },
+      {
+        name: "description",
+        content:
+          "Découvrez en vidéo les gestes, les histoires et les savoir-faire des artisans et créateurs du Bénin.",
+      },
+      { property: "og:title", content: "Les artisans en vidéo | Yonwa" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://yonwa.korogone.site/series" },
+    ],
+  }),
   validateSearch: (s) => searchSchema.parse(s),
   component: SeriesPage,
 });

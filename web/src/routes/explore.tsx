@@ -9,6 +9,20 @@ import { cn } from "@/lib/utils";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 
 export const Route = createFileRoute("/explore")({
+  head: () => ({
+    meta: [
+      { title: "Explorer les expériences culturelles du Bénin | Yonwa" },
+      {
+        name: "description",
+        content:
+          "Trouvez une immersion culturelle au Bénin : artisanat, gastronomie, danse et patrimoine, proposées par des guides et artisans locaux.",
+      },
+      { property: "og:title", content: "Explorer le Bénin | Yonwa" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://yonwa.korogone.site/explore" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>): { q: string; city: string | null } => ({
     q: typeof search.q === "string" ? search.q : "",
     city:

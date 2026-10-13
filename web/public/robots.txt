@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /auth/
+Disallow: /booking/
+Disallow: /bookings
+Disallow: /buy/
+Disallow: /conversation/
+Disallow: /conversations
+Disallow: /edit-profile
+Disallow: /favorites
+Disallow: /journal
+Disallow: /notifications
+Disallow: /pay/
+Disallow: /profile
+Disallow: /publish
+Disallow: /ticket
+Disallow: /ticket-validation
+
+Sitemap: https://yonwa.korogone.site/sitemap.xml

@@ -11,7 +11,24 @@ import { EventCardSkeleton, ExperienceCardSkeleton } from "@/components/skeleton
 import { ImmersiveGalleryModal } from "@/components/immersive-gallery";
 import { Play } from "lucide-react";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Yonwa — Vivez le Bénin à travers ses cultures" },
+      {
+        name: "description",
+        content:
+          "Rencontrez les artisans, guides et créateurs du Bénin. Explorez leurs savoir-faire et réservez une expérience culturelle authentique avec Yonwa.",
+      },
+      {
+        property: "og:title",
+        content: "Yonwa — Vivez le Bénin à travers ses cultures",
+      },
+    ],
+    links: [{ rel: "canonical", href: "https://yonwa.korogone.site/" }],
+  }),
+  component: Home,
+});
 
 /**
  * Hero slides built on the three background images shipped in /public.
