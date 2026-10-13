@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getSupabase } from "@/lib/yonwa/supabase";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/pay/$token" as any)({ component: ParticipantPayment });
+export const Route = createFileRoute("/pay/$token")({ component: ParticipantPayment });
 
 type PaymentInfo = { booking_id: string; experience_title: string; experience_image_url: string; date: string; amount: number; participant_index: number };
 declare global { interface Window { openKkiapayWidget?: (options: Record<string, unknown>) => void; addSuccessListener?: (callback: (event: { transactionId?: string }) => void) => void; addFailedListener?: (callback: (event: unknown) => void) => void } }

@@ -3,14 +3,36 @@ import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { ExperienceCard } from "@/components/experience-card";
 import { ArtisanMediaManager } from "@/components/artisan-media-manager";
 import { ArtisanMediaSection } from "@/components/artisan-media-section";
+import { loadExperiences } from "@/lib/yonwa/supabase";
 
-export const Route = createFileRoute("/artisan/$id")({ component: Artisan });
+export const Route = createFileRoute("/artisan/$id")({
+  loader: async ({ params }) => (await loadExperiences()).filter((experience) => experience.guideId === params.id),
+  head: ({ loaderData, params }) => {
+    const guide = loaderData?.[0];
+    const description = guide?.guideBio || guide?.tagline ||
+      "Rencontrez les artisans et guides locaux du Bénin sur Yonwa.";
+    return {
+      meta: [
+        { title: guide ? `${guide.guideName}, artisan à ${guide.city} | Yonwa` : "Artisan du Bénin | Yonwa" },
+        { name: "description", content: description.slice(0, 160) },
+        { property: "og:title", content: guide ? `${guide.guideName} | Artisan Yonwa` : "Artisan du Bénin | Yonwa" },
+        { property: "og:description", content: description.slice(0, 200) },
+        ...(guide?.images[0] ? [{ property: "og:image", content: guide.images[0] }] : []),
+      ],
+      links: [{ rel: "canonical", href: `https://yonwa.korogone.site/artisan/${encodeURIComponent(params.id)}` }],
+    };
+  },
+  component: Artisan,
+});
 
 function Artisan() {
   const { id } = Route.useParams();
   const user = useYonwa((s: YonwaState) => s.user);
   const experiences = useYonwa((s: YonwaState) => s.experiences);
-  const list = experiences.filter((experience) => experience.guideId === id);
+  const loadedExperiences = Route.useLoaderData();
+  const list = experiences.some((experience) => experience.guideId === id)
+    ? experiences.filter((experience) => experience.guideId === id)
+    : loadedExperiences;
   const guide = list[0] ?? experiences.find((e) => e.guideId === id);
   // Publishing is only possible on your own profile: the storage folder and
   // the RLS policy both key on the signed-in user id.

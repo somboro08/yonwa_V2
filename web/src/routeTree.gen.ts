@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArtisanApplicationRouteImport } from './routes/artisan-application'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ConversationsRouteImport } from './routes/conversations'
 import { Route as EditProfileRouteImport } from './routes/edit-profile'
@@ -22,6 +23,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PublishRouteImport } from './routes/publish'
 import { Route as ScratchCardRouteImport } from './routes/scratch-card'
 import { Route as SeriesRouteImport } from './routes/series'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TicketValidationRouteImport } from './routes/ticket-validation'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
 import { Route as ArtisanIdRouteImport } from './routes/artisan.$id'
@@ -31,15 +33,19 @@ import { Route as BuyIdRouteImport } from './routes/buy.$id'
 import { Route as ConversationIdRouteImport } from './routes/conversation.$id'
 import { Route as EventIdRouteImport } from './routes/event.$id'
 import { Route as ExperienceIdRouteImport } from './routes/experience.$id'
+import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as TicketIdRouteImport } from './routes/ticket.$id'
 import { Route as ArtisanIdCalendarRouteImport } from './routes/artisan.$id.calendar'
 import { Route as ArtisanIdExperiencesRouteImport } from './routes/artisan.$id.experiences'
-import { Route as ArtisanApplicationRouteImport } from './routes/artisan-application'
-import { Route as PayTokenRouteImport } from './routes/pay.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtisanApplicationRoute = ArtisanApplicationRouteImport.update({
+  id: '/artisan-application',
+  path: '/artisan-application',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookingsRoute = BookingsRouteImport.update({
@@ -67,14 +73,14 @@ const FavoritesRoute = FavoritesRouteImport.update({
   path: '/favorites',
   getParentRoute: () => rootRouteImport,
 } as any)
-const JournalRoute = JournalRouteImport.update({
-  id: '/journal',
-  path: '/journal',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const InstallerRoute = InstallerRouteImport.update({
   id: '/installer',
   path: '/installer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -100,6 +106,11 @@ const ScratchCardRoute = ScratchCardRouteImport.update({
 const SeriesRoute = SeriesRouteImport.update({
   id: '/series',
   path: '/series',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicketValidationRoute = TicketValidationRouteImport.update({
@@ -147,13 +158,16 @@ const ExperienceIdRoute = ExperienceIdRouteImport.update({
   path: '/experience/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayTokenRoute = PayTokenRouteImport.update({
+  id: '/pay/$token',
+  path: '/pay/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TicketIdRoute = TicketIdRouteImport.update({
   id: '/ticket/$id',
   path: '/ticket/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArtisanApplicationRoute = ArtisanApplicationRouteImport.update({ id: '/artisan-application', path: '/artisan-application', getParentRoute: () => rootRouteImport } as any)
-const PayTokenRoute = PayTokenRouteImport.update({ id: '/pay/$token', path: '/pay/$token', getParentRoute: () => rootRouteImport } as any)
 const ArtisanIdCalendarRoute = ArtisanIdCalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
@@ -167,6 +181,7 @@ const ArtisanIdExperiencesRoute = ArtisanIdExperiencesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/artisan-application': typeof ArtisanApplicationRoute
   '/bookings': typeof BookingsRoute
   '/conversations': typeof ConversationsRoute
   '/edit-profile': typeof EditProfileRoute
@@ -179,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/publish': typeof PublishRoute
   '/scratch-card': typeof ScratchCardRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ticket-validation': typeof TicketValidationRoute
   '/admin/events': typeof AdminEventsRoute
   '/artisan/$id': typeof ArtisanIdRouteWithChildren
@@ -188,12 +204,14 @@ export interface FileRoutesByFullPath {
   '/conversation/$id': typeof ConversationIdRoute
   '/event/$id': typeof EventIdRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/pay/$token': typeof PayTokenRoute
   '/ticket/$id': typeof TicketIdRoute
   '/artisan/$id/calendar': typeof ArtisanIdCalendarRoute
   '/artisan/$id/experiences': typeof ArtisanIdExperiencesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/artisan-application': typeof ArtisanApplicationRoute
   '/bookings': typeof BookingsRoute
   '/conversations': typeof ConversationsRoute
   '/edit-profile': typeof EditProfileRoute
@@ -206,6 +224,7 @@ export interface FileRoutesByTo {
   '/publish': typeof PublishRoute
   '/scratch-card': typeof ScratchCardRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ticket-validation': typeof TicketValidationRoute
   '/admin/events': typeof AdminEventsRoute
   '/artisan/$id': typeof ArtisanIdRouteWithChildren
@@ -215,6 +234,7 @@ export interface FileRoutesByTo {
   '/conversation/$id': typeof ConversationIdRoute
   '/event/$id': typeof EventIdRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/pay/$token': typeof PayTokenRoute
   '/ticket/$id': typeof TicketIdRoute
   '/artisan/$id/calendar': typeof ArtisanIdCalendarRoute
   '/artisan/$id/experiences': typeof ArtisanIdExperiencesRoute
@@ -222,6 +242,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/artisan-application': typeof ArtisanApplicationRoute
   '/bookings': typeof BookingsRoute
   '/conversations': typeof ConversationsRoute
   '/edit-profile': typeof EditProfileRoute
@@ -234,6 +255,7 @@ export interface FileRoutesById {
   '/publish': typeof PublishRoute
   '/scratch-card': typeof ScratchCardRoute
   '/series': typeof SeriesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ticket-validation': typeof TicketValidationRoute
   '/admin/events': typeof AdminEventsRoute
   '/artisan/$id': typeof ArtisanIdRouteWithChildren
@@ -243,6 +265,7 @@ export interface FileRoutesById {
   '/conversation/$id': typeof ConversationIdRoute
   '/event/$id': typeof EventIdRoute
   '/experience/$id': typeof ExperienceIdRoute
+  '/pay/$token': typeof PayTokenRoute
   '/ticket/$id': typeof TicketIdRoute
   '/artisan/$id/calendar': typeof ArtisanIdCalendarRoute
   '/artisan/$id/experiences': typeof ArtisanIdExperiencesRoute
@@ -251,6 +274,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/artisan-application'
     | '/bookings'
     | '/conversations'
     | '/edit-profile'
@@ -263,6 +287,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/scratch-card'
     | '/series'
+    | '/sitemap.xml'
     | '/ticket-validation'
     | '/admin/events'
     | '/artisan/$id'
@@ -272,12 +297,14 @@ export interface FileRouteTypes {
     | '/conversation/$id'
     | '/event/$id'
     | '/experience/$id'
+    | '/pay/$token'
     | '/ticket/$id'
     | '/artisan/$id/calendar'
     | '/artisan/$id/experiences'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/artisan-application'
     | '/bookings'
     | '/conversations'
     | '/edit-profile'
@@ -290,6 +317,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/scratch-card'
     | '/series'
+    | '/sitemap.xml'
     | '/ticket-validation'
     | '/admin/events'
     | '/artisan/$id'
@@ -299,12 +327,14 @@ export interface FileRouteTypes {
     | '/conversation/$id'
     | '/event/$id'
     | '/experience/$id'
+    | '/pay/$token'
     | '/ticket/$id'
     | '/artisan/$id/calendar'
     | '/artisan/$id/experiences'
   id:
     | '__root__'
     | '/'
+    | '/artisan-application'
     | '/bookings'
     | '/conversations'
     | '/edit-profile'
@@ -317,6 +347,7 @@ export interface FileRouteTypes {
     | '/publish'
     | '/scratch-card'
     | '/series'
+    | '/sitemap.xml'
     | '/ticket-validation'
     | '/admin/events'
     | '/artisan/$id'
@@ -326,6 +357,7 @@ export interface FileRouteTypes {
     | '/conversation/$id'
     | '/event/$id'
     | '/experience/$id'
+    | '/pay/$token'
     | '/ticket/$id'
     | '/artisan/$id/calendar'
     | '/artisan/$id/experiences'
@@ -333,6 +365,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ArtisanApplicationRoute: typeof ArtisanApplicationRoute
   BookingsRoute: typeof BookingsRoute
   ConversationsRoute: typeof ConversationsRoute
   EditProfileRoute: typeof EditProfileRoute
@@ -345,6 +378,7 @@ export interface RootRouteChildren {
   PublishRoute: typeof PublishRoute
   ScratchCardRoute: typeof ScratchCardRoute
   SeriesRoute: typeof SeriesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TicketValidationRoute: typeof TicketValidationRoute
   AdminEventsRoute: typeof AdminEventsRoute
   ArtisanIdRoute: typeof ArtisanIdRouteWithChildren
@@ -354,9 +388,8 @@ export interface RootRouteChildren {
   ConversationIdRoute: typeof ConversationIdRoute
   EventIdRoute: typeof EventIdRoute
   ExperienceIdRoute: typeof ExperienceIdRoute
-  TicketIdRoute: typeof TicketIdRoute
-  ArtisanApplicationRoute: typeof ArtisanApplicationRoute
   PayTokenRoute: typeof PayTokenRoute
+  TicketIdRoute: typeof TicketIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -366,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artisan-application': {
+      id: '/artisan-application'
+      path: '/artisan-application'
+      fullPath: '/artisan-application'
+      preLoaderRoute: typeof ArtisanApplicationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bookings': {
@@ -452,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ticket-validation': {
       id: '/ticket-validation'
       path: '/ticket-validation'
@@ -515,6 +562,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperienceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pay/$token': {
+      id: '/pay/$token'
+      path: '/pay/$token'
+      fullPath: '/pay/$token'
+      preLoaderRoute: typeof PayTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ticket/$id': {
       id: '/ticket/$id'
       path: '/ticket/$id'
@@ -555,6 +609,7 @@ const ArtisanIdRouteWithChildren = ArtisanIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ArtisanApplicationRoute: ArtisanApplicationRoute,
   BookingsRoute: BookingsRoute,
   ConversationsRoute: ConversationsRoute,
   EditProfileRoute: EditProfileRoute,
@@ -567,6 +622,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublishRoute: PublishRoute,
   ScratchCardRoute: ScratchCardRoute,
   SeriesRoute: SeriesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TicketValidationRoute: TicketValidationRoute,
   AdminEventsRoute: AdminEventsRoute,
   ArtisanIdRoute: ArtisanIdRouteWithChildren,
@@ -576,10 +632,19 @@ const rootRouteChildren: RootRouteChildren = {
   ConversationIdRoute: ConversationIdRoute,
   EventIdRoute: EventIdRoute,
   ExperienceIdRoute: ExperienceIdRoute,
-  TicketIdRoute: TicketIdRoute,
-  ArtisanApplicationRoute: ArtisanApplicationRoute,
   PayTokenRoute: PayTokenRoute,
+  TicketIdRoute: TicketIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

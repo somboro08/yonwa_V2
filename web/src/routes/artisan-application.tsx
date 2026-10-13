@@ -9,7 +9,7 @@ import { getSupabase } from "@/lib/yonwa/supabase";
 import { getMyArtisanApplication, saveMyArtisanDraft, uploadArtisanFile, type ArtisanApplication } from "@/lib/yonwa/artisan";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/artisan-application" as any)({ component: ArtisanApplicationPage });
+export const Route = createFileRoute("/artisan-application")({ component: ArtisanApplicationPage });
 
 const steps = [
   { title: "Ton activité", description: "Présente ce que tu veux faire découvrir.", fields: ["activity_name", "activity_type", "activity_description", "activity_years"] },

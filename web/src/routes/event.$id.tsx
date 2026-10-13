@@ -5,15 +5,32 @@ import { formatDate } from "@/lib/yonwa/format";
 import { ExperienceCard } from "@/components/experience-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createEventComment, loadEventComments, loadEventMedia } from "@/lib/yonwa/supabase";
+import { createEventComment, loadEventComments, loadEventMedia, loadEvents } from "@/lib/yonwa/supabase";
 import type { EventComment, EventMedia } from "@/lib/yonwa/types";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/event/$id")({ component: EventPage });
+export const Route = createFileRoute("/event/$id")({
+  loader: async ({ params }) => (await loadEvents()).find((item) => item.id === params.id) ?? null,
+  head: ({ loaderData, params }) => {
+    const description = loaderData?.description || loaderData?.subtitle ||
+      "Découvrez un événement culturel au Bénin et préparez votre visite avec Yonwa.";
+    return {
+      meta: [
+        { title: loaderData ? `${loaderData.title} à ${loaderData.city} | Yonwa` : "Événement culturel au Bénin | Yonwa" },
+        { name: "description", content: description.slice(0, 160) },
+        { property: "og:title", content: loaderData ? `${loaderData.title} | Yonwa` : "Événement culturel au Bénin | Yonwa" },
+        { property: "og:description", content: description.slice(0, 200) },
+        ...(loaderData?.posterUrl ? [{ property: "og:image", content: loaderData.posterUrl }] : []),
+      ],
+      links: [{ rel: "canonical", href: `https://yonwa.korogone.site/event/${encodeURIComponent(params.id)}` }],
+    };
+  },
+  component: EventPage,
+});
 
 function EventPage() {
   const { id } = Route.useParams();
-  const event = useYonwa((s: YonwaState) => s.events.find((item) => item.id === id));
+  const event = useYonwa((s: YonwaState) => s.events.find((item) => item.id === id)) ?? Route.useLoaderData();
   const experiences = useYonwa((s: YonwaState) => s.experiences);
   const user = useYonwa((s: YonwaState) => s.user);
   const setAuth = useYonwa((s: YonwaState) => s.setAuthOpen);

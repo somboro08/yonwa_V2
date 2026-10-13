@@ -5,11 +5,10 @@ import { Hi } from "@/lib/icons";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { ExperienceCard } from "@/components/experience-card";
 import { ExperienceMasonryCard } from "@/components/experience-masonry-card";
+import { ArtisanFeed } from "@/components/artisan-feed";
 import { EventCard } from "@/components/event-card";
 import { Reveal } from "@/components/reveal";
 import { EventCardSkeleton, ExperienceCardSkeleton } from "@/components/skeleton";
-import { ImmersiveGalleryModal } from "@/components/immersive-gallery";
-import { Play } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,7 +24,14 @@ export const Route = createFileRoute("/")({
         content: "Yonwa — Vivez le Bénin à travers ses cultures",
       },
     ],
-    links: [{ rel: "canonical", href: "https://yonwa.korogone.site/" }],
+    links: [
+      { rel: "canonical", href: "https://yonwa.korogone.site/" },
+      {
+        rel: "preload",
+        as: "image",
+        href: "/yonwa-background-sculptural.webp",
+      },
+    ],
   }),
   component: Home,
 });
@@ -38,7 +44,7 @@ export const Route = createFileRoute("/")({
  */
 const HERO_SLIDES = [
   {
-    bg: "/yonwa-background-sculptural.png",
+    bg: "/yonwa-background-sculptural.webp",
     eyebrow: "Yonwa · Bénin",
     line1: "Le Bénin",
     line2: "se raconte",
@@ -47,7 +53,7 @@ const HERO_SLIDES = [
       "Explorez les savoir-faire, rencontrez les artisans et réservez des expériences culturelles authentiques au cœur du Bénin.",
   },
   {
-    bg: "/yonwa-background-golden-coast.png",
+    bg: "/yonwa-background-golden-coast.webp",
     eyebrow: "Artisans · Culture · Bénin",
     line1: "Des gestes",
     line2: "du Bénin",
@@ -56,7 +62,7 @@ const HERO_SLIDES = [
       "Potiers, tisserands, sculpteurs et chefs béninois partagent leur métier : choisissez une immersion près de chez eux et réservez en quelques secondes.",
   },
   {
-    bg: "/yonwa-background-abstract-forms.png",
+    bg: "/yonwa-background-abstract-forms.webp",
     eyebrow: "Réserver · Partager · Transmettre",
     line1: "Le meilleur",
     line2: "du Bénin",
@@ -76,7 +82,6 @@ function Home() {
   const catalogLoading = useYonwa((s: YonwaState) => s.catalogLoading);
   const [hero, setHero] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
-  const [immersiveOpen, setImmersiveOpen] = useState(false);
 
   const recommended = useMemo(() => {
     const scored = experiences.map((e) => {
@@ -121,7 +126,7 @@ function Home() {
             aria-hidden={i !== hero}
             className="absolute inset-0 bg-cover bg-center transition-opacity duration-700 ease-out"
             style={{
-              backgroundImage: `url('${s.bg}')`,
+              backgroundImage: i === hero ? `url('${s.bg}')` : undefined,
               opacity: i === hero ? 1 : 0,
             }}
           />
@@ -272,39 +277,8 @@ function Home() {
           </Reveal>
         </section>
 
-        {/* Banner Séries Immersives */}
-        <section className="mt-12">
-          <Reveal>
-            <div
-              onClick={() => setImmersiveOpen(true)}
-              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-surface to-raised p-6 shadow-md transition hover:scale-[1.01]"
-            >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-black shadow-md">
-                  <Play className="h-6 w-6 fill-black" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-display text-lg font-bold">Séries & Galeries Immersives</h3>
-                    <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold text-black">
-                      NOUVEAU
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted">
-                    Vidéos, photos, réagissez, commentez et téléchargez les démonstrations d'artisans
-                  </p>
-                </div>
-              </div>
-              <button className="hidden rounded-full bg-fg px-5 py-2 text-xs font-bold text-bg sm:block">
-                Lancer l'expérience →
-              </button>
-            </div>
-          </div>
-          </Reveal>
-        </section>
-
-        {immersiveOpen && <ImmersiveGalleryModal onClose={() => setImmersiveOpen(false)} />}
+        {/* Créations des artisans : vidéos & photos affichées directement */}
+        <ArtisanFeed />
 
         <section className="mt-10 mb-4">
           <Reveal>

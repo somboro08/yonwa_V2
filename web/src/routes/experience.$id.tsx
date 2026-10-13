@@ -20,11 +20,27 @@ import { CategoryBadge } from "@/components/ui/badge";
 import { ExperienceCard } from "@/components/experience-card";
 import { ExperienceMap } from "@/components/experience-map";
 import { ArtisanMediaSection } from "@/components/artisan-media-section";
-import { createReviewInDb, loadReviews, createBookingInDb, loadAvailableSlots } from "@/lib/yonwa/supabase";
+import { createReviewInDb, loadReviews, createBookingInDb, loadAvailableSlots, loadExperienceById } from "@/lib/yonwa/supabase";
 import type { Booking, Review } from "@/lib/yonwa/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/experience/$id")({
+  loader: ({ params }) => loadExperienceById(params.id),
+  head: ({ loaderData, params }) => {
+    const experience = loaderData;
+    const description = experience?.tagline || experience?.description ||
+      "Rencontrez un artisan local et réservez une expérience culturelle authentique au Bénin.";
+    return {
+      meta: [
+        { title: experience ? `${experience.title} à ${experience.city} | Yonwa` : "Expérience culturelle au Bénin | Yonwa" },
+        { name: "description", content: description.slice(0, 160) },
+        { property: "og:title", content: experience ? `${experience.title} | Yonwa` : "Expérience culturelle au Bénin | Yonwa" },
+        { property: "og:description", content: description.slice(0, 200) },
+        ...(experience?.images[0] ? [{ property: "og:image", content: experience.images[0] }] : []),
+      ],
+      links: [{ rel: "canonical", href: `https://yonwa.korogone.site/experience/${encodeURIComponent(params.id)}` }],
+    };
+  },
   component: ExperiencePage,
 });
 
@@ -37,7 +53,8 @@ function ExperiencePage() {
   const toggleFav = useYonwa((s: YonwaState) => s.toggleFavorite);
   const addBooking = useYonwa((s: YonwaState) => s.addBooking);
   const experiences = useYonwa((s: YonwaState) => s.experiences);
-  const exp = experiences.find((experience) => experience.id === id);
+  const loadedExperience = Route.useLoaderData();
+  const exp = experiences.find((experience) => experience.id === id) ?? loadedExperience;
 
   const [img, setImg] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);

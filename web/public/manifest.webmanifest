@@ -31,5 +31,28 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorer",
+      "short_name": "Explorer",
+      "description": "Explorer les expériences culturelles du Bénin",
+      "url": "/explore",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Réservations",
+      "short_name": "Réservations",
+      "description": "Voir mes réservations et tickets",
+      "url": "/bookings",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Créations d'artisans",
+      "short_name": "Créations",
+      "description": "Vidéos et photos publiées par les artisans",
+      "url": "/series",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

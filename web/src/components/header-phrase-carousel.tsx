@@ -8,17 +8,17 @@ import { cn } from "@/lib/utils";
  */
 const PHRASES = [
   {
-    img: "/yonwa-background-sculptural.png",
+    img: "/yonwa-background-sculptural-thumb.webp",
     eyebrow: "Yonwa · Bénin",
     text: "Le Bénin se raconte en gestes",
   },
   {
-    img: "/yonwa-background-golden-coast.png",
+    img: "/yonwa-background-golden-coast-thumb.webp",
     eyebrow: "Artisans · Culture · Bénin",
     text: "Des gestes qui traversent les âges",
   },
   {
-    img: "/yonwa-background-abstract-forms.png",
+    img: "/yonwa-background-abstract-forms-thumb.webp",
     eyebrow: "Réserver · Partager · Transmettre",
     text: "Le meilleur du Bénin à vivre",
   },

@@ -5,7 +5,7 @@
  * - API / Supabase / auth : network-only, jamais mis en cache.
  */
 
-const VERSION = "yonwa-v1";
+const VERSION = "yonwa-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 

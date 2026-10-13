@@ -11,7 +11,7 @@
   publish = "dist"
 
 [build.environment]
-  # Node 22 comme en local ; preset Nitro pour Netlify (fonction SSR).
+  # Node 22 comme en local ; preset Nitro pour la fonction SSR Netlify.
   NODE_VERSION = "22"
   NITRO_PRESET = "netlify"
   # Les clés Supabase ANON + URL sont publiques par conception (fournies

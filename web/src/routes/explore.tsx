@@ -23,12 +23,12 @@ export const Route = createFileRoute("/explore")({
       { rel: "canonical", href: "https://yonwa.korogone.site/explore" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { q: string; city: string | null } => ({
-    q: typeof search.q === "string" ? search.q : "",
+  validateSearch: (search: Record<string, unknown>): { q?: string; city?: string | null } => ({
+    q: typeof search.q === "string" ? search.q : undefined,
     city:
       typeof search.city === "string" && (CITIES as string[]).includes(search.city)
         ? search.city
-        : null,
+        : undefined,
   }),
   component: Explore,
 });
@@ -37,16 +37,16 @@ const CATS = Object.entries(CATEGORY_META) as [Category, { label: string }][];
 
 function Explore() {
   const search = Route.useSearch();
-  const [q, setQ] = useState(search.q);
-  const [city, setCity] = useState<string | null>(search.city);
+  const [q, setQ] = useState(search.q ?? "");
+  const [city, setCity] = useState<string | null>(search.city ?? null);
   const [cat, setCat] = useState<Category | null>(null);
   const [map, setMap] = useState(false);
   const experiences = useYonwa((s: YonwaState) => s.experiences);
 
   // Quand le header relance une recherche alors qu'on est déjà sur Explorer.
   useEffect(() => {
-    setQ(search.q);
-    setCity(search.city);
+    setQ(search.q ?? "");
+    setCity(search.city ?? null);
   }, [search.q, search.city]);
 
   const list = useMemo(() => {
