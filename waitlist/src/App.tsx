@@ -64,7 +64,8 @@ function App() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);\n  const [emailSent, setEmailSent] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
   const isForm = path.startsWith("/inscription");
   const countLabel = useMemo(() => new Intl.NumberFormat("fr-FR").format(totalCount), [totalCount]);
 
@@ -72,15 +73,16 @@ function App() {
     if (!supabase) { setLoadingList(false); return; }
     let active = true;
     const load = async () => {
-      const { data, error: fetchError } = await supabase.from("waitlist_public").select("id,first_name,last_initial,created_at").order("created_at", { ascending: false }).limit(30);
-      if (active && !fetchError) setSignups((data ?? []) as PublicSignup[]);
+      const { data, count, error: fetchError } = await supabase.from("waitlist_public").select("id,first_name,last_initial,created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(30);
+      if (active && !fetchError) { setSignups((data ?? []) as PublicSignup[]); setTotalCount(count ?? data?.length ?? 0); }
       if (active) setLoadingList(false);
     };
     void load();
     const channel = supabase.channel("waitlist-public-feed")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "waitlist_public" }, (payload) => {
         const row = payload.new as PublicSignup;
-        setSignups((current) => [row, ...current.filter((item) => item.id !== row.id)].slice(0, 30));\n        setTotalCount((current) => current + 1);
+        setSignups((current) => [row, ...current.filter((item) => item.id !== row.id)].slice(0, 30));
+        setTotalCount((current) => current + 1);
       }).subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
   }, []);
@@ -103,7 +105,8 @@ function App() {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Impossible de finaliser l'inscription. Vérifiez vos informations.");
-      setEmailSent(result.emailSent === true);\n      setSuccess(true);
+      setEmailSent(result.emailSent === true);
+      setSuccess(true);
       setForm(initialForm);
       navigate("/confirmation");
     } catch (err) {
