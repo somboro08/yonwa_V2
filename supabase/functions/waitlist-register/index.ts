@@ -48,7 +48,10 @@ Deno.serve(async (req) => {
     const { error: publicError } = await supabase.from("waitlist_public").insert({
       id: signup.id, first_name: signup.first_name, last_initial: signup.last_name.charAt(0).toUpperCase(),
     });
-    if (publicError) console.error("waitlist public projection failed", publicError);
+    if (publicError) {
+      await supabase.from("waitlist_signups").delete().eq("id", signup.id);
+      throw new Error("Impossible de publier votre inscription. Veuillez réessayer.");
+    }
 
     let emailSent = false;
     const smtpUser = Deno.env.get("GOOGLE_SMTP_USER");
@@ -63,7 +66,14 @@ Deno.serve(async (req) => {
           from: { name: Deno.env.get("WAITLIST_FROM_NAME") ?? "Yonwa", address: smtpUser },
           to: signup.email,
           subject: "Bienvenue dans les premières expériences Yonwa 🌿",
-          text: `Bonjour ${signup.first_name},\n\nVotre inscription à la liste d'attente Yonwa est bien confirmée.\n\nMerci d'avoir choisi de faire partie des premières personnes qui découvriront Yonwa. Nous avons hâte de vous faire vivre cette expérience.\n\nÀ très bientôt,\nL'équipe Yonwa`,
+          text: `Bonjour ${signup.first_name},
+
+Votre inscription à la liste d'attente Yonwa est bien confirmée.
+
+Merci d'avoir choisi de faire partie des premières personnes qui découvriront Yonwa. Nous avons hâte de vous faire vivre cette expérience.
+
+À très bientôt,
+L'équipe Yonwa`,
           html: `<div style="font-family:Arial,sans-serif;background:#f7f6f0;padding:36px 16px;color:#292e24"><div style="max-width:540px;margin:auto;background:#fff;padding:36px;border:1px solid #e7e9df"><p style="color:#83916b;letter-spacing:3px;font-size:12px;font-weight:bold">YONWA</p><h1 style="font-size:28px;font-weight:500">Bienvenue, ${escapeHtml(signup.first_name)}.</h1><p style="line-height:1.8;color:#62695a">Votre inscription à la liste d'attente Yonwa est bien confirmée.</p><p style="line-height:1.8;color:#62695a">Merci d'avoir choisi de faire partie des premières personnes qui découvriront Yonwa. Nous avons hâte de vous faire vivre cette expérience.</p><p style="margin-top:32px;color:#83916b">À très bientôt,<br/>L'équipe Yonwa</p></div></div>`,
         });
         emailSent = true;
