@@ -27,32 +27,10 @@ function useRoute() {
 function BotanicalBackdrop() {
   return <div className="botanical" aria-hidden="true">
     <div className="botanical-glow" />
-    <svg className="flower flower-one" viewBox="0 0 360 440" fill="none">
-      <g stroke="currentColor" strokeWidth="1.15" opacity=".72">
-        <path d="M178 430C183 345 163 274 188 196c15-47 45-78 74-105" />
-        <path d="M183 333c-54-53-89-48-116-32 23 40 60 54 116 32Z" />
-        <path d="M193 270c45-55 86-62 117-52-19 44-59 64-117 52Z" />
-        <path d="M188 196c-5-52-32-84-70-96-8 43 16 79 70 96Z" />
-        <path d="M262 91c-26-35-23-62 1-82 28 27 29 54-1 82Z" />
-        <path d="M262 91c-45-8-67-30-61-62 37 2 59 23 61 62Z" />
-        <path d="M262 91c7-45 31-66 63-58-4 37-25 58-63 58Z" />
-        <path d="M262 91c-9 44 8 70 40 76 12-36-2-62-40-76Z" />
-        <path d="M262 91c-39 23-48 52-29 78 34-16 45-42 29-78Z" />
-        <circle cx="262" cy="91" r="12" />
-      </g>
-    </svg>
-    <svg className="flower flower-two" viewBox="0 0 260 330" fill="none">
-      <g stroke="currentColor" strokeWidth="1" opacity=".55">
-        <path d="M130 330c-7-82 5-137 30-195" />
-        <path d="M131 264c-43-34-73-32-96-14 21 30 52 37 96 14Z" />
-        <path d="M151 204c37-42 66-48 91-38-15 34-46 49-91 38Z" />
-        <path d="M160 135c-31-5-48-22-45-48 27 2 43 18 45 48Z" />
-        <path d="M160 135c5-31 22-48 48-43-3 27-19 42-48 43Z" />
-        <path d="M160 135c-27 16-33 36-20 54 23-11 31-29 20-54Z" />
-        <circle cx="160" cy="135" r="8" />
-      </g>
-    </svg>
-    <span className="orbit orbit-a" /><span className="orbit orbit-b" />
+    <video className="backdrop-video" autoPlay muted loop playsInline preload="metadata">
+      <source src="/hero.mp4" type="video/mp4" />
+    </video>
+    <div className="video-wash" />
   </div>;
 }
 
