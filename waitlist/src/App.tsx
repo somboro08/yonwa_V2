@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Flower2, LoaderCircle, Mail, Sparkles, Users } from "lucide-react";
-import { isSupabaseConfigured, registerUrl, supabase } from "./lib/supabase";
+import { publicAnonKey, registerUrl, supabase } from "./lib/supabase";
 
 type PublicSignup = { id: string; first_name: string; last_initial: string; created_at: string };
 type Experience = "Découvrir des artisans" | "Trouver des expériences" | "Réserver une prestation" | "Faire connaître mon savoir-faire" | "Autre";
@@ -59,13 +59,14 @@ function BotanicalBackdrop() {
 function App() {
   const { path, navigate } = useRoute();
   const [signups, setSignups] = useState<PublicSignup[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [loadingList, setLoadingList] = useState(true);
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const isForm = path.startsWith("/inscription");
-  const countLabel = useMemo(() => new Intl.NumberFormat("fr-FR").format(signups.length), [signups.length]);
+  const countLabel = useMemo(() => new Intl.NumberFormat("fr-FR").format(totalCount), [totalCount]);
 
   useEffect(() => {
     if (!supabase) { setLoadingList(false); return; }
@@ -79,7 +80,7 @@ function App() {
     const channel = supabase.channel("waitlist-public-feed")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "waitlist_public" }, (payload) => {
         const row = payload.new as PublicSignup;
-        setSignups((current) => [row, ...current.filter((item) => item.id !== row.id)].slice(0, 30));
+        setSignups((current) => [row, ...current.filter((item) => item.id !== row.id)].slice(0, 30));\n        setTotalCount((current) => current + 1);
       }).subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
   }, []);
@@ -94,7 +95,7 @@ function App() {
     setSubmitting(true);
     try {
       const response = await fetch(registerUrl, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json", apikey: publicAnonKey, Authorization: `Bearer ${publicAnonKey}` },
         body: JSON.stringify({
           firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim().toLowerCase(),
           whatsapp: form.whatsapp.trim(), experience: form.experience, updates: form.updates, website: form.website
