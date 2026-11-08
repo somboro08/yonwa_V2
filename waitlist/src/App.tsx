@@ -64,7 +64,6 @@ function App() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const isForm = path.startsWith("/inscription");
   const countLabel = useMemo(() => new Intl.NumberFormat("fr-FR").format(totalCount), [totalCount]);
@@ -106,7 +105,6 @@ function App() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Impossible de finaliser l'inscription. Vérifiez vos informations.");
       setEmailSent(result.emailSent === true);
-      setSuccess(true);
       setForm(initialForm);
       navigate("/confirmation");
     } catch (err) {
@@ -114,7 +112,7 @@ function App() {
     } finally { setSubmitting(false); }
   };
 
-  if (path.startsWith("/confirmation") || success) return <main className="page-shell"><BotanicalBackdrop /><section className="success-card">
+  if (path.startsWith("/confirmation")) return <main className="page-shell"><BotanicalBackdrop /><section className="success-card">
     <div className="success-icon"><CheckCircle2 size={34} /></div><p className="eyebrow">C'EST LE DÉBUT D'UNE BELLE HISTOIRE</p>
     <h1>Vous êtes sur la liste.</h1><p className="success-copy">Merci de vouloir faire partie des premières personnes à vivre l'expérience Yonwa. Nous avons bien reçu votre inscription.</p>
     <div className="mail-note"><Mail size={18} /><span>{emailSent ? "Un message de confirmation vient d’être envoyé à votre adresse e-mail." : "Votre inscription est enregistrée. L’envoi du message de confirmation n’est pas encore disponible ; nous vous remercions pour votre patience."}</span></div>
