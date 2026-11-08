@@ -25,11 +25,35 @@ function useRoute() {
 }
 
 function BotanicalBackdrop() {
+  const [videoUrl, setVideoUrl] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | undefined;
+    const loadVideo = async () => {
+      const [firstResponse, secondResponse] = await Promise.all([
+        fetch("/hero.mp4.part1"), fetch("/hero.mp4.part2")
+      ]);
+      if (!firstResponse.ok || !secondResponse.ok) throw new Error("Hero video unavailable");
+      const [first, second] = await Promise.all([
+        firstResponse.arrayBuffer(), secondResponse.arrayBuffer()
+      ]);
+      const bytes = new Uint8Array(first.byteLength + second.byteLength);
+      bytes.set(new Uint8Array(first), 0);
+      bytes.set(new Uint8Array(second), first.byteLength);
+      objectUrl = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: "video/mp4" }));
+      if (active) setVideoUrl(objectUrl);
+      else URL.revokeObjectURL(objectUrl);
+    };
+    void loadVideo().catch(() => undefined);
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, []);
+
   return <div className="botanical" aria-hidden="true">
     <div className="botanical-glow" />
-    <video className="backdrop-video" autoPlay muted loop playsInline preload="metadata">
-      <source src="/hero.mp4" type="video/mp4" />
-    </video>
+    {videoUrl && <video className="backdrop-video" src={videoUrl} autoPlay muted loop playsInline preload="metadata" />}
     <div className="video-wash" />
   </div>;
 }
