@@ -36,4 +36,4 @@ Le frontend ne reçoit jamais la clé service_role ni les identifiants SMTP. La 
 Le dossier peut être déployé indépendamment sur Vercel ou Netlify avec `waitlist` comme répertoire racine et `npm run build` comme commande. Ajouter les trois variables Vite au projet d'hébergement.
 
 ## À personnaliser
-Le fond botanique est actuellement une illustration SVG animée très légère. Remplacer le composant `BotanicalBackdrop` dans `src/App.tsx` par la vidéo finale (balise `video`, autoplay, muted, loop, playsInline) lorsque le fichier sera fourni. La galerie est volontairement absente pour cette première version.
+La vidéo botanique fournie est déjà intégrée dans `public/hero.mp4.part1` et `public/hero.mp4.part2` (segments binaires assemblés côté navigateur pour préserver le fichier dans le dépôt). Le composant `BotanicalBackdrop` la joue en boucle, sans son, avec un voile clair pour conserver la lisibilité. Pour la remplacer, remplacez les deux segments par ceux de la nouvelle vidéo et conservez le mécanisme d'assemblage, ou ajoutez un fichier `hero.mp4` classique et adaptez la source du composant. La galerie est volontairement absente pour cette première version.
