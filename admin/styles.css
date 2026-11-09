@@ -1254,3 +1254,145 @@ tr:hover td {
   }
   .reveal, .stagger-item { transform: none; will-change: auto; }
 }
+
+
+/* Mobile data presentation: replace dense data grids with readable records. */
+@media (max-width: 640px) {
+  #sectionUsers .table-wrap table,
+  #sectionApplications .table-wrap table,
+  #sectionEvents .table-wrap table,
+  #sectionWaitlist .table-wrap table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  #sectionUsers .table-wrap thead,
+  #sectionApplications .table-wrap thead,
+  #sectionEvents .table-wrap thead,
+  #sectionWaitlist .table-wrap thead { display: none; }
+  #sectionUsers .table-wrap tbody,
+  #sectionApplications .table-wrap tbody,
+  #sectionEvents .table-wrap tbody,
+  #sectionWaitlist .table-wrap tbody {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+  }
+  #sectionUsers .table-wrap tbody tr,
+  #sectionApplications .table-wrap tbody tr,
+  #sectionEvents .table-wrap tbody tr,
+  #sectionWaitlist .table-wrap tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0,0,0,.025);
+  }
+  #sectionUsers .table-wrap td,
+  #sectionApplications .table-wrap td,
+  #sectionEvents .table-wrap td,
+  #sectionWaitlist .table-wrap td {
+    min-width: 0;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid rgba(0,0,0,.045);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 12px;
+  }
+  #sectionUsers .table-wrap td::before,
+  #sectionApplications .table-wrap td::before,
+  #sectionEvents .table-wrap td::before,
+  #sectionWaitlist .table-wrap td::before {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.3;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+  }
+  #sectionUsers .table-wrap td:last-child,
+  #sectionApplications .table-wrap td:last-child,
+  #sectionEvents .table-wrap td:last-child,
+  #sectionWaitlist .table-wrap td:last-child { border-bottom: 0; }
+  #sectionUsers .table-wrap td[colspan],
+  #sectionApplications .table-wrap td[colspan],
+  #sectionEvents .table-wrap td[colspan],
+  #sectionWaitlist .table-wrap td[colspan] {
+    grid-column: 1 / -1;
+    display: block;
+    border: 0;
+    text-align: center;
+  }
+  #sectionUsers .table-wrap td[colspan]::before,
+  #sectionApplications .table-wrap td[colspan]::before,
+  #sectionEvents .table-wrap td[colspan]::before,
+  #sectionWaitlist .table-wrap td[colspan]::before { content: none; }
+
+  /* User records */
+  #sectionUsers .table-wrap td:nth-child(1)::before { content: "Avatar"; }
+  #sectionUsers .table-wrap td:nth-child(2)::before { content: "Nom"; }
+  #sectionUsers .table-wrap td:nth-child(3) { grid-column: 1 / -1; }
+  #sectionUsers .table-wrap td:nth-child(3)::before { content: "E-mail"; }
+  #sectionUsers .table-wrap td:nth-child(4)::before { content: "Téléphone"; }
+  #sectionUsers .table-wrap td:nth-child(5)::before { content: "Profil"; }
+  #sectionUsers .table-wrap td:nth-child(6) { grid-column: 1 / -1; }
+  #sectionUsers .table-wrap td:nth-child(6)::before { content: "Bio"; }
+  #sectionUsers .table-wrap td:nth-child(7) { grid-column: 1 / -1; }
+  #sectionUsers .table-wrap td:nth-child(7)::before { content: "Inscription"; }
+
+  /* Artisan applications */
+  #sectionApplications .table-wrap td:nth-child(1) { grid-column: 1 / -1; }
+  #sectionApplications .table-wrap td:nth-child(1)::before { content: "Activité"; }
+  #sectionApplications .table-wrap td:nth-child(2) { grid-column: 1 / -1; }
+  #sectionApplications .table-wrap td:nth-child(2)::before { content: "Responsable"; }
+  #sectionApplications .table-wrap td:nth-child(3)::before { content: "Ville"; }
+  #sectionApplications .table-wrap td:nth-child(4)::before { content: "Soumise le"; }
+  #sectionApplications .table-wrap td:nth-child(5)::before { content: "Statut"; }
+  #sectionApplications .table-wrap td:nth-child(6) {
+    grid-column: 1 / -1;
+    align-items: stretch;
+  }
+  #sectionApplications .table-wrap td:nth-child(6)::before { content: none; }
+  #sectionApplications .table-wrap td:nth-child(6) .btn { min-height: 38px; }
+
+  /* Events */
+  #sectionEvents .table-wrap td:nth-child(1)::before { content: "Affiche"; }
+  #sectionEvents .table-wrap td:nth-child(2)::before { content: "Titre"; }
+  #sectionEvents .table-wrap td:nth-child(3) { grid-column: 1 / -1; }
+  #sectionEvents .table-wrap td:nth-child(3)::before { content: "Description"; }
+  #sectionEvents .table-wrap td:nth-child(4)::before { content: "Date"; }
+  #sectionEvents .table-wrap td:nth-child(5)::before { content: "Actif"; }
+  #sectionEvents .table-wrap td:nth-child(6) { grid-column: 1 / -1; }
+  #sectionEvents .table-wrap td:nth-child(6)::before { content: "Actions"; }
+  #sectionEvents .table-wrap td:nth-child(6) .action-btns { display: flex; gap: 8px; }
+
+  /* Waitlist */
+  #sectionWaitlist .table-wrap tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sectionWaitlist .table-wrap td:first-child {
+    grid-column: 1 / -1;
+    align-items: flex-end;
+    min-height: 28px;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  #sectionWaitlist .table-wrap td:first-child::before { content: "Sélection"; margin-right: auto; }
+  #sectionWaitlist .table-wrap td:nth-child(2) { grid-column: 1 / -1; }
+  #sectionWaitlist .table-wrap td:nth-child(2)::before { content: "Nom"; }
+  #sectionWaitlist .table-wrap td:nth-child(3) { grid-column: 1 / -1; }
+  #sectionWaitlist .table-wrap td:nth-child(3)::before { content: "E-mail"; }
+  #sectionWaitlist .table-wrap td:nth-child(4)::before { content: "WhatsApp"; }
+  #sectionWaitlist .table-wrap td:nth-child(5)::before { content: "Intérêt"; }
+  #sectionWaitlist .table-wrap td:nth-child(6)::before { content: "Actualités"; }
+  #sectionWaitlist .table-wrap td:nth-child(7)::before { content: "Inscription"; }
+}
