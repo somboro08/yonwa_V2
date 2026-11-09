@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Flower2, LoaderCircle, Mail, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, LoaderCircle, Mail, Sparkles, Users } from "lucide-react";
 import { publicAnonKey, registerUrl, supabase } from "./lib/supabase";
 
 type PublicSignup = { id: string; first_name: string; last_initial: string; created_at: string };
@@ -103,7 +103,7 @@ function App() {
 
   return <main className="page-shell">
     <BotanicalBackdrop />
-    <header className="topbar"><a className="brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); setSheetOpen(false); }}><span className="brand-mark"><Flower2 size={20} /></span>yonwa<span className="brand-period">.</span></a><span className="top-note">BIENTÔT, UNE NOUVELLE FAÇON DE VIVRE</span></header>
+    <header className="topbar"><a className="brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); setSheetOpen(false); }}><img className="brand-logo" src="/yonwa-logo.png" alt="" /></a><span className="top-note">BIENTÔT, UNE NOUVELLE FAÇON DE VIVRE</span></header>
     <section className="hero-stage">
       <div className="hero-message" key={phraseIndex}><span className="message-kicker">YONWA · BIENTÔT</span><p>{phrases[phraseIndex]}</p><div className="phrase-dots">{phrases.map((_, index) => <span key={index} className={index === phraseIndex ? "active" : ""} />)}</div></div>
       <aside className="community-panel">

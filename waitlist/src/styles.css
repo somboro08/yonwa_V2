@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap");
 :root{font-family:"DM Sans",sans-serif;color:#24271f;background:#f7f6f0;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400;font-size:15px}
 *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.page-shell{position:relative;isolation:isolate;min-height:100vh;overflow:hidden;padding:0 clamp(22px,7.1vw,112px);display:flex;flex-direction:column;background:radial-gradient(ellipse at 78% 46%,rgba(216,222,193,.38),transparent 38%),linear-gradient(135deg,#f8f7f1 0%,#f2f1e9 100%)}
 .botanical{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;color:#82906b}.botanical-glow{position:absolute;width:660px;height:660px;border-radius:50%;right:-180px;top:9%;background:radial-gradient(circle,rgba(215,222,192,.5),rgba(215,222,192,0) 68%)}.flower{position:absolute;filter:blur(.1px)}.flower-one{width:min(39vw,510px);right:3%;top:14%;transform:rotate(-7deg);animation:sway 8s ease-in-out infinite alternate;transform-origin:70% 90%}.flower-two{width:min(27vw,340px);right:28%;bottom:2%;opacity:.55;animation:sway 10s ease-in-out infinite alternate-reverse;transform-origin:50% 100%}.orbit{position:absolute;border:1px solid rgba(131,145,105,.19);border-radius:50%}.orbit-a{width:540px;height:540px;right:3%;top:14%}.orbit-b{width:700px;height:700px;right:-3%;top:8%}
@@ -60,3 +60,49 @@
 }
 @keyframes message-in-right{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.hero-message{position:absolute;grid-column:auto;grid-row:auto;}}
+
+/* Align the waitlist with the YONWA app design system: Jost, clean white surfaces, ink and warm orange. */
+:root{font-family:"Jost",sans-serif;color:#15181f;background:#fff}
+.page-shell{background:#fff;color:#15181f}
+.botanical{background:#fff}
+.backdrop-video{filter:saturate(.88) brightness(.88)}
+.video-wash{background:linear-gradient(90deg,rgba(9,12,16,.08) 0%,rgba(9,12,16,.02) 48%,rgba(255,255,255,.98) 70%,#fff 100%),linear-gradient(0deg,rgba(9,12,16,.24),transparent 40%,rgba(9,12,16,.12))}
+.topbar{border-bottom:1px solid #eaeaec}
+.brand{display:inline-flex;align-items:center;color:#15181f;font-family:"Jost",sans-serif;font-size:24px;letter-spacing:-.5px}
+.brand-logo{width:38px;height:38px;object-fit:contain;margin-right:8px}
+.brand-period{color:#ef8e0e}
+.top-note,.footer{color:#8a909b}
+.hero-message p{font-family:"Jost",sans-serif;font-weight:600;letter-spacing:-.8px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.48)}
+.message-kicker{color:#fff}
+.phrase-dots span.active{background:#ef8e0e}
+.community-panel{background:#fff;border:1px solid #eaeaec;border-radius:20px;box-shadow:none;color:#15181f;backdrop-filter:blur(10px)}
+.community-icon{background:#fff4e6;color:#ef8e0e}
+.live-indicator,.community-label{color:#6b7180}
+.live-indicator i,.pulse{background:#ef8e0e;box-shadow:0 0 0 4px rgba(239,142,14,.12)}
+.community-count{color:#15181f}
+.community-caption,.person-name{color:#6b7180}
+.people-list{border-color:#eaeaec}
+.avatar{background:#fff4e6;color:#b96b08}
+.joined{color:#6b7180}
+.community-bottom{border-color:#eaeaec;color:#8a909b}
+.primary-button,.submit-button{background:#15181f;color:#fff;border-radius:14px;box-shadow:none;font-family:"Jost",sans-serif}
+.primary-button:hover,.submit-button:hover{background:#303744;transform:translateY(-1px)}
+.footer{border-color:#eaeaec}
+.footer a{color:#6b7180}
+.sheet-backdrop{background:rgba(21,24,31,.48)}
+.signup-sheet{background:#fff;border:1px solid #eaeaec;border-radius:20px;box-shadow:0 18px 55px rgba(21,24,31,.12)}
+.signup-sheet .form-heading h1{font-family:"Jost",sans-serif;color:#15181f}
+.signup-sheet .eyebrow{color:#ef8e0e}
+.signup-sheet .signup-form label{color:#15181f}
+.signup-sheet input:not([type=checkbox]),.signup-sheet select{border-color:#eaeaec;border-radius:12px;background:#fff;color:#15181f}
+.signup-sheet input:focus,.signup-sheet select:focus{border-color:#ef8e0e;box-shadow:0 0 0 3px rgba(239,142,14,.12)}
+.signup-sheet .consent input{accent-color:#ef8e0e}
+.signup-sheet .sheet-close{color:#6b7180}
+.signup-sheet .privacy-note{color:#8a909b}
+.signup-sheet .form-error{color:#c84d5d}
+@media(max-width:850px){
+ .video-wash{background:linear-gradient(0deg,rgba(9,12,16,.4),transparent 58%,rgba(9,12,16,.12))}
+ .community-panel{border-radius:20px;background:rgba(255,255,255,.97)}
+ .hero-message p{color:#fff}
+ .signup-sheet{border-radius:20px 20px 0 0}
+}
