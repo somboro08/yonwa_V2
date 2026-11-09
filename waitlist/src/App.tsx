@@ -46,6 +46,11 @@ function App() {
   const countLabel = useMemo(() => new Intl.NumberFormat("fr-FR").format(totalCount), [totalCount]);
 
   useEffect(() => {
+    const timer = window.setInterval(() => setPhraseIndex((current) => (current + 1) % phrases.length), 4200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     if (!supabase) { setLoadingList(false); return; }
     let active = true;
     const load = async () => {
