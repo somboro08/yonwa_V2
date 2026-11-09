@@ -49,3 +49,14 @@
  .top-note{font-size:6px;letter-spacing:.8px}.community-panel{bottom:16px}.hero-message{top:40%}.hero-message p{font-size:37px}
  .signup-sheet .form-row{grid-template-columns:1fr 1fr;gap:10px}.signup-sheet .form-heading>p:last-child{font-size:12px}
 }
+
+/* Desktop: copy and signup information share the right column; mobile keeps the phrase over the video. */
+@media(min-width:851px){
+ .hero-stage{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto;align-content:center;row-gap:22px}
+ .hero-message{position:relative;left:auto;right:auto;top:auto;transform:none;grid-column:2;grid-row:1;padding:0 8px;text-align:left;animation:message-in-right .65s ease both}
+ .hero-message p{font-size:clamp(27px,2.4vw,36px);margin:13px 0 16px;line-height:1.2}
+ .phrase-dots{justify-content:flex-start}
+ .community-panel{grid-column:2;grid-row:2}
+}
+@keyframes message-in-right{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.hero-message{position:absolute;grid-column:auto;grid-row:auto;}}
