@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, LoaderCircle, Mail, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, LoaderCircle, Mail, Users } from "lucide-react";
 import { publicAnonKey, registerUrl, supabase } from "./lib/supabase";
 
 type PublicSignup = { id: string; first_name: string; last_initial: string; created_at: string };
@@ -51,21 +51,22 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) { setLoadingList(false); return; }
+    const client = supabase;
+    if (!client) { setLoadingList(false); return; }
     let active = true;
     const load = async () => {
-      const { data, count, error: fetchError } = await supabase.from("waitlist_public").select("id,first_name,last_initial,created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(30);
+      const { data, count, error: fetchError } = await client.from("waitlist_public").select("id,first_name,last_initial,created_at", { count: "exact" }).order("created_at", { ascending: false }).limit(30);
       if (active && !fetchError) { setSignups((data ?? []) as PublicSignup[]); setTotalCount(count ?? data?.length ?? 0); }
       if (active) setLoadingList(false);
     };
     void load();
-    const channel = supabase.channel("waitlist-public-feed")
+    const channel = client.channel("waitlist-public-feed")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "waitlist_public" }, (payload) => {
         const row = payload.new as PublicSignup;
         setSignups((current) => [row, ...current.filter((item) => item.id !== row.id)].slice(0, 30));
         setTotalCount((current) => current + 1);
       }).subscribe();
-    return () => { active = false; void supabase.removeChannel(channel); };
+    return () => { active = false; void client.removeChannel(channel); };
   }, []);
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((current) => ({ ...current, [key]: value }));
@@ -123,7 +124,7 @@ function App() {
           <label>Adresse e-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="vous@exemple.com" maxLength={254} /></label>
           <label>Numéro WhatsApp <span className="optional">· facultatif</span><input type="tel" autoComplete="tel" value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+229 00 00 00 00" maxLength={30} /></label>
           <label>Quelle expérience souhaitez-vous vivre avec Yonwa ?
-            <select required value={form.experience} onChange={(e) => update("experience", e.target.value)}><option value="" disabled>Choisissez une expérience</option>{experiences.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+            <select required value={form.experience} onChange={(e) => update("experience", e.target.value as Experience | "")}><option value="" disabled>Choisissez une expérience</option>{experiences.map((item) => <option key={item} value={item}>{item}</option>)}</select>
           </label>
           <label className="consent"><input type="checkbox" checked={form.updates} onChange={(e) => update("updates", e.target.checked)} /><span>Je souhaite recevoir les nouvelles et les étapes d'avancement de Yonwa.</span></label>
           <input className="website-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={(e) => update("website", e.target.value)} />
