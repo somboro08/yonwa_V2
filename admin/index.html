@@ -93,6 +93,10 @@
       <kbd>4</kbd>
     </button>
     <button class="nav-item" data-tab="applications"><span>✓</span><span>Candidatures artisan</span><kbd>5</kbd></button>
+    <button class="nav-item" data-tab="waitlist">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5v1.5l1 0.5"/></svg>
+      <span>Liste d'attente</span><kbd>6</kbd>
+    </button>
   </nav>
   <div class="sidebar-user">
     <div class="email" id="userEmail"></div>
@@ -141,6 +145,48 @@
           </div>
         </div>
       </div>
+    </div>
+
+
+    <!-- SECTION WAITLIST -->
+    <div class="section reveal" id="sectionWaitlist">
+      <header class="section-header">
+        <h1>Liste d'attente</h1>
+        <p class="subtitle">Suivez les personnes qui souhaitent découvrir Yonwa et gardez le lien avec elles.</p>
+      </header>
+      <div class="stats-grid waitlist-stats">
+        <div class="stat-card"><div class="num" id="waitlistTotal">—</div><div class="label">Inscriptions</div></div>
+        <div class="stat-card"><div class="num" id="waitlistOptedIn">—</div><div class="label">Ont accepté les actualités</div></div>
+        <div class="stat-card"><div class="num" id="waitlistSelected">0</div><div class="label">Sélectionnés</div></div>
+      </div>
+      <div class="card waitlist-card">
+        <div class="card-header waitlist-toolbar">
+          <div><h2>Les inscrits</h2><span id="waitlistPageLabel" class="waitlist-muted"></span></div>
+          <div class="waitlist-actions">
+            <input id="waitlistSearch" type="search" placeholder="Rechercher sur cette page…" aria-label="Rechercher dans la liste" />
+            <button class="btn btn-outline" type="button" onclick="loadWaitlist()">Actualiser</button>
+            <button class="btn btn-primary" type="button" onclick="openWaitlistComposer()">Écrire un e-mail</button>
+          </div>
+        </div>
+        <div class="waitlist-selection-bar">
+          <label><input type="checkbox" id="waitlistSelectPage" /> Sélectionner les destinataires autorisés de cette page</label>
+          <span id="waitlistSelectionHint">Les personnes non abonnées aux actualités ne peuvent pas être sélectionnées.</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table class="waitlist-table">
+              <thead><tr><th></th><th>Nom</th><th>E-mail</th><th>WhatsApp</th><th>Intérêt</th><th>Actualités</th><th>Inscription</th></tr></thead>
+              <tbody id="waitlistBody"><tr><td colspan="7"><div class="loading">Ouvrez cet onglet pour charger les inscriptions.</div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="waitlist-pagination">
+          <button class="btn btn-outline" id="waitlistPrev" type="button" onclick="changeWaitlistPage(-1)">Précédent</button>
+          <span id="waitlistPaginationLabel">Page 1</span>
+          <button class="btn btn-outline" id="waitlistNext" type="button" onclick="changeWaitlistPage(1)">Suivant</button>
+        </div>
+      </div>
+      <p class="waitlist-privacy-note">Les e-mails sont envoyés séparément à chaque destinataire. Les adresses des autres inscrits ne sont jamais visibles entre eux.</p>
     </div>
 
     <div class="section reveal" id="sectionApplications">
@@ -542,6 +588,30 @@
   </div>
 </div>
 
+
+<!-- WAITLIST EMAIL COMPOSER -->
+<div class="modal-overlay waitlist-composer-overlay" id="waitlistComposer">
+  <div class="modal waitlist-composer-modal">
+    <div class="modal-header">
+      <div><h2>Nouvelle campagne e-mail</h2><p class="waitlist-muted" id="waitlistRecipientCount"></p></div>
+      <button class="btn-icon" type="button" onclick="closeWaitlistComposer()" aria-label="Fermer">×</button>
+    </div>
+    <div class="waitlist-composer-body">
+      <label for="waitlistMailSubject">Objet de l’e-mail</label>
+      <input id="waitlistMailSubject" type="text" maxlength="180" placeholder="Les nouvelles de Yonwa 🌿" />
+      <div class="waitlist-editor-heading"><label for="waitlistMailHtml">Contenu HTML</label><button type="button" class="btn btn-outline" onclick="previewWaitlistEmail()">Actualiser l’aperçu</button></div>
+      <textarea id="waitlistMailHtml" spellcheck="false" placeholder="Écrivez votre e-mail en HTML…"></textarea>
+      <p class="waitlist-editor-help">Variables disponibles : <code>{{first_name}}</code>, <code>{{last_name}}</code>, <code>{{email}}</code>. Le HTML est envoyé tel quel, avec une version texte de secours générée automatiquement.</p>
+      <div class="waitlist-preview-heading">Aperçu du message</div>
+      <iframe id="waitlistMailPreview" title="Aperçu de l’e-mail" sandbox=""></iframe>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeWaitlistComposer()">Annuler</button>
+      <button class="btn btn-primary" type="button" id="waitlistSendBtn" onclick="sendWaitlistCampaign()">Envoyer la campagne</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -624,6 +694,7 @@ async function init() {
     if (e.key === '3') switchTab('slides');
     if (e.key === '4') switchTab('events');
     if (e.key === '5') switchTab('applications');
+    if (e.key === '6') switchTab('waitlist');
   });
 
   // Collapse / Expand system console drawer
@@ -756,6 +827,7 @@ function switchTab(tab) {
   if (tab === 'experiences') loadExperiences();
   if (tab === 'events') loadEvents();
   if (tab === 'applications') loadApplications();
+  if (tab === 'waitlist') loadWaitlist();
 }
 
 const safeText = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -821,6 +893,185 @@ async function loadUsers() {
   
   applyStagger('usersBody');
 }
+
+// ── WAITLIST MANAGEMENT ────────────────────────────────────────────────────
+const WAITLIST_FUNCTION_URL = SUPABASE_URL + '/functions/v1/waitlist-admin';
+const WAITLIST_PAGE_SIZE = 50;
+let waitlistOffset = 0;
+let waitlistTotal = 0;
+let waitlistRows = [];
+let waitlistSelectedIds = new Set();
+
+async function callWaitlistAdmin(payload) {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session?.access_token) throw new Error('Votre session a expiré. Reconnectez-vous.');
+  const response = await fetch(WAITLIST_FUNCTION_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: 'Bearer ' + session.access_token
+    },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'La demande n’a pas pu aboutir.');
+  return result;
+}
+
+async function loadWaitlist() {
+  const tbody = document.getElementById('waitlistBody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7"><div class="loading"><div class="spinner"></div>Chargement des inscriptions…</div></td></tr>';
+  try {
+    const result = await callWaitlistAdmin({ action: 'list', offset: waitlistOffset, limit: WAITLIST_PAGE_SIZE });
+    waitlistRows = result.signups || [];
+    waitlistTotal = result.total || 0;
+    document.getElementById('waitlistTotal').textContent = waitlistTotal.toLocaleString('fr-FR');
+    document.getElementById('waitlistOptedIn').textContent = (result.optedIn || 0).toLocaleString('fr-FR');
+    document.getElementById('waitlistPageLabel').textContent = waitlistTotal + ' inscription(s)';
+    renderWaitlist();
+    updateWaitlistSelection();
+    document.getElementById('waitlistPrev').disabled = waitlistOffset === 0;
+    document.getElementById('waitlistNext').disabled = waitlistOffset + WAITLIST_PAGE_SIZE >= waitlistTotal;
+    document.getElementById('waitlistPaginationLabel').textContent =
+      'Page ' + (Math.floor(waitlistOffset / WAITLIST_PAGE_SIZE) + 1) + ' / ' + Math.max(1, Math.ceil(waitlistTotal / WAITLIST_PAGE_SIZE));
+  } catch (error) {
+    tbody.innerHTML = '<tr><td colspan="7" class="waitlist-error">' + safeText(error.message) + '</td></tr>';
+  }
+}
+
+function renderWaitlist() {
+  const query = (document.getElementById('waitlistSearch')?.value || '').trim().toLowerCase();
+  const rows = waitlistRows.filter(row =>
+    [row.first_name, row.last_name, row.email, row.whatsapp, row.experience].some(value => String(value || '').toLowerCase().includes(query))
+  );
+  const tbody = document.getElementById('waitlistBody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty">' + (query ? 'Aucun résultat sur cette page.' : 'Aucune inscription pour le moment.') + '</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(row => {
+    const allowed = row.wants_updates === true;
+    const checked = waitlistSelectedIds.has(row.id);
+    return '<tr>' +
+      '<td><input type="checkbox" aria-label="Sélectionner ' + safeText(row.first_name) + '" ' +
+        (allowed ? '' : 'disabled title="Cette personne n’a pas accepté les actualités" ') +
+        (checked ? 'checked ' : '') + 'onchange="toggleWaitlistSelection(\'' + row.id + '\', this.checked)" /></td>' +
+      '<td><strong>' + safeText(row.first_name + ' ' + row.last_name) + '</strong></td>' +
+      '<td>' + safeText(row.email) + '</td>' +
+      '<td>' + safeText(row.whatsapp || '—') + '</td>' +
+      '<td>' + safeText(row.experience) + '</td>' +
+      '<td><span class="waitlist-consent ' + (allowed ? 'yes' : 'no') + '">' + (allowed ? 'Oui' : 'Non') + '</span></td>' +
+      '<td>' + safeText(row.created_at ? new Date(row.created_at).toLocaleDateString('fr-FR') : '—') + '</td>' +
+    '</tr>';
+  }).join('');
+  const pageAllowed = rows.filter(row => row.wants_updates === true);
+  const pageSelected = pageAllowed.length > 0 && pageAllowed.every(row => waitlistSelectedIds.has(row.id));
+  document.getElementById('waitlistSelectPage').checked = pageSelected;
+}
+
+function toggleWaitlistSelection(id, checked) {
+  if (checked) {
+    if (waitlistSelectedIds.size >= 50) {
+      toast('Maximum 50 destinataires par campagne.', 'error');
+      renderWaitlist();
+      return;
+    }
+    waitlistSelectedIds.add(id);
+  } else waitlistSelectedIds.delete(id);
+  updateWaitlistSelection();
+}
+
+function updateWaitlistSelection() {
+  document.getElementById('waitlistSelected').textContent = waitlistSelectedIds.size.toLocaleString('fr-FR');
+  const button = document.querySelector('[onclick="openWaitlistComposer()"]');
+  if (button) button.textContent = waitlistSelectedIds.size ? 'Écrire à ' + waitlistSelectedIds.size + ' personne(s)' : 'Écrire un e-mail';
+}
+
+function changeWaitlistPage(direction) {
+  waitlistOffset = Math.max(0, waitlistOffset + direction * WAITLIST_PAGE_SIZE);
+  loadWaitlist();
+}
+
+function openWaitlistComposer() {
+  if (!waitlistSelectedIds.size) {
+    toast('Sélectionnez d’abord les destinataires autorisés à recevoir les actualités.', 'error');
+    return;
+  }
+  document.getElementById('waitlistRecipientCount').textContent = waitlistSelectedIds.size + ' destinataire(s) sélectionné(s)';
+  document.getElementById('waitlistMailSubject').value = '';
+  document.getElementById('waitlistMailHtml').value =
+    '<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:32px;color:#293126;background:#ffffff;">' +
+    '<p style="color:#82916b;font-weight:bold;letter-spacing:2px;">YONWA</p>' +
+    '<h1 style="font-size:26px;font-weight:600;">Bonjour {{first_name}},</h1>' +
+    '<p style="line-height:1.7;color:#596253;">Nous avons une belle nouvelle à partager avec vous…</p>' +
+    '<p style="line-height:1.7;color:#596253;">Nous avançons activement sur Yonwa et nous avons hâte de vous faire découvrir la suite.</p>' +
+    '<p style="margin-top:28px;color:#82916b;">À très bientôt,<br>L’équipe Yonwa</p></div>';
+  document.getElementById('waitlistComposer').classList.add('open');
+  previewWaitlistEmail();
+}
+
+function closeWaitlistComposer() {
+  document.getElementById('waitlistComposer').classList.remove('open');
+}
+
+function previewWaitlistEmail() {
+  const html = document.getElementById('waitlistMailHtml').value || '';
+  const sample = html.replace(/\{\{\s*first_name\s*\}\}/g, 'Aïcha')
+    .replace(/\{\{\s*last_name\s*\}\}/g, 'K.')
+    .replace(/\{\{\s*email\s*\}\}/g, 'aicha@example.com');
+  document.getElementById('waitlistMailPreview').srcdoc =
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:16px;background:#f4f5f1;">' + sample + '</body></html>';
+}
+
+async function sendWaitlistCampaign() {
+  const ids = Array.from(waitlistSelectedIds);
+  const subject = document.getElementById('waitlistMailSubject').value.trim();
+  const html = document.getElementById('waitlistMailHtml').value;
+  if (!subject || !html.trim()) { toast('Le sujet et le contenu HTML sont obligatoires.', 'error'); return; }
+  if (!confirm('Envoyer cet e-mail à ' + ids.length + ' personne(s) ?')) return;
+  const button = document.getElementById('waitlistSendBtn');
+  button.disabled = true;
+  button.textContent = 'Envoi en cours…';
+  try {
+    const result = await callWaitlistAdmin({ action: 'send', ids, subject, html });
+    toast(result.sent + ' e-mail(s) envoyé(s)' + (result.failed ? ' · ' + result.failed + ' échec(s)' : '') + (result.skipped ? ' · ' + result.skipped + ' ignoré(s)' : ''));
+    if (result.failedRecipients?.length) {
+      console.warn('Destinataires en échec:', result.failedRecipients);
+    }
+    closeWaitlistComposer();
+    waitlistSelectedIds.clear();
+    updateWaitlistSelection();
+    renderWaitlist();
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Envoyer la campagne';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const search = document.getElementById('waitlistSearch');
+  if (search) search.addEventListener('input', renderWaitlist);
+  const selectPage = document.getElementById('waitlistSelectPage');
+  if (selectPage) selectPage.addEventListener('change', () => {
+    const query = (search?.value || '').trim().toLowerCase();
+    const visible = waitlistRows.filter(row =>
+      [row.first_name, row.last_name, row.email, row.whatsapp, row.experience].some(value => String(value || '').toLowerCase().includes(query))
+    );
+    const allowed = visible.filter(row => row.wants_updates === true);
+    if (selectPage.checked && waitlistSelectedIds.size + allowed.filter(row => !waitlistSelectedIds.has(row.id)).length > 50) {
+      toast('Maximum 50 destinataires par campagne.', 'error');
+      selectPage.checked = false;
+      return;
+    }
+    allowed.forEach(row => selectPage.checked ? waitlistSelectedIds.add(row.id) : waitlistSelectedIds.delete(row.id));
+    renderWaitlist();
+    updateWaitlistSelection();
+  });
+});
 
 // ── EXPERIENCES ────────────────────────────────────────────────────────────
 async function loadExperiences() {
