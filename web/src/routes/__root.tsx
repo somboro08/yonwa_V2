@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { AppFrame } from "@/components/app-frame";
 import appCss from "../styles.css?url";
 
@@ -54,7 +54,19 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootDocument,
+  notFoundComponent: NotFoundPage,
 });
+
+function NotFoundPage() {
+  return (
+    <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center gap-3 px-6 text-center">
+      <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">Erreur 404</p>
+      <h1 className="text-2xl font-semibold">Cette page est introuvable</h1>
+      <p className="text-zinc-600">Le lien est peut-être incorrect ou cette page n’existe plus.</p>
+      <Link to="/" className="mt-2 underline underline-offset-4">Retour à l’accueil</Link>
+    </main>
+  );
+}
 
 function RootDocument() {
   return (
