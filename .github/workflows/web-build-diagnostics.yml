@@ -27,11 +27,8 @@ concurrency:
 jobs:
   netlify-compatible-build:
     name: Build web exactly like Netlify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: web
     env:
       NITRO_PRESET: netlify
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -52,16 +49,17 @@ jobs:
           bun-version: "1.3.14"
 
       - name: Install locked dependencies
-        run: bun install --frozen-lockfile
+        run: cd web && bun install --frozen-lockfile
 
       - name: Run the Netlify build command
-        run: npm run build && node scripts/netlify-postbuild.mjs
+        run: cd web && npm run build && node scripts/netlify-postbuild.mjs
 
       - name: Inspect generated Netlify output
         if: always()
         shell: bash
         run: |
           set +e
+          cd web
           REPORT="build-diagnostics.txt"
           {
             echo "Yonwa web build diagnostics"
