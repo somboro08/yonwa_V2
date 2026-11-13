@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
 import { nitro } from "nitro/vite";
+import { runtimeDir } from "nitro/meta";
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -95,7 +96,21 @@ export default defineConfig(({ command, isPreview, mode }) => {
       },
     }),
     ...(command === "build" || isPreview
-      ? [nitro({ preset: nitroPreset, serverDir: "./server" })]
+      ? [
+          nitro({
+            preset: nitroPreset,
+            serverDir: "./server",
+            // TanStack Start rend le document cote serveur : Nitro doit donc
+            // pointer sur son renderer SSR.
+            // Sans cette option, Nitro detecte ./index.html comme
+            // "renderer template" et bascule en mode SPA : il sert alors le
+            // template source (qui pointe sur /src/main.tsx, absent du build)
+            // au lieu du HTML rendu -> page blanche en production.
+            renderer: {
+              handler: resolve(runtimeDir, "internal/vite/ssr-renderer"),
+            },
+          }),
+        ]
       : []),
     pgliteBootstrapPlugin(),
     // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
