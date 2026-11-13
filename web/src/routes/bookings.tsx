@@ -17,9 +17,22 @@ function Bookings() {
   const bookings = useYonwa((s: YonwaState) => s.bookings);
   const cancel = useYonwa((s: YonwaState) => s.cancelBooking);
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
 
   useEffect(() => {
-    if (user) void loadTickets(user.id).then(setTickets);
+    if (!user) return;
+    let alive = true;
+    setTicketsLoading(true);
+    void loadTickets(user.id)
+      .then((items) => {
+        if (alive) setTickets(items);
+      })
+      .finally(() => {
+        if (alive) setTicketsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [user]);
 
   if (!user) {
@@ -43,7 +56,16 @@ function Bookings() {
       <p className="mt-1 text-sm text-muted">
         Tes immersions, confirmées ou à retrouver.
       </p>
-      {tickets.length ? (
+      {ticketsLoading ? (
+        <section className="mt-6 rounded-[24px] bg-primary/10 p-4">
+          <div className="h-6 w-52 animate-pulse rounded-full bg-border" />
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="h-[70px] animate-pulse rounded-2xl bg-surface" />
+            ))}
+          </div>
+        </section>
+      ) : tickets.length ? (
         <section className="mt-6 rounded-[24px] bg-primary/10 p-4">
           <div className="flex items-center justify-between gap-3"><div><h2 className="font-display text-xl font-medium">Tes tickets disponibles</h2><p className="mt-1 text-xs text-muted">Les QR générés par le paiement sont communs au mobile et au Web.</p></div><span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-fg">{tickets.length}</span></div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">{tickets.map((ticket) => <Link key={ticket.id} to="/ticket/$id" params={{ id: ticket.bookingId }} className="flex items-center justify-between rounded-2xl bg-surface px-3 py-3 shadow-[var(--shadow-border)]"><span><span className="block text-sm font-medium">{ticket.ticketCode}</span><span className="text-xs text-muted">{ticket.ticketType} · {ticket.status}</span></span><span className="text-xs font-medium text-primary">Voir le QR</span></Link>)}</div>

@@ -20,12 +20,19 @@ import { CategoryBadge } from "@/components/ui/badge";
 import { ExperienceCard } from "@/components/experience-card";
 import { ExperienceMap } from "@/components/experience-map";
 import { ArtisanMediaSection } from "@/components/artisan-media-section";
+import { ExperienceDetailSkeleton } from "@/components/skeleton";
 import { createReviewInDb, loadReviews, createBookingInDb, loadAvailableSlots, loadExperienceById } from "@/lib/yonwa/supabase";
 import type { Booking, Review } from "@/lib/yonwa/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/experience/$id")({
   loader: ({ params }) => loadExperienceById(params.id),
+  // Le squelette remplace la page precedente pendant la requete : sans cela
+  // la liste reste affichee 2-3 s et donne l'impression d'un rechargement.
+  pendingComponent: ExperienceDetailSkeleton,
+  // Donneefraiche 60 s : revenir sur une fiche deja visitee est instantane.
+  staleTime: 60_000,
+  gcTime: 5 * 60_000,
   head: ({ loaderData, params }) => {
     const experience = loaderData;
     const description = experience?.tagline || experience?.description ||

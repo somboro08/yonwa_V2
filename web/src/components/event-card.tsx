@@ -13,6 +13,8 @@ export function EventCard({ event }: { event: EventItem }) {
     <Link
       to="/event/$id"
       params={{ id: event.id }}
+      preload="intent"
+      preloadDelay={120}
       className="group flex flex-col overflow-hidden rounded-md bg-surface text-left shadow-[var(--shadow-border)] transition-shadow hover:shadow-[var(--shadow-border-hover)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden">

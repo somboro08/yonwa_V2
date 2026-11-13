@@ -3,10 +3,14 @@ import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { ExperienceCard } from "@/components/experience-card";
 import { ArtisanMediaManager } from "@/components/artisan-media-manager";
 import { ArtisanMediaSection } from "@/components/artisan-media-section";
+import { ArtisanProfileSkeleton } from "@/components/skeleton";
 import { loadExperiences } from "@/lib/yonwa/supabase";
 
 export const Route = createFileRoute("/artisan/$id")({
   loader: async ({ params }) => (await loadExperiences()).filter((experience) => experience.guideId === params.id),
+  pendingComponent: ArtisanProfileSkeleton,
+  staleTime: 60_000,
+  gcTime: 5 * 60_000,
   head: ({ loaderData, params }) => {
     const guide = loaderData?.[0];
     const description = guide?.guideBio || guide?.tagline ||

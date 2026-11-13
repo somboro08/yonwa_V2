@@ -95,21 +95,33 @@ function App() {
     } finally { setSubmitting(false); }
   };
 
-  if (path.startsWith("/confirmation")) return <main className="page-shell"><BotanicalBackdrop /><section className="success-card">
-    <div className="success-icon"><CheckCircle2 size={34} /></div><p className="eyebrow">C'EST LE DÉBUT D'UNE BELLE HISTOIRE</p>
-    <h1>Vous êtes sur la liste.</h1><p className="success-copy">Merci de vouloir faire partie des premières personnes à vivre l'expérience Yonwa. Nous avons bien reçu votre inscription.</p>
+  if (path.startsWith("/confirmation")) return <main className="page-shell">
+    <BotanicalBackdrop />
+    <section className="success-card">
+    <div className="success-icon">
+      <CheckCircle2 size={34} />
+    </div>
+    <p className="eyebrow">C'EST LE DÉBUT D'UNE BELLE HISTOIRE</p>
+    <h1>Vous êtes sur la liste.</h1>
+    <p className="success-copy">Merci de vouloir faire partie des premières personnes à vivre l'expérience Yonwa. Nous avons bien reçu votre inscription.</p>
     <div className="mail-note"><Mail size={18} /><span>{emailSent ? "Un message de confirmation vient d’être envoyé à votre adresse e-mail." : "Votre inscription est enregistrée. L’envoi du message de confirmation n’est pas encore disponible ; nous vous remercions pour votre patience."}</span></div>
     <button className="text-button" onClick={() => navigate("/")}>Retour à l'accueil <ArrowRight size={16} /></button>
   </section></main>;
 
   return <main className="page-shell">
     <BotanicalBackdrop />
-    <header className="topbar"><a className="brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); setSheetOpen(false); }}><img className="brand-logo" src="/yonwa-logo.png" alt="" /></a><span className="top-note">BIENTÔT, UNE NOUVELLE FAÇON DE VIVRE</span></header>
+    <header className="topbar">
+      <a className="brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); setSheetOpen(false); }}>
+      <img className="brand-logo" src="/yonwa-logo.png" alt="" />
+      <> YONWA < />
+      </a>
+      <span className="top-note">BIENTÔT, UNE NOUVELLE FAÇON DE VIVRE</span>
+    </header>
     <section className="hero-stage">
       <div className="hero-message" key={phraseIndex}><span className="message-kicker">YONWA · BIENTÔT</span><p>{phrases[phraseIndex]}</p><div className="phrase-dots">{phrases.map((_, index) => <span key={index} className={index === phraseIndex ? "active" : ""} />)}</div></div>
       <aside className="community-panel">
         <div className="community-top"><span className="community-icon"><Users size={18} /></span><span className="live-indicator"><i /> EN DIRECT</span></div>
-        <p className="community-label">ILS ONT DÉJÀ REJOINT L'AVENTURE</p><div className="community-count">{loadingList ? "—" : countLabel}<span>+</span></div><p className="community-caption">personnes sur la liste d'attente</p>
+        <p className="community-label">ILS ONT DÉJÀ REJOINT L'AVENTURE</p><div className="community-count">{loadingList ? "..." : countLabel}<span>+</span></div><p className="community-caption">personnes sur la liste d'attente</p>
         <div className="people-list">{loadingList ? <p className="empty-state">Chargement des inscriptions…</p> : signups.length ? signups.slice(0, 4).map((person) => <div className="person-row" key={person.id}><span className="avatar">{person.first_name.slice(0,1).toUpperCase()}</span><span className="person-name">{person.first_name} {person.last_initial}.</span><span className="joined"><Check size={13} /> Inscrit</span></div>) : <p className="empty-state">La première place n'attend que vous.</p>}</div>
         <div className="community-bottom"><span className="pulse" /> La communauté grandit doucement.</div>
         <button className="primary-button" onClick={() => setSheetOpen(true)}>Rejoindre la liste <ArrowRight size={18} /></button>

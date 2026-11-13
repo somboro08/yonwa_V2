@@ -25,6 +25,8 @@ export function ExperienceMasonryCard({
     <Link
       to="/experience/$id"
       params={{ id: experience.id }}
+      preload="intent"
+      preloadDelay={120}
       className={cn(
         "group flex flex-col overflow-hidden rounded-md bg-surface text-left shadow-[var(--shadow-border)]",
         className,

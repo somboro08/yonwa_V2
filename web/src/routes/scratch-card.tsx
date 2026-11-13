@@ -15,8 +15,23 @@ function ScratchCardPage() {
   const setAuth = useYonwa((state: YonwaState) => state.setAuthOpen);
   const [cards, setCards] = useState<ScratchCard[]>([]);
   const [revealingId, setRevealingId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => { if (user) void loadScratchCards(user.id).then(setCards); }, [user]);
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    setLoading(true);
+    void loadScratchCards(user.id)
+      .then((next) => {
+        if (alive) setCards(next);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   if (!user) return <EmptyState title="Tes cartes surprises" body="Connecte-toi pour retrouver les cartes offertes par Yonwa." onClick={() => setAuth(true)} />;
 
@@ -35,7 +50,7 @@ function ScratchCardPage() {
     <div className="px-4 pt-6 md:px-8"><div className="mx-auto max-w-2xl">
       <Link to="/journal" className="inline-flex items-center gap-2 text-sm text-muted hover:text-fg"><Hi icon={ArrowLeft01Icon} size={16} />Retour au carnet</Link>
       <div className="mt-5 flex items-end justify-between gap-4"><div><h1 className="font-display text-3xl font-medium">Cartes à gratter</h1><p className="mt-1 text-sm text-muted">Tes récompenses sont liées à ton compte Supabase et utilisables depuis mobile ou Web.</p></div><span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Hi icon={TicketsIcon} size={22} /></span></div>
-      {cards.length === 0 ? <div className="mt-8 rounded-[28px] bg-surface p-8 text-center shadow-[var(--shadow-border)]"><p className="font-display text-xl">Aucune carte disponible</p><p className="mt-2 text-sm text-muted">Les prochaines récompenses apparaîtront ici après une activité Yonwa.</p><Link to="/explore" className="mt-5 inline-flex"><Button>Explorer les expériences</Button></Link></div> : <div className="mt-8 grid gap-4 sm:grid-cols-2">{cards.map((card) => <ScratchCardTile key={card.id} card={card} onReveal={() => void reveal(card)} revealing={revealingId === card.id} />)}</div>}
+      {loading ? <div className="mt-8 grid gap-4 sm:grid-cols-2">{Array.from({ length: 2 }).map((_, i) => (<div key={i} className="h-48 animate-pulse rounded-[28px] bg-surface shadow-[var(--shadow-border)]" />))}</div> : cards.length === 0 ? <div className="mt-8 rounded-[28px] bg-surface p-8 text-center shadow-[var(--shadow-border)]"><p className="font-display text-xl">Aucune carte disponible</p><p className="mt-2 text-sm text-muted">Les prochaines récompenses apparaîtront ici après une activité Yonwa.</p><Link to="/explore" className="mt-5 inline-flex"><Button>Explorer les expériences</Button></Link></div> : <div className="mt-8 grid gap-4 sm:grid-cols-2">{cards.map((card) => <ScratchCardTile key={card.id} card={card} onReveal={() => void reveal(card)} revealing={revealingId === card.id} />)}</div>}
     </div></div>
   );
 }

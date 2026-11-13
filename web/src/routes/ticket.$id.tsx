@@ -17,9 +17,22 @@ function TicketPage() {
   const bookings = useYonwa((s: YonwaState) => s.bookings);
   const booking = bookings.find((b: Booking) => b.id === id) ?? bookings[0];
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
 
   useEffect(() => {
-    if (booking?.id) void loadTicketsForBooking(booking.id).then(setTickets);
+    if (!booking?.id) return;
+    let alive = true;
+    setTicketsLoading(true);
+    void loadTicketsForBooking(booking.id)
+      .then((items) => {
+        if (alive) setTickets(items);
+      })
+      .finally(() => {
+        if (alive) setTicketsLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
   }, [booking?.id]);
 
   if (!booking) {
@@ -58,10 +71,14 @@ function TicketPage() {
             <p className="mt-1 text-xs text-muted">Réservé par {booking.fullName}</p>
 
             <div className="mt-6 flex justify-center rounded-2xl bg-white p-4 shadow-inner">
-              <img src={qrUrl} alt="QR Code Ticket" className="size-36 object-contain" />
+              {ticketsLoading ? (
+                <div className="size-36 animate-pulse rounded-xl bg-raised" />
+              ) : (
+                <img src={qrUrl} alt="QR Code Ticket" className="size-36 object-contain" />
+              )}
             </div>
-            <p className="mt-2 text-center text-[11px] font-mono tracking-widest text-muted">{tickets[0]?.ticketCode ?? `RÉSERVATION #${booking.id.slice(0, 8).toUpperCase()}`}</p>
-            {!tickets.length ? <p className="mt-2 text-center text-xs text-muted">Le QR définitif sera disponible après confirmation du paiement.</p> : null}
+            <p className="mt-2 text-center text-[11px] font-mono tracking-widest text-muted">{ticketsLoading ? "Génération du QR…" : tickets[0]?.ticketCode ?? `RÉSERVATION #${booking.id.slice(0, 8).toUpperCase()}`}</p>
+            {!ticketsLoading && !tickets.length ? <p className="mt-2 text-center text-xs text-muted">Le QR définitif sera disponible après confirmation du paiement.</p> : null}
 
             <div className="my-3 flex items-center justify-between">{Array.from({ length: 24 }, (_, index) => <span key={index} className="size-1 rounded-full bg-border" />)}</div>
             <div className="mt-2 space-y-2 rounded-2xl bg-raised p-3 text-sm">
