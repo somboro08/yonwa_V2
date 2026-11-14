@@ -275,12 +275,14 @@ function publicError(failures: ProviderFailure[]) {
     };
   }
 
-  const details = failures.map((failure) => failure.provider + " : " + providerIssue(failure) + ".");
+  const details = failures.map((failure) => "- " + failure.provider + " : " + providerIssue(failure) + ".");
   return {
     code: "AI_ALL_PROVIDERS_FAILED",
     error: [
       "Je n'ai pas pu répondre pour le moment.",
+      "",
       ...details,
+      "",
       "Réessaie dans quelques instants.",
     ].join("\n"),
     status: 503,
