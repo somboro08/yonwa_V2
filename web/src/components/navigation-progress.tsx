@@ -1,28 +1,29 @@
 import { useRouterState } from "@tanstack/react-router";
-import { cn } from "@/lib/utils";
+import { LoaderCircle } from "lucide-react";
 
-/**
- * Barre de progression globale affichée pendant qu'une navigation attend
- * encore ses données (loader de la route cible).
- *
- * Elle est volontairement fine et non bloquante : elle donne le sentiment
- * que l'app travaille sans masquer la page courante, qui reste visible
- * jusqu'à ce que la nouvelle page soit prête.
- */
+/** Overlay global pendant les transitions de route et le chargement SSR. */
 export function NavigationProgress() {
   const pending = useRouterState({
-    select: (s) => s.status === "pending" || s.isLoading,
+    select: (state) => state.status === "pending" || state.isLoading,
   });
+
+  if (!pending) return null;
 
   return (
     <div
-      aria-hidden
-      className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] transition-opacity duration-200",
-        pending ? "opacity-100" : "opacity-0",
-      )}
+      className="fixed inset-0 z-[70] grid place-items-center bg-bg/45 px-6 backdrop-blur-[2px]"
+      role="status"
+      aria-live="polite"
+      aria-label="Chargement de la page"
     >
-      <div className="h-full w-full origin-left bg-primary animate-progress" />
+      <div className="flex min-w-40 flex-col items-center rounded-3xl bg-surface/90 px-8 py-7 text-center shadow-[var(--shadow-border)]">
+        <span className="relative grid size-14 place-items-center">
+          <span className="absolute inset-0 rounded-full border-2 border-primary/20" />
+          <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-primary" />
+          <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden="true" />
+        </span>
+        <span className="mt-3 text-sm font-medium text-fg">Chargement…</span>
+      </div>
     </div>
   );
 }

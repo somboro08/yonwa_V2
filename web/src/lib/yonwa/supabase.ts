@@ -1067,6 +1067,29 @@ export async function createArtisanSlot(input: Omit<TimeSlot, "id">): Promise<Ti
   return { id: String(data.id), artisanId: String(data.artisan_id), experienceId: data.experience_id ? String(data.experience_id) : undefined, title: data.title ? String(data.title) : undefined, startTime: String(data.start_time).slice(0, 5), endTime: String(data.end_time).slice(0, 5), slotDate: data.slot_date ? String(data.slot_date) : undefined, recurrence: (data.recurrence as TimeSlot["recurrence"]) ?? "once", validFrom: data.valid_from ? String(data.valid_from) : undefined, validUntil: data.valid_until ? String(data.valid_until) : undefined, dayOfWeek: data.day_of_week == null ? undefined : Number(data.day_of_week), isActive: Boolean(data.is_active) };
 }
 
+export async function updateArtisanSlot(slotId: string, input: Omit<TimeSlot, "id">): Promise<TimeSlot> {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Supabase non configuré");
+  const { data: sessionData } = await sb.auth.getSession();
+  const authUserId = sessionData.session?.user.id;
+  if (!authUserId) throw new Error("Connecte-toi avant de modifier ton agenda.");
+  if (authUserId !== input.artisanId) throw new Error("Tu ne peux modifier que ton propre agenda.");
+  const { data, error } = await sb.from("time_slots").update({
+    experience_id: input.experienceId ?? null,
+    title: input.title ?? null,
+    start_time: input.startTime,
+    end_time: input.endTime,
+    slot_date: input.slotDate ?? null,
+    recurrence: input.recurrence,
+    valid_from: input.validFrom ?? null,
+    valid_until: input.validUntil ?? null,
+    day_of_week: input.dayOfWeek ?? null,
+    is_active: input.isActive,
+  }).eq("id", slotId).eq("artisan_id", authUserId).select("*").single();
+  if (error || !data) throw error ?? new Error("Créneau impossible à modifier");
+  return { id: String(data.id), artisanId: String(data.artisan_id), experienceId: data.experience_id ? String(data.experience_id) : undefined, title: data.title ? String(data.title) : undefined, startTime: String(data.start_time).slice(0, 5), endTime: String(data.end_time).slice(0, 5), slotDate: data.slot_date ? String(data.slot_date) : undefined, recurrence: (data.recurrence as TimeSlot["recurrence"]) ?? "once", validFrom: data.valid_from ? String(data.valid_from) : undefined, validUntil: data.valid_until ? String(data.valid_until) : undefined, dayOfWeek: data.day_of_week == null ? undefined : Number(data.day_of_week), isActive: Boolean(data.is_active) };
+}
+
 export async function deleteArtisanSlot(slotId: string): Promise<void> {
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase non configuré");

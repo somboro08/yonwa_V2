@@ -24,6 +24,7 @@ import { ExperienceDetailSkeleton } from "@/components/skeleton";
 import { createReviewInDb, loadReviews, createBookingInDb, loadAvailableSlots, loadExperienceById } from "@/lib/yonwa/supabase";
 import type { Booking, Review } from "@/lib/yonwa/types";
 import { cn } from "@/lib/utils";
+import { LoaderCircle } from "lucide-react";
 
 export const Route = createFileRoute("/experience/$id")({
   loader: ({ params }) => loadExperienceById(params.id),
@@ -78,6 +79,9 @@ function ExperiencePage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [localReviews, setLocalReviews] = useState<Review[]>([]);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  const [bookingNavigation, setBookingNavigation] = useState(false);
 
   useEffect(() => {
     setImg(0);
@@ -129,13 +133,19 @@ function ExperiencePage() {
     setImg((current) => (current + delta + media.length) % media.length);
   }
 
-  function goToBooking() {
+  async function goToBooking() {
     if (!user) {
       setAuth(true);
       return;
     }
     if (!exp) return;
-    void navigate({ to: "/buy/$id", params: { id: exp.id } });
+    setBookingNavigation(true);
+    try {
+      await navigate({ to: "/buy/$id", params: { id: exp.id } });
+    } catch (error) {
+      setBookingNavigation(false);
+      toast.error(error instanceof Error ? error.message : "Impossible d’ouvrir la réservation.");
+    }
   }
 
   async function book() {
@@ -147,6 +157,7 @@ function ExperiencePage() {
       toast("Complète nom, téléphone et date.");
       return;
     }
+    setBookingSubmitting(true);
     let created: Booking | null = null;
     try {
       created = await createBookingInDb({
@@ -162,19 +173,16 @@ function ExperiencePage() {
         paymentMethod: pay,
         userId: user.id,
       });
-      if (!created) throw new Error("Supabase non configuré");
+      if (!created) throw new Error("La réservation n’a pas pu être enregistrée. Réessaie.");
       addBooking(created);
-      if (!created) return;
       setOpen(false);
       toast("Réservation créée. Le paiement sera confirmé par Yonwa.");
-      void navigate({ to: "/ticket/$id", params: { id: created.id } });
-    } catch {
-      // Handled by local store fallback
+      await navigate({ to: "/ticket/$id", params: { id: created.id } });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "La réservation a échoué.");
+    } finally {
+      setBookingSubmitting(false);
     }
-    if (!created) return;
-    setOpen(false);
-    toast("Réservation confirmée");
-    if (created) void navigate({ to: "/ticket/$id", params: { id: created.id } });
   }
 
   /** Galerie photo façon Luma : visuel carré arrondi en colonne gauche.
@@ -344,8 +352,8 @@ function ExperiencePage() {
             <p className="text-xs text-muted">par personne · annulation flexible</p>
           </div>
           {desktop ? (
-            <Button size="lg" onClick={goToBooking}>
-              Réserver
+            <Button size="lg" onClick={goToBooking} disabled={bookingNavigation}>
+              {bookingNavigation ? <><LoaderCircle className="size-4 animate-spin" /> Ouverture…</> : "Réserver"}
             </Button>
           ) : null}
         </div>
@@ -457,6 +465,8 @@ function ExperiencePage() {
                 return;
               }
               if (!comment.trim()) return;
+              if (reviewSubmitting) return;
+              setReviewSubmitting(true);
               try {
                 const newRev = await createReviewInDb({
                   experienceId: exp.id,
@@ -464,23 +474,30 @@ function ExperiencePage() {
                   rating,
                   comment: comment.trim(),
                 });
-                if (newRev) {
-                  setLocalReviews((prev) => [newRev, ...prev]);
-                  setComment("");
-                  toast.success("Avis publié avec succès !");
-                } else {
-                  toast.success("Avis enregistré !");
-                }
+                const review = newRev ?? {
+                  id: `local-${Date.now()}`,
+                  experienceId: exp.id,
+                  author: user.displayName,
+                  rating,
+                  comment: comment.trim(),
+                  createdAt: new Date().toISOString(),
+                };
+                setLocalReviews((prev) => [review, ...prev]);
+                setComment("");
+                toast.success(newRev ? "Avis publié avec succès !" : "Avis ajouté sur cet appareil.");
               } catch (error) {
                 toast.error(
                   error instanceof Error && error.message
                     ? error.message
                     : "Erreur lors de la publication de l'avis.",
                 );
+              } finally {
+                setReviewSubmitting(false);
               }
             }}
+            disabled={reviewSubmitting || !comment.trim()}
           >
-            Publier l'avis
+            {reviewSubmitting ? <><LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> Envoi de l’avis…</> : "Publier l'avis"}
           </Button>
         </div>
       </section>
@@ -504,8 +521,8 @@ function ExperiencePage() {
       <p className="text-xs text-muted">À partir de</p>
       <p className="mt-1 text-2xl font-bold tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
       <p className="text-xs text-muted">par personne</p>
-      <Button className="mt-4 w-full" size="lg" onClick={goToBooking}>
-        Réserver
+      <Button className="mt-4 w-full" size="lg" onClick={goToBooking} disabled={bookingNavigation}>
+        {bookingNavigation ? <><LoaderCircle className="size-4 animate-spin" /> Ouverture…</> : "Réserver"}
       </Button>
       <p className="mt-2 text-center text-xs text-muted">Confirmation rapide · paiement à la réservation</p>
     </div>
@@ -538,8 +555,8 @@ function ExperiencePage() {
             <p className="text-xs text-muted">À partir de</p>
             <p className="font-bold tabular-nums">{formatFcfa(exp.priceFcfa)}</p>
           </div>
-          <Button className="ml-auto" size="lg" onClick={goToBooking}>
-            Réserver
+          <Button className="ml-auto" size="lg" onClick={goToBooking} disabled={bookingNavigation}>
+            {bookingNavigation ? <><LoaderCircle className="size-4 animate-spin" /> Ouverture…</> : "Réserver"}
           </Button>
         </div>
       </div>
@@ -630,8 +647,8 @@ function ExperiencePage() {
                 <span className="text-sm text-muted">Total</span>
                 <span className="font-bold tabular-nums">{formatFcfa(total)}</span>
               </div>
-              <Button className="w-full" size="lg" onClick={book}>
-                Confirmer · {formatFcfa(total)}
+              <Button className="w-full" size="lg" onClick={book} disabled={bookingSubmitting}>
+                {bookingSubmitting ? <><LoaderCircle className="size-4 animate-spin" /> Enregistrement…</> : `Confirmer · ${formatFcfa(total)}`}
               </Button>
             </div>
           </div>

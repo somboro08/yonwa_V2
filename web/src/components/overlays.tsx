@@ -13,6 +13,7 @@ import { Input, Label } from "@/components/ui/input";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { askGrio } from "@/lib/yonwa/grio";
 import { ExperienceRow } from "@/components/experience-card";
+import { ChatMarkdown } from "@/components/chat-markdown";
 import { cn } from "@/lib/utils";
 import { Mic, Copy, ThumbsUp, ThumbsDown, MoreHorizontal, CheckCheck, Sparkles } from "lucide-react";
 
@@ -314,7 +315,7 @@ export function AssistantSheet() {
               chat.map((m) => (
                 <div key={m.id} className={cn("max-w-[92%]", m.role === "user" ? "ml-auto" : "")}>
                   <div className={cn("rounded-2xl px-3.5 py-2.5 text-sm", m.role === "user" ? "rounded-br-md bg-fg text-bg" : "rounded-bl-md bg-surface shadow-[var(--shadow-border)]")}>
-                    {m.content}
+                    {m.role === "assistant" ? <ChatMarkdown content={m.content} /> : m.content}
                   </div>
                   {m.experienceIds.length ? (
                     <div className="mt-2 space-y-1">
@@ -409,7 +410,7 @@ export function AssistantSheet() {
                       style={m.role === "user"
                         ? { background: "linear-gradient(135deg, #ef8e0e, #f3a020)" }
                         : { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.10)" }}>
-                      {m.content}
+                      {m.role === "assistant" ? <ChatMarkdown content={m.content} /> : m.content}
                     </div>
                     {m.experienceIds.length > 0 && (
                       <div className="mt-2 space-y-2">
@@ -598,27 +599,21 @@ export function Onboarding() {
   );
 }
 
-export function Splash({ onDone }: { onDone: () => void }) {
+export function Splash() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy text-white">
-      <img
-        src="/yonwa.png"
-        alt="Yonwa"
-        className="size-20 rounded-3xl object-cover"
-      />
-      <p className="mt-6 font-display text-5xl font-medium tracking-tight italic">
-        yonwa
-      </p>
-      <p className="mt-2 text-sm tracking-[0.22em] text-white/55 uppercase">
-        Expériences du Bénin
-      </p>
-      <button
-        type="button"
-        className="mt-10 text-sm text-white/70"
-        onClick={onDone}
-      >
-        Entrer
-      </button>
+    <div className="fixed inset-0 z-[80] grid place-items-center overflow-hidden bg-[#fffaf2] text-[#20242d]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,174,66,0.18),transparent_48%)]" />
+      <div className="relative flex flex-col items-center px-6 text-center" role="status" aria-live="polite" aria-label="Chargement de Yonwa">
+        <img src="/yonwa.png" alt="Logo Yonwa" className="size-24 rounded-[28px] object-cover shadow-[0_12px_36px_rgba(239,142,14,0.16)]" />
+        <p className="mt-5 font-display text-5xl font-bold tracking-[0.12em] text-[#20242d] sm:text-6xl">YONWA</p>
+        <p className="mt-2 text-sm font-medium text-[#727784]">Expériences culturelles du Bénin</p>
+        <div className="relative mt-12 grid size-16 place-items-center" aria-hidden="true">
+          <span className="absolute inset-0 animate-ping rounded-full border border-[#ef8e0e]/35 [animation-duration:2s]" />
+          <span className="absolute inset-2 rounded-full border-2 border-[#ef8e0e]/20" />
+          <span className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-t-[#ef8e0e] [animation-duration:1.1s]" />
+          <span className="size-2.5 animate-pulse rounded-full bg-[#ef8e0e]" />
+        </div>
+      </div>
     </div>
   );
 }

@@ -25,10 +25,7 @@ function useRoute() {
 }
 
 function BotanicalBackdrop() {
-  return <div className="botanical" aria-hidden="true">
-    <video className="backdrop-video" src="/hero.mp4" autoPlay muted loop playsInline preload="auto" />
-    <div className="video-wash" />
-  </div>;
+  return <div className="botanical" aria-hidden="true" />;
 }
 function App() {
   const { path, navigate } = useRoute();
@@ -103,8 +100,8 @@ function App() {
     </div>
     <p className="eyebrow">C'EST LE DÉBUT D'UNE BELLE HISTOIRE</p>
     <h1>Vous êtes sur la liste.</h1>
-    <p className="success-copy">Merci de vouloir faire partie des premières personnes à vivre l'expérience Yonwa. Nous avons bien reçu votre inscription.</p>
-    <div className="mail-note"><Mail size={18} /><span>{emailSent ? "Un message de confirmation vient d’être envoyé à votre adresse e-mail." : "Votre inscription est enregistrée. L’envoi du message de confirmation n’est pas encore disponible ; nous vous remercions pour votre patience."}</span></div>
+    <p className="success-copy">Merci de vouloir faire partie des premières personnes à vivre l'expérience Yonwa. Ton inscription est bien enregistrée.</p>
+    <div className="mail-note"><Mail size={18} /><span>{emailSent ? "Un message de confirmation vient d’être envoyé à ton adresse e-mail." : "Ton inscription est enregistrée. L’envoi du message de confirmation n’est pas encore disponible ; merci pour ta patience."}</span></div>
     <button className="text-button" onClick={() => navigate("/")}>Retour à l'accueil <ArrowRight size={16} /></button>
   </section></main>;
 
@@ -113,7 +110,7 @@ function App() {
     <header className="topbar">
       <a className="brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); setSheetOpen(false); }}>
       <img className="brand-logo" src="/yonwa-logo.png" alt="" />
-      <> YONWA < />
+      <span>YONWA</span>
       </a>
       <span className="top-note">BIENTÔT, UNE NOUVELLE FAÇON DE VIVRE</span>
     </header>
@@ -122,7 +119,7 @@ function App() {
       <aside className="community-panel">
         <div className="community-top"><span className="community-icon"><Users size={18} /></span><span className="live-indicator"><i /> EN DIRECT</span></div>
         <p className="community-label">ILS ONT DÉJÀ REJOINT L'AVENTURE</p><div className="community-count">{loadingList ? "..." : countLabel}<span>+</span></div><p className="community-caption">personnes sur la liste d'attente</p>
-        <div className="people-list">{loadingList ? <p className="empty-state">Chargement des inscriptions…</p> : signups.length ? signups.slice(0, 4).map((person) => <div className="person-row" key={person.id}><span className="avatar">{person.first_name.slice(0,1).toUpperCase()}</span><span className="person-name">{person.first_name} {person.last_initial}.</span><span className="joined"><Check size={13} /> Inscrit</span></div>) : <p className="empty-state">La première place n'attend que vous.</p>}</div>
+        <div className="people-list">{loadingList ? <p className="empty-state">Chargement des inscriptions…</p> : signups.length ? signups.slice(0, 4).map((person) => <div className="person-row" key={person.id}><span className="avatar">{person.first_name.slice(0,1).toUpperCase()}</span><span className="person-name">{person.first_name} {person.last_initial}.</span><span className="joined"><Check size={13} /> Inscrit</span></div>) : <p className="empty-state">La première place n'attend que toi.</p>}</div>
         <div className="community-bottom"><span className="pulse" /> La communauté grandit doucement.</div>
         <button className="primary-button" onClick={() => setSheetOpen(true)}>Rejoindre la liste <ArrowRight size={18} /></button>
       </aside>
@@ -130,19 +127,19 @@ function App() {
     {(isForm || sheetOpen) && <div className="sheet-backdrop" onClick={() => { setSheetOpen(false); if (isForm) navigate("/"); }}>
       <section className="form-layout signup-sheet" role="dialog" aria-modal="true" aria-labelledby="signup-title" onClick={(e) => e.stopPropagation()}>
         <button className="sheet-close" aria-label="Fermer" onClick={() => { setSheetOpen(false); if (isForm) navigate("/"); }}>×</button>
-        <div className="form-heading"><p className="eyebrow">PREMIÈRES EXPÉRIENCES · PREMIERS PRIVILÈGES</p><h1 id="signup-title">Faisons connaissance.</h1><p>Inscrivez-vous pour faire partie des premières personnes à découvrir Yonwa dès son lancement.</p></div>
+        <div className="form-heading"><p className="eyebrow">PREMIÈRES EXPÉRIENCES · PREMIERS PRIVILÈGES</p><h1 id="signup-title">Faisons connaissance.</h1><p>Inscris-toi pour faire partie des premières personnes à découvrir Yonwa dès son lancement.</p></div>
         <form className="signup-form" onSubmit={submit}>
-          <div className="form-row"><label>Prénom<input required autoComplete="given-name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} placeholder="Votre prénom" maxLength={80} /></label><label>Nom<input required autoComplete="family-name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} placeholder="Votre nom" maxLength={80} /></label></div>
-          <label>Adresse e-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="vous@exemple.com" maxLength={254} /></label>
+          <div className="form-row"><label>Prénom<input required autoComplete="given-name" value={form.firstName} onChange={(e) => update("firstName", e.target.value)} placeholder="Ton prénom" maxLength={80} /></label><label>Nom<input required autoComplete="family-name" value={form.lastName} onChange={(e) => update("lastName", e.target.value)} placeholder="Ton nom" maxLength={80} /></label></div>
+          <label>Adresse e-mail<input required type="email" autoComplete="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="toi@exemple.com" maxLength={254} /></label>
           <label>Numéro WhatsApp <span className="optional">· facultatif</span><input type="tel" autoComplete="tel" value={form.whatsapp} onChange={(e) => update("whatsapp", e.target.value)} placeholder="+229 00 00 00 00" maxLength={30} /></label>
-          <label>Quelle expérience souhaitez-vous vivre avec Yonwa ?
-            <select required value={form.experience} onChange={(e) => update("experience", e.target.value as Experience | "")}><option value="" disabled>Choisissez une expérience</option>{experiences.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+          <label>Quelle expérience souhaites-tu vivre avec Yonwa ?
+            <select required value={form.experience} onChange={(e) => update("experience", e.target.value as Experience | "")}><option value="" disabled>Choisis une expérience</option>{experiences.map((item) => <option key={item} value={item}>{item}</option>)}</select>
           </label>
           <label className="consent"><input type="checkbox" checked={form.updates} onChange={(e) => update("updates", e.target.checked)} /><span>Je souhaite recevoir les nouvelles et les étapes d'avancement de Yonwa.</span></label>
           <input className="website-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={(e) => update("website", e.target.value)} />
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={submitting}>{submitting ? <><LoaderCircle className="spin" size={18} /> Inscription en cours…</> : <>Rejoindre la liste d'attente <ArrowRight size={18} /></>}</button>
-          <p className="privacy-note">Vos informations restent confidentielles et ne seront utilisées que dans le cadre de Yonwa.</p>
+          <p className="privacy-note">Tes informations restent confidentielles et ne seront utilisées que dans le cadre de Yonwa.</p>
         </form>
       </section>
     </div>}

@@ -35,5 +35,5 @@ Le frontend ne reçoit jamais la clé service_role ni les identifiants SMTP. La 
 ## Déploiement
 Le dossier peut être déployé indépendamment sur Vercel ou Netlify avec `waitlist` comme répertoire racine et `bun run build` comme commande. Ajouter les trois variables Vite au projet d'hébergement.
 
-## À personnaliser
-La vidéo botanique fournie est déjà intégrée dans `public/hero.mp4.part1` et `public/hero.mp4.part2` (segments binaires assemblés côté navigateur pour préserver le fichier dans le dépôt). Le composant `BotanicalBackdrop` la joue en boucle, sans son, avec un voile clair pour conserver la lisibilité. Pour la remplacer, remplacez les deux segments par ceux de la nouvelle vidéo et conservez le mécanisme d'assemblage, ou ajoutez un fichier `hero.mp4` classique et adaptez la source du composant. La galerie est volontairement absente pour cette première version.
+## Identité visuelle
+La page utilise un fond ivoire clair, des accents orange Yonwa, des surfaces blanches et une typographie Jost. Le décor est composé de formes statiques; aucune vidéo d'arrière-plan n'est chargée.

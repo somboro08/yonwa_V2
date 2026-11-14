@@ -46,6 +46,7 @@ function useActive() {
 
 export function AppFrame({ children }: { children: ReactNode }) {
   const path = useActive();
+  const isHome = path === "/";
   const navigate = useNavigate();
   const router = useRouter();
   const preloadRoute = router.preloadRoute;
@@ -55,8 +56,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
   const user = useYonwa((s: YonwaState) => s.user);
   const setAuth = useYonwa((s: YonwaState) => s.setAuthOpen);
   const setAssistant = useYonwa((s: YonwaState) => s.setAssistantOpen);
-  const splashSeen = useYonwa((s: YonwaState) => s.splashSeen);
+  const catalogLoading = useYonwa((s: YonwaState) => s.catalogLoading);
   const setSplash = useYonwa((s: YonwaState) => s.setSplashSeen);
+  const [splashDismissed, setSplashDismissed] = useState(false);
   const hydrateCatalog = useYonwa((s: YonwaState) => s.hydrateCatalog);
   const hydrateAccount = useYonwa((s: YonwaState) => s.hydrateAccount);
   const setUser = useYonwa((s: YonwaState) => s.setUser);
@@ -110,10 +112,13 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
-    if (splashSeen) return;
-    const t = window.setTimeout(setSplash, 1600);
+    if (splashDismissed || !hydrated || (isHome && catalogLoading)) return;
+    const t = window.setTimeout(() => {
+      setSplashDismissed(true);
+      setSplash();
+    }, 900);
     return () => window.clearTimeout(t);
-  }, [splashSeen, setSplash]);
+  }, [splashDismissed, hydrated, isHome, catalogLoading, setSplash]);
 
   useEffect(() => {
     if (!user) {
@@ -128,7 +133,6 @@ export function AppFrame({ children }: { children: ReactNode }) {
   // The home hero is full-bleed: its header floats over the image (no white
   // band) and the content column drops its max-width so the picture reaches
   // the right edge.
-  const isHome = path === "/";
   // The header stays pinned on the home page. While the hero is behind it, it
   // is a transparent overlay; as soon as the hero has been scrolled past, it
   // switches to the standard header style so it always remains visible.
@@ -156,8 +160,8 @@ export function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-bg text-fg">
       <NavigationProgress />
-      {hydrated && !splashSeen ? <Splash onDone={setSplash} /> : null}
-      {hydrated && splashSeen ? <Onboarding /> : null}
+      {hydrated && !splashDismissed ? <Splash /> : null}
+      {hydrated && splashDismissed ? <Onboarding /> : null}
       <AuthSheet />
       <AssistantSheet />
       <Toaster position="top-center" richColors={false} />

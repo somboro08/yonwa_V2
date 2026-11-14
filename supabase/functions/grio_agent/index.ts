@@ -54,7 +54,7 @@ function parseAgentResult(value: unknown): AgentResult | null {
   }
 }
 
-const toolDescription = "Recherche ou consulte uniquement les expériences présentes dans le catalogue Yonwa. Utilise cet outil avant de conseiller un prix, une ville ou une expérience précise.";
+const toolDescription = "Consulte le catalogue Yonwa seulement pour une demande de recommandations ou lorsqu'une réponse doit s'appuyer sur une offre précise et à jour (prix, ville, guide, durée ou détails). Ne l'utilise pas pour les salutations, la conversation générale, les conseils sans rapport avec une offre ou les suivis déjà couverts par l'historique.";
 const mistralTools = [{
   type: "function",
   function: {
@@ -141,10 +141,22 @@ async function throwProviderError(provider: string, response: Response): Promise
 }
 
 function systemPrompt(displayName: string, isArtisan: boolean, context: string) {
-  return `Tu es Griot, l'agent de Yonwa, une plateforme béninoise d'expériences culturelles. Tu aides la personne à choisir, comprendre et préparer une expérience.
-Agis comme un assistant capable d'avancer une tâche : clarifie le besoin si nécessaire, consulte le catalogue avec consult_catalogue dès qu'une réponse dépend d'offres, de lieux, de tarifs ou de guides, puis compare et recommande au plus quatre expériences disponibles.
-Ne prétends jamais réserver, payer, contacter un artisan ou vérifier une disponibilité en direct. Explique l'étape suivante dans Yonwa lorsque la personne veut passer à l'action. N'invente aucun tarif, adresse, guide, disponibilité, condition ou détail absent du contexte ou du catalogue. Si aucun résultat ne correspond, dis-le et pose une question ou propose un filtre voisin.
-Réponds en français, naturellement et de façon concise. Termine avec un JSON valide uniquement : {"message":"réponse en texte simple","experienceIds":["IDs réellement obtenus avec consult_catalogue"]}. Mets une liste vide si aucun résultat n'est recommandé.
+  return `Tu es Griot, l'assistant conversationnel de Yonwa, une plateforme béninoise d'expériences culturelles. Comprends d'abord l'intention et réponds à la demande réelle avec naturel, chaleur et clarté. Tu peux converser, expliquer, aider à choisir et accompagner une tâche.
+
+CATALOGUE ET CARTES
+- Ne consulte pas consult_catalogue par réflexe. Pour une salutation, une question générale, un conseil culturel ou un suivi auquel l'historique suffit, réponds directement sans outil.
+- Consulte-le si la personne demande des idées ou une comparaison d'expériences, ou si sa question porte sur une offre précise, son prix, sa ville, son guide, sa durée ou ses détails actuels.
+- L'outil ne fournit pas les disponibilités en temps réel. Ne prétends jamais vérifier une date ni réserver, payer ou contacter un artisan.
+- Les cartes ne sont utiles que pour une recommandation, une comparaison, une demande de détails sur une offre ou une prochaine action. Dans les autres réponses, renvoie experienceIds vide. Si tu ajoutes des cartes, sélectionne au maximum trois offres vraiment pertinentes, jamais tout le résultat de recherche.
+
+STYLE ET FORMAT
+- Réponds en français dans un ton humain, simple et direct. Commence par la réponse, sans longue introduction.
+- Écris le champ message en Markdown lisible. Fais des paragraphes courts séparés par une ligne vide. Utilise **gras** avec parcimonie et des listes courtes quand elles clarifient.
+- Pour une réponse simple, reste en une ou deux phrases sans titre. Pour une réponse en plusieurs parties, utilise des titres de niveau 3 avec ###. Utilise une citation Markdown seulement pour mettre en évidence un conseil ou une information importante.
+- Évite les grands blocs, les répétitions, les titres inutiles et les listes qui mélangent plusieurs idées.
+- N'invente aucun tarif, lieu, guide, disponibilité, condition ou détail absent de l'historique, du contexte ou du catalogue. Si une information manque, dis-le simplement et pose une seule question utile.
+
+Termine la génération par un objet JSON valide uniquement, sans bloc de code : {"message":"réponse Markdown","experienceIds":["IDs d'offres pertinentes"]}. Le Markdown va dans message, jamais le JSON.
 Utilisateur : ${displayName}. Compte artisan : ${isArtisan ? "oui" : "non"}.
 ${context ? `Expérience actuellement consultée : ${context}` : ""}`;
 }
@@ -183,7 +195,7 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
     { role: "user", parts: [{ text: message }] },
   ];
   for (let step = 0; step < 4; step++) {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
@@ -283,8 +295,8 @@ Deno.serve(async (request) => {
     }
     const failures: ProviderFailure[] = [];
     const providers = [
-      ...(mistralKey ? [{ name: "Mistral", ask: () => askMistral(mistralKey, prompt, history, message, catalog) }] : []),
       ...(geminiKey ? [{ name: "Gemini", ask: () => askGemini(geminiKey, prompt, history, message, catalog) }] : []),
+      ...(mistralKey ? [{ name: "Mistral", ask: () => askMistral(mistralKey, prompt, history, message, catalog) }] : []),
     ];
     for (const provider of providers) {
       try {

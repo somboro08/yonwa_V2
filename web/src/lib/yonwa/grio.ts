@@ -56,7 +56,7 @@ async function explainFunctionError(error: unknown): Promise<Error> {
   }
   const code = payload.code;
   const message = code === "AI_CONFIG_MISSING"
-    ? "Griot n'est pas configuré : ajoute GEMINI_API_KEY ou MISTRAL_API_KEY aux secrets Supabase."
+    ? "Griot n'est pas configuré : ajoute GEMINI_API_KEY aux secrets Supabase (Mistral reste disponible en secours)."
     : code === "AI_INVALID_API_KEY"
       ? "La clé API Gemini ou Mistral est invalide. Vérifie les secrets Supabase."
       : code === "AI_QUOTA_EXCEEDED"

@@ -1,5 +1,30 @@
 import { cn } from "@/lib/utils";
 
+/** Full-screen Yonwa loader shown while the home catalogue is loading. */
+export function InitialLoadingOverlay() {
+  return (
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-[#fffaf2] px-6 text-[#20242d]"
+      role="status"
+      aria-live="polite"
+      aria-label="Chargement des expériences Yonwa"
+    >
+      <div className="flex flex-col items-center text-center">
+        <img src="/yonwa.png" alt="Logo Yonwa" className="size-24 rounded-[28px] object-cover shadow-[0_12px_36px_rgba(239,142,14,0.16)]" />
+        <p className="mt-5 font-display text-5xl font-bold tracking-[0.12em] sm:text-6xl">YONWA</p>
+        <p className="mt-2 text-sm font-medium text-[#727784]">Expériences culturelles du Bénin</p>
+        <div className="relative mt-12 grid size-16 place-items-center" aria-hidden="true">
+          <span className="absolute inset-0 animate-ping rounded-full border border-[#ef8e0e]/35 [animation-duration:2s]" />
+          <span className="absolute inset-2 rounded-full border-2 border-[#ef8e0e]/20" />
+          <span className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-t-[#ef8e0e] [animation-duration:1.1s]" />
+          <span className="size-2.5 animate-pulse rounded-full bg-[#ef8e0e]" />
+        </div>
+        <p className="sr-only">Nous chargeons les expériences pour toi…</p>
+      </div>
+    </div>
+  );
+}
+
 /** Squelette d'une carte expérience — mêmes proportions que ExperienceCard. */
 export function ExperienceCardSkeleton({
   featured = false,
