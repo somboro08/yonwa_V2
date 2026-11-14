@@ -10,96 +10,99 @@ type GrioInput = {
   user?: LocalUser | null;
 };
 
-export async function askGrio({ data }: { data: GrioInput }) {
+type GrioResult = {
+  ok: true;
+  message: string;
+  experienceIds: string[];
+  notice?: string;
+  provider?: "Gemini" | "Mistral";
+};
+
+export async function askGrio({ data }: { data: GrioInput }): Promise<GrioResult> {
   const catalog = data.catalog?.length ? data.catalog : EXPERIENCES;
   const backend = getSupabase();
 
-  if (backend) {
-    try {
-      const { data: result, error } = await backend.functions.invoke("grio_agent", {
-        body: {
-          message: data.message,
-          context: data.context,
-          catalog,
-          history: data.history ?? [],
-          user: data.user ? { displayName: data.user.displayName, isArtisan: data.user.isArtisan } : null,
-        },
-      });
-      const agent = result as { message?: string; experienceIds?: string[] } | null;
-      if (!error && agent?.message) {
-        return {
-          ok: true as const,
-          message: agent.message,
-          experienceIds: (agent.experienceIds ?? []).filter((id) => catalog.some((item) => item.id === id)).slice(0, 4),
-        };
-      }
-      if (error) throw await explainFunctionError(error);
-    } catch (error) {
-      if (error instanceof Error) throw error;
-      throw new Error("Le service Griot n'a pas pu être joint. Vérifie ta connexion puis réessaie.");
-    }
+  if (!backend) {
+    throw new Error("Grio est momentanément indisponible. Réessaie dans quelques instants.");
   }
 
-  return localGrio(data.message, catalog, data.user);
+  const { data: result, error } = await backend.functions.invoke("grio_agent", {
+    body: {
+      message: data.message,
+      context: data.context,
+      catalog,
+      history: data.history ?? [],
+      user: data.user ? { displayName: data.user.displayName, isArtisan: data.user.isArtisan } : null,
+    },
+  });
+
+  if (error) throw await explainFunctionError(error);
+
+  const agent = result as {
+    message?: string;
+    experienceIds?: string[];
+    notice?: string;
+    provider?: "Gemini" | "Mistral";
+  } | null;
+
+  if (!agent?.message?.trim()) {
+    throw new Error("Grio n'a pas pu préparer de réponse. Réessaie dans un instant.");
+  }
+
+  return {
+    ok: true,
+    message: agent.message,
+    notice: agent.notice,
+    provider: agent.provider,
+    experienceIds: (agent.experienceIds ?? [])
+      .filter((id) => catalog.some((item) => item.id === id))
+      .slice(0, 4),
+  };
 }
 
 async function explainFunctionError(error: unknown): Promise<Error> {
-  const candidate = error as { context?: unknown; message?: unknown };
+  const candidate = error as { context?: unknown };
   const response = candidate.context instanceof Response ? candidate.context.clone() : null;
   let payload: { code?: string; error?: string } = {};
+
   if (response) {
     try {
       payload = await response.json();
     } catch {
-      // Fall through to the HTTP status or SDK message.
+      // Le statut HTTP suffit pour afficher un message compréhensible.
     }
   }
-  const code = payload.code;
-  const message = code === "AI_CONFIG_MISSING"
-    ? "Griot n'est pas configuré : ajoute GEMINI_API_KEY aux secrets Supabase (Mistral reste disponible en secours)."
-    : code === "AI_INVALID_API_KEY"
-      ? "La clé API Gemini ou Mistral est invalide. Vérifie les secrets Supabase."
-      : code === "AI_QUOTA_EXCEEDED"
-        ? "Le quota Gemini/Mistral est atteint. Vérifie les limites et la facturation du fournisseur."
-        : code === "AI_MODEL_UNAVAILABLE"
-          ? "Le modèle configuré est introuvable ou inaccessible pour cette clé."
-          : code === "AUTH_REQUIRED" || code === "AUTH_INVALID"
-            ? "Connecte-toi à Yonwa pour discuter avec Griot."
-            : code === "AI_PROVIDER_UNAVAILABLE"
-              ? "Les fournisseurs IA n'ont pas pu traiter la demande. Réessaie plus tard."
-              : response?.status === 404
-                ? "La fonction Supabase grio_agent n'est pas déployée."
-                : payload.error || (typeof candidate.message === "string" ? candidate.message : "Erreur du service Griot.");
-  return new Error(message);
-}
 
-function localGrio(query: string, catalog: Experience[], user?: LocalUser | null) {
-  const normalized = query.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const words = normalized.split(/\s+/).filter((word) => word.length > 2);
-  const scored = catalog.map((experience) => {
-    const haystack = `${experience.title} ${experience.tagline} ${experience.city} ${experience.category} ${experience.guideName} ${experience.description} ${experience.includes.join(" ")}`
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const score = words.reduce((total, word) => total + (haystack.includes(word) ? 3 : 0), 0)
-      + (normalized.includes(experience.city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? 4 : 0);
-    return { experience, score };
-  }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 4);
-
-  if (!scored.length) {
-    return {
-      ok: true as const,
-      message: user
-        ? `Je peux t'aider a trouver une immersion, ${user.displayName}. Essaie une ville, une activite, un budget ou le nom d'un guide.`
-        : "Je peux chercher une immersion par ville, activite, budget ou guide. Que veux-tu vivre au Benin ?",
-      experienceIds: [] as string[],
-    };
+  // Cette erreur est construite par notre Edge Function : elle contient déjà
+  // un résumé public par fournisseur, sans détails techniques ni secrets.
+  if (payload.code === "AI_ALL_PROVIDERS_FAILED" && typeof payload.error === "string") {
+    return new Error(payload.error);
   }
 
-  const names = scored.map((item) => item.experience.title).join(", ");
-  return {
-    ok: true as const,
-    message: `J'ai trouve ${scored.length} piste${scored.length > 1 ? "s" : ""} pour toi : ${names}. Ouvre une carte pour voir les photos, le lieu et reserver.`,
-    experienceIds: scored.map((item) => item.experience.id),
+  const messages: Record<string, string> = {
+    AI_CONFIG_MISSING: "Grio est momentanément indisponible. Réessaie dans quelques instants.",
+    AI_REQUEST_INVALID: "Ton message est trop long ou incomplet. Corrige-le puis réessaie.",
+    AI_INTERNAL_ERROR: "Grio a rencontré un imprévu. Réessaie dans quelques instants.",
+    AI_ALL_PROVIDERS_FAILED: "Gemini et Mistral n'ont pas pu répondre pour le moment. Réessaie dans quelques instants.",
+    AI_QUOTA_EXCEEDED: "Le service IA a atteint sa limite temporaire de demandes. Réessaie un peu plus tard.",
+    AI_AUTH_FAILED: "Le service IA est momentanément indisponible. Notre équipe a été informée.",
+    AI_INVALID_API_KEY: "Le service IA est momentanément indisponible. Notre équipe a été informée.",
+    AI_MODEL_UNAVAILABLE: "Le service IA rencontre un problème temporaire. Réessaie dans quelques instants.",
+    AI_REQUEST_REJECTED: "La demande n'a pas pu être traitée. Essaie de la reformuler.",
+    AI_PROVIDER_REQUEST_REJECTED: "La demande n'a pas pu être traitée. Essaie de la reformuler.",
+    AI_EMPTY_RESPONSE: "Grio n'a pas reçu de réponse exploitable. Réessaie dans un instant.",
+    AI_TIMEOUT: "Le service IA met trop de temps à répondre. Réessaie dans quelques instants.",
+    AI_NETWORK_ERROR: "La connexion au service IA est momentanément interrompue. Vérifie ta connexion puis réessaie.",
+    AI_PROVIDER_UNAVAILABLE: "Le service IA est momentanément indisponible. Réessaie dans quelques instants.",
+    AI_CONTENT_BLOCKED: "Je ne peux pas aider sur cette demande telle quelle. Essaie de la reformuler.",
+    AUTH_REQUIRED: "Connecte-toi à Yonwa pour discuter avec Grio.",
+    AUTH_INVALID: "Ta session a expiré. Reconnecte-toi puis réessaie.",
+    SUPABASE_NOT_CONFIGURED: "Le service Yonwa est momentanément indisponible. Réessaie plus tard.",
   };
+
+  if (payload.code && messages[payload.code]) return new Error(messages[payload.code]);
+  if (response?.status === 404) return new Error("Grio est momentanément indisponible. Réessaie dans quelques instants.");
+  if (response?.status === 401 || response?.status === 403) return new Error("Ta session a expiré. Reconnecte-toi puis réessaie.");
+  if (response?.status === 429) return new Error("Grio reçoit beaucoup de demandes en ce moment. Réessaie dans quelques instants.");
+  return new Error("Grio n'a pas pu traiter ta demande. Vérifie ta connexion puis réessaie.");
 }
