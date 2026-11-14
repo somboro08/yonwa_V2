@@ -225,7 +225,7 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
         systemInstruction: { parts: [{ text: prompt }] },
         contents,
         tools: geminiTools,
-        generationConfig: { maxOutputTokens: 900, temperature: 0.3, thinkingConfig: { thinkingLevel: "minimal" } },
+        generationConfig: { maxOutputTokens: 900, temperature: 0.3 },
       }),
       signal: AbortSignal.timeout(25_000),
     });
