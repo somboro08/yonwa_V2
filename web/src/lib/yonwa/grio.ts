@@ -81,6 +81,8 @@ async function explainFunctionError(error: unknown): Promise<Error> {
 
   const messages: Record<string, string> = {
     AI_CONFIG_MISSING: "Grio est momentanément indisponible. Réessaie dans quelques instants.",
+    AI_REQUEST_INVALID: "Ton message est trop long ou incomplet. Corrige-le puis réessaie.",
+    AI_INTERNAL_ERROR: "Grio a rencontré un imprévu. Réessaie dans quelques instants.",
     AI_ALL_PROVIDERS_FAILED: "Gemini et Mistral n'ont pas pu répondre pour le moment. Réessaie dans quelques instants.",
     AI_QUOTA_EXCEEDED: "Le service IA a atteint sa limite temporaire de demandes. Réessaie un peu plus tard.",
     AI_AUTH_FAILED: "Le service IA est momentanément indisponible. Notre équipe a été informée.",
