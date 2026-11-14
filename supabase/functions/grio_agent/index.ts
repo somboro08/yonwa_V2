@@ -20,7 +20,7 @@ type Experience = {
 };
 type ChatTurn = { role: string; content: string };
 type AgentResult = { message?: string; experienceIds?: string[] };
-type ProviderFailure = { provider: string; status: number; code: string; message: string };
+type ProviderFailure = { provider: "Gemini" | "Mistral"; status: number; code: string; message: string };
 
 class ModelError extends Error {
   failure: ProviderFailure;
@@ -121,25 +121,47 @@ function runCatalogTool(args: Record<string, unknown>, catalog: Experience[]) {
   return { count: matches.length, experiences: matches };
 }
 
-function errorCode(provider: string, status: number, details: string): string {
+function errorCode(status: number, details: string): string {
   const normalized = details.toLowerCase();
   if (status === 429 || status === 402 || normalized.includes("quota") || normalized.includes("rate limit") || normalized.includes("resource_exhausted") || normalized.includes("insufficient_quota") || normalized.includes("billing_hard_limit")) return "AI_QUOTA_EXCEEDED";
-  if (status === 401 || status === 403 || normalized.includes("api key not valid") || normalized.includes("api_key_invalid") || normalized.includes("unauthorized")) return "AI_INVALID_API_KEY";
+  if (status === 401 || status === 403 || normalized.includes("api key not valid") || normalized.includes("api_key_invalid") || normalized.includes("unauthorized")) return "AI_AUTH_FAILED";
   if (status === 404 || normalized.includes("model not found") || normalized.includes("not supported for generatecontent")) return "AI_MODEL_UNAVAILABLE";
-  // A provider HTTP 400 usually points to an API payload/model incompatibility,
-  // not to a user message that needs shortening.
-  if (status === 400) return "AI_PROVIDER_REQUEST_REJECTED";
-  return `${provider.toUpperCase()}_HTTP_${status}`;
+  if (status === 400) return "AI_REQUEST_REJECTED";
+  return "AI_PROVIDER_UNAVAILABLE";
 }
 
-async function throwProviderError(provider: string, response: Response): Promise<never> {
+async function throwProviderError(provider: "Gemini" | "Mistral", response: Response): Promise<never> {
   const details = await response.text();
-  console.error(`${provider} error`, response.status, details.slice(0, 1600));
-  const code = errorCode(provider, response.status, details);
-  const summary = details.replace(/[\r\n]+/g, " ").slice(0, 300);
-  throw new ModelError({ provider, status: response.status, code, message: summary || response.statusText });
+  // Les détails restent dans les journaux serveur et ne sont jamais renvoyés au client.
+  console.error("[" + provider + "] provider request failed", response.status, details.slice(0, 1000));
+  throw new ModelError({
+    provider,
+    status: response.status,
+    code: errorCode(response.status, details),
+    message: "HTTP " + response.status,
+  });
 }
 
+function failureFromError(provider: "Gemini" | "Mistral", error: unknown): ProviderFailure {
+  if (error instanceof ModelError) return error.failure;
+  const name = error instanceof Error ? error.name : "";
+  const code = name === "TimeoutError" || name === "AbortError" ? "AI_TIMEOUT" : "AI_NETWORK_ERROR";
+  return { provider, status: 0, code, message: error instanceof Error ? error.message : "Network error" };
+}
+
+function providerIssue(failure: ProviderFailure): string {
+  switch (failure.code) {
+    case "AI_QUOTA_EXCEEDED": return "a atteint temporairement sa limite de requêtes";
+    case "AI_AUTH_FAILED":
+    case "AI_NOT_CONFIGURED": return "n'est pas disponible actuellement";
+    case "AI_MODEL_UNAVAILABLE": return "rencontre un problème avec son modèle de réponse";
+    case "AI_REQUEST_REJECTED": return "n'a pas pu traiter la demande";
+    case "AI_EMPTY_RESPONSE": return "n'a pas fourni de réponse exploitable";
+    case "AI_TIMEOUT": return "met trop de temps à répondre";
+    case "AI_NETWORK_ERROR": return "ne répond pas actuellement";
+    default: return "est momentanément indisponible";
+  }
+}
 function systemPrompt(displayName: string, isArtisan: boolean, context: string) {
   return `Tu es Griot, l'assistant conversationnel de Yonwa, une plateforme béninoise d'expériences culturelles. Comprends d'abord l'intention et réponds à la demande réelle avec naturel, chaleur et clarté. Tu peux converser, expliquer, aider à choisir et accompagner une tâche.
 
@@ -172,8 +194,9 @@ async function askMistral(apiKey: string, prompt: string, history: ChatTurn[], m
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({ model: "mistral-small-latest", messages, tools: mistralTools, tool_choice: "auto", max_tokens: 900, temperature: 0.3 }),
+      signal: AbortSignal.timeout(25_000),
     });
-    if (!response.ok) await throwProviderError("mistral", response);
+    if (!response.ok) await throwProviderError("Mistral", response);
     const result = await response.json();
     const assistantTurn = result?.choices?.[0]?.message;
     const calls = assistantTurn?.tool_calls;
@@ -204,10 +227,20 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
         tools: geminiTools,
         generationConfig: { maxOutputTokens: 900, temperature: 0.3, thinkingConfig: { thinkingLevel: "minimal" } },
       }),
+      signal: AbortSignal.timeout(25_000),
     });
-    if (!response.ok) await throwProviderError("gemini", response);
+    if (!response.ok) await throwProviderError("Gemini", response);
     const result = await response.json();
     const candidate = result?.candidates?.[0];
+    const finishReason = String(candidate?.finishReason ?? "");
+    if (finishReason === "SAFETY" || result?.promptFeedback?.blockReason) {
+      throw new ModelError({
+        provider: "Gemini",
+        status: 400,
+        code: "AI_CONTENT_BLOCKED",
+        message: "The request was blocked by provider safety rules.",
+      });
+    }
     const parts = candidate?.content?.parts;
     if (!Array.isArray(parts)) {
       throw new ModelError({ provider: "gemini", status: 502, code: "AI_EMPTY_RESPONSE", message: result?.promptFeedback?.blockReason ?? "Gemini n'a renvoyé aucun contenu." });
@@ -233,27 +266,26 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
 }
 
 function publicError(failures: ProviderFailure[]) {
-  // Ne déclarer le quota épuisé que si tous les fournisseurs tentés ont
-  // réellement renvoyé une erreur de quota. Un quota Mistral suivi d'une
-  // erreur Gemini différente ne doit pas être présenté comme un faux quota.
-  if (failures.length > 0 && failures.every((failure) => failure.code === "AI_QUOTA_EXCEEDED")) {
-    return { code: "AI_QUOTA_EXCEEDED", error: "Le quota ou la limite de requêtes IA est atteint(e).", status: 429 };
+  const blocked = failures.find((failure) => failure.code === "AI_CONTENT_BLOCKED");
+  if (blocked) {
+    return {
+      code: "AI_CONTENT_BLOCKED",
+      error: "Je ne peux pas aider sur cette demande telle quelle. Essaie de la reformuler avec un objectif différent.",
+      status: 400,
+    };
   }
-  if (failures.length && failures.every((failure) => failure.code === "AI_INVALID_API_KEY")) {
-    return { code: "AI_INVALID_API_KEY", error: "La clé API Gemini ou Mistral est invalide ou n'est pas autorisée.", status: 502 };
-  }
-  if (failures.some((failure) => failure.code === "AI_MODEL_UNAVAILABLE")) {
-    return { code: "AI_MODEL_UNAVAILABLE", error: "Le modèle IA configuré est introuvable ou inaccessible pour cette clé.", status: 502 };
-  }
-  if (failures.some((failure) => failure.code === "AI_PROVIDER_REQUEST_REJECTED")) {
-    return { code: "AI_PROVIDER_REQUEST_REJECTED", error: "Le service IA a rejeté une requête interne. Réessaie dans un instant.", status: 502 };
-  }
-  if (failures.some((failure) => failure.code === "AI_EMPTY_RESPONSE")) {
-    return { code: "AI_EMPTY_RESPONSE", error: "Le modèle IA n'a pas produit de réponse. Réessaie avec une autre formulation.", status: 502 };
-  }
-  return { code: "AI_PROVIDER_UNAVAILABLE", error: "Les fournisseurs IA n'ont pas pu traiter la demande.", status: 502 };
-}
 
+  const details = failures.map((failure) => failure.provider + " : " + providerIssue(failure) + ".");
+  return {
+    code: "AI_ALL_PROVIDERS_FAILED",
+    error: [
+      "Je n'ai pas pu répondre pour le moment.",
+      ...details,
+      "Réessaie dans quelques instants.",
+    ].join("\n"),
+    status: 503,
+  };
+}
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (request.method !== "POST") return json({ code: "METHOD_NOT_ALLOWED", error: "Méthode non autorisée." }, 405);
@@ -291,33 +323,50 @@ Deno.serve(async (request) => {
     const mistralKey = Deno.env.get("MISTRAL_API_KEY")?.trim();
     const geminiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
     if (!mistralKey && !geminiKey) {
-      return json({ code: "AI_CONFIG_MISSING", error: "Aucune clé API IA n'est configurée dans les secrets Supabase." }, 503);
+      return json({ code: "AI_CONFIG_MISSING", error: "Grio est momentanément indisponible. Réessaie dans quelques instants." }, 503);
     }
     const failures: ProviderFailure[] = [];
-    const providers = [
-      ...(geminiKey ? [{ name: "Gemini", ask: () => askGemini(geminiKey, prompt, history, message, catalog) }] : []),
-      ...(mistralKey ? [{ name: "Mistral", ask: () => askMistral(mistralKey, prompt, history, message, catalog) }] : []),
+    if (!geminiKey && mistralKey) {
+      failures.push({ provider: "Gemini", status: 0, code: "AI_NOT_CONFIGURED", message: "Provider not enabled" });
+    }
+
+    const providers: Array<{ name: "Gemini" | "Mistral"; ask: () => Promise<AgentResult | null> }> = [
+      ...(geminiKey ? [{ name: "Gemini" as const, ask: () => askGemini(geminiKey, prompt, history, message, catalog) }] : []),
+      ...(mistralKey ? [{ name: "Mistral" as const, ask: () => askMistral(mistralKey, prompt, history, message, catalog) }] : []),
     ];
+
     for (const provider of providers) {
       try {
         const agent = await provider.ask();
         if (!agent?.message?.trim()) {
-          failures.push({ provider: provider.name, status: 502, code: "AI_EMPTY_RESPONSE", message: "Réponse vide." });
+          failures.push({ provider: provider.name, status: 502, code: "AI_EMPTY_RESPONSE", message: "Empty response" });
           continue;
         }
+
         const validIds = new Set(catalog.map((item) => item.id));
+        const geminiFailure = failures.find((failure) => failure.provider === "Gemini");
+        const notice = provider.name === "Mistral" && geminiFailure
+          ? "Gemini " + providerIssue(geminiFailure) + ". Grio a automatiquement basculé vers Mistral pour te répondre."
+          : undefined;
+
         return json({
           message: agent.message,
           experienceIds: (agent.experienceIds ?? []).filter((id) => validIds.has(id)).slice(0, 4),
           provider: provider.name,
+          ...(notice ? { notice } : {}),
         });
       } catch (error) {
-        const failure = error instanceof ModelError
-          ? error.failure
-          : { provider: provider.name, status: 0, code: "AI_PROVIDER_UNAVAILABLE", message: String(error) };
+        const failure = failureFromError(provider.name, error);
         failures.push(failure);
-        console.error(`${provider.name} agent failed`, failure.code, failure.message);
+        console.error(provider.name + " agent failed", failure.code, failure.status);
+
+        // A content-safety refusal is not a service outage: do not route around it.
+        if (failure.code === "AI_CONTENT_BLOCKED") break;
       }
+    }
+
+    if (!mistralKey && geminiKey && failures.some((failure) => failure.provider === "Gemini")) {
+      failures.push({ provider: "Mistral", status: 0, code: "AI_NOT_CONFIGURED", message: "Fallback provider not enabled" });
     }
     const result = publicError(failures);
     return json({ code: result.code, error: result.error }, result.status);
