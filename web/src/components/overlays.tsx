@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   AiChat01Icon,
-  ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   SentIcon,
