@@ -218,7 +218,7 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
     { role: "user", parts: [{ text: message }] },
   ];
   for (let step = 0; step < 4; step++) {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
