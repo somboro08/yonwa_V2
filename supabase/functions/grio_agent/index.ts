@@ -209,7 +209,7 @@ async function askMistral(apiKey: string, prompt: string, history: ChatTurn[], m
       messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(runCatalogTool(args, catalog)) });
     }
   }
-  throw new ModelError({ provider: "mistral", status: 502, code: "AI_EMPTY_RESPONSE", message: "L'agent n'a pas terminé sa réponse." });
+  throw new ModelError({ provider: "Mistral", status: 502, code: "AI_EMPTY_RESPONSE", message: "L'agent n'a pas terminé sa réponse." });
 }
 
 async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], message: string, catalog: Experience[]) {
@@ -243,7 +243,7 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
     }
     const parts = candidate?.content?.parts;
     if (!Array.isArray(parts)) {
-      throw new ModelError({ provider: "gemini", status: 502, code: "AI_EMPTY_RESPONSE", message: result?.promptFeedback?.blockReason ?? "Gemini n'a renvoyé aucun contenu." });
+      throw new ModelError({ provider: "Gemini", status: 502, code: "AI_EMPTY_RESPONSE", message: result?.promptFeedback?.blockReason ?? "Gemini n'a renvoyé aucun contenu." });
     }
     const calls = parts.filter((part: { functionCall?: unknown }) => part?.functionCall);
     if (calls.length === 0) return parseAgentResult(parts);
@@ -262,7 +262,7 @@ async function askGemini(apiKey: string, prompt: string, history: ChatTurn[], me
     // APIs use a separate "tool" role; Gemini does not).
     if (responses.length) contents.push({ role: "user", parts: responses });
   }
-  throw new ModelError({ provider: "gemini", status: 502, code: "AI_EMPTY_RESPONSE", message: "L'agent n'a pas terminé sa réponse." });
+  throw new ModelError({ provider: "Gemini", status: 502, code: "AI_EMPTY_RESPONSE", message: "L'agent n'a pas terminé sa réponse." });
 }
 
 function publicError(failures: ProviderFailure[]) {
