@@ -2,20 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight01Icon } from "@/lib/hi";
 import { Hi } from "@/lib/icons";
-import { Eye, Heart, MessageCircle, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import type { ImmersiveContent } from "@/lib/yonwa/types";
 import { isSupabaseConfigured, loadPublicImmersiveFeed } from "@/lib/yonwa/supabase";
 import { ImmersiveGalleryModal, MOCK_IMMERSIVE_ITEMS } from "./immersive-gallery";
 import { Reveal } from "./reveal";
 import { cn } from "@/lib/utils";
-
-function formatCount(n: number): string {
-  if (n >= 1000) {
-    const v = (n / 1000).toFixed(1).replace(".", ",").replace(",0", "");
-    return `${v} k`;
-  }
-  return `${n}`;
-}
 
 function formatDuration(totalSeconds?: number): string | null {
   if (!totalSeconds) return null;
@@ -65,7 +57,7 @@ export function ArtisanFeed() {
               Créations d'artisans
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Vidéos et photos publiées par les artisans — regardez, réagissez, commentez.
+              Moments et savoir-faire partagés par nos artisans.
             </p>
           </div>
           <Link
@@ -79,19 +71,19 @@ export function ArtisanFeed() {
       </Reveal>
       <Reveal delay={80}>
         {loading ? (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:thin]">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-raised" />
+              <div key={i} className="aspect-[4/5] w-[min(44vw,13rem)] shrink-0 snap-start animate-pulse rounded-2xl bg-raised sm:w-40 lg:w-44" />
             ))}
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-            {items.slice(0, 8).map((item, i) => (
+          <div className="mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:thin]">
+            {items.slice(0, 6).map((item, i) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setOpenIndex(i)}
-                className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-raised text-left shadow-[var(--shadow-border)]"
+                className="group relative aspect-[4/5] w-[min(44vw,13rem)] shrink-0 snap-start overflow-hidden rounded-2xl bg-raised text-left shadow-[var(--shadow-border)] sm:w-40 lg:w-44"
                 aria-label={`Ouvrir : ${item.title}`}
               >
                 {item.mediaType === "video" && !item.thumbnailUrl ? (
@@ -126,27 +118,13 @@ export function ArtisanFeed() {
                     {formatDuration(item.durationSeconds)}
                   </span>
                 ) : null}
-                <div className="absolute inset-x-0 bottom-0 p-3">
-                  <p className="line-clamp-2 text-[13px] leading-snug font-bold text-white">
+                <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+                  <p className="line-clamp-2 text-xs leading-snug font-bold text-white sm:text-[13px]">
                     {item.title}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-white/75">
+                  <p className="mt-1 truncate text-[10px] text-white/80 sm:text-[11px]">
                     {item.artisanName ?? "Artisan Yonwa"}
                   </p>
-                  <div className="mt-1.5 flex items-center gap-3 text-[11px] font-medium text-white/80">
-                    <span className="inline-flex items-center gap-1">
-                      <Heart className="size-3.5" />
-                      {formatCount(item.reactionCount)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MessageCircle className="size-3.5" />
-                      {formatCount(item.commentCount)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Eye className="size-3.5" />
-                      {formatCount(item.viewCount)}
-                    </span>
-                  </div>
                 </div>
               </button>
             ))}
@@ -172,9 +150,9 @@ export function ArtisanFeed() {
 
 export function ArtisanFeedSkeleton() {
   return (
-    <div className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4")}>
+    <div className={cn("flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:thin]")}>
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-raised" />
+        <div key={i} className="aspect-[4/5] w-[min(44vw,13rem)] shrink-0 snap-start animate-pulse rounded-2xl bg-raised sm:w-40 lg:w-44" />
       ))}
     </div>
   );

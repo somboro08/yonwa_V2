@@ -277,9 +277,6 @@ function Home() {
           </Reveal>
         </section>
 
-        {/* Créations des artisans : vidéos & photos affichées directement */}
-        <ArtisanFeed />
-
         <section className="mt-10 mb-4">
           <Reveal>
             <div className="flex items-end justify-between">
@@ -300,6 +297,9 @@ function Home() {
             </div>
           </Reveal>
         </section>
+
+        {/* Les créations apparaissent après les événements pour prolonger la découverte. */}
+        <ArtisanFeed />
       </div>
     </>
   );

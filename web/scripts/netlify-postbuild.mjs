@@ -6,11 +6,14 @@
 //
 // Valid prerendered HTML is kept: it no longer contains the source-entry
 // marker. The scan is recursive but strictly confined to this app's dist/.
-import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const DIST = join(SCRIPT_DIR, "..", "dist");
+const ADMIN_SOURCE = join(SCRIPT_DIR, "..", "..", "admin");
+const ADMIN_DESTINATION = join(DIST, "admin");
 const MARKER = "/src/main.tsx";
 
 function findHtmlFiles(directory) {
@@ -48,3 +51,11 @@ if (!existsSync(DIST)) {
 
   console.log(`[postbuild] complete: removed ${removed}, kept ${kept} HTML file(s).`);
 }
+
+if (!existsSync(join(ADMIN_SOURCE, "index.html"))) {
+  throw new Error(`[postbuild] admin/index.html not found: ${ADMIN_SOURCE}`);
+}
+mkdirSync(ADMIN_DESTINATION, { recursive: true });
+copyFileSync(join(ADMIN_SOURCE, "index.html"), join(ADMIN_DESTINATION, "index.html"));
+copyFileSync(join(ADMIN_SOURCE, "styles.css"), join(ADMIN_DESTINATION, "styles.css"));
+console.log("[postbuild] published standalone admin at dist/admin/ (index + styles only).");
