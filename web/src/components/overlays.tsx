@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   AiChat01Icon,
@@ -256,16 +256,48 @@ export function AssistantSheet() {
   const push = useYonwa((state: YonwaState) => state.pushChat);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [visibleCount, setVisibleCount] = useState(5);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const messageListRef = useRef<HTMLDivElement | null>(null);
+  const pendingPrependHeight = useRef<number | null>(null);
+  const shouldScrollToLatest = useRef(false);
+  const visibleChat = chat.slice(-visibleCount);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [chat, busy]);
+  useLayoutEffect(() => {
+    const list = messageListRef.current;
+    if (!list) return;
+
+    if (pendingPrependHeight.current !== null) {
+      list.scrollTop += list.scrollHeight - pendingPrependHeight.current;
+      pendingPrependHeight.current = null;
+      setLoadingOlder(false);
+      return;
+    }
+
+    if (shouldScrollToLatest.current || open) {
+      list.scrollTop = list.scrollHeight;
+      shouldScrollToLatest.current = false;
+    }
+  }, [chat, busy, open, visibleCount]);
+
+  function loadOlderMessages() {
+    if (loadingOlder || visibleCount >= chat.length) return;
+    const list = messageListRef.current;
+    if (list) pendingPrependHeight.current = list.scrollHeight;
+    setLoadingOlder(true);
+    setVisibleCount((count) => Math.min(count + 5, chat.length));
+  }
+
+  function handleMessageListScroll() {
+    const list = messageListRef.current;
+    if (list && list.scrollTop <= 24) loadOlderMessages();
+  }
 
   async function send(text: string) {
     const message = text.trim();
     if (!message || busy) return;
 
+    shouldScrollToLatest.current = true;
     setDraft("");
     setBusy(true);
     try {
@@ -316,7 +348,11 @@ export function AssistantSheet() {
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
+        <div
+          ref={messageListRef}
+          onScroll={handleMessageListScroll}
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+        >
           {chat.length === 0 ? (
             <div className="flex min-h-full flex-col justify-center pb-8">
               <div className="mb-5 inline-flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -341,7 +377,18 @@ export function AssistantSheet() {
             </div>
           ) : (
             <>
-              {chat.map((item) => (
+              {visibleCount < chat.length ? (
+                <button
+                  type="button"
+                  onClick={loadOlderMessages}
+                  disabled={loadingOlder}
+                  className="mx-auto block rounded-full px-3 py-1.5 text-xs text-muted transition-colors hover:bg-raised disabled:opacity-60"
+                  aria-label="Charger les cinq messages précédents"
+                >
+                  {loadingOlder ? "Chargement des messages…" : "Afficher les 5 messages précédents"}
+                </button>
+              ) : null}
+              {visibleChat.map((item) => (
                 <div
                   key={item.id}
                   className={cn("flex w-full min-w-0 gap-2.5", item.role === "user" ? "justify-end" : "justify-start")}
@@ -388,7 +435,6 @@ export function AssistantSheet() {
                   </span>
                 </div>
               ) : null}
-              <div ref={bottomRef} />
             </>
           )}
         </div>

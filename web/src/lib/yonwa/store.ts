@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import type { Booking, ChatMessage, EventItem, Experience, LocalUser } from "./types";
 import { uid } from "./format";
 import { EVENTS, EXPERIENCES } from "./data";
-import { loadBookings, loadChatHistory, loadEvents, loadExperiences, loadFavorites, saveChatMessage, toggleFavoriteInDb } from "./supabase";
+import { loadBookings, loadEvents, loadExperiences, loadFavorites, saveChatMessage, toggleFavoriteInDb } from "./supabase";
 
 export interface YonwaState {
   theme: "light" | "dark";
@@ -81,8 +81,8 @@ export const useYonwa = create<YonwaState>()(
       },
       hydrateAccount: async (user) => {
         set({ user, accountLoading: true });
-        const [favorites, bookings, chat] = await Promise.all([loadFavorites(user.id), loadBookings(user.id), loadChatHistory(user.id)]);
-        set({ favorites, bookings, chat, accountLoading: false });
+        const [favorites, bookings] = await Promise.all([loadFavorites(user.id), loadBookings(user.id)]);
+        set({ favorites, bookings, accountLoading: false });
       },
       toggleFavorite: async (id) => {
         const previous = get().favorites;
@@ -122,8 +122,12 @@ export const useYonwa = create<YonwaState>()(
         interests: state.interests,
         preferredCity: state.preferredCity,
         travelStyle: state.travelStyle,
-        chat: state.chat,
       }),
+      onRehydrateStorage: () => (state) => {
+        // Grio conversations live only for the current page session.
+        // Also clears any chat persisted by older versions of the app.
+        state?.clearChat();
+      },
     },
   ),
 );

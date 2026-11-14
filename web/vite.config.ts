@@ -50,9 +50,8 @@ function pgliteBootstrapPlugin(): Plugin {
   };
 }
 
-// `0.0.0.0:8080` is the live-preview contract — don't change host/port.
-// The dev server starts once `src/router.tsx` and `src/routes/` exist — see
-// AGENTS.md § "First scaffold".
+// Keep the dev server reachable on the local network. Port 5173 avoids the
+// Windows-reserved 3000 range seen on some developer machines.
 export default defineConfig(({ command, isPreview, mode }) => {
   // Flutter reads the workspace .env. Reuse only the public Supabase values
   // in the browser build so mobile and web authenticate against the same
@@ -67,7 +66,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
   return {
   server: {
     host: "0.0.0.0",
-    port: 3000,
+    port: 5173,
     strictPort: false,
   },
   preview: {
