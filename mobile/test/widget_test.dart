@@ -8,8 +8,6 @@ import 'package:experiences_app/screens/menu_screen.dart';
 
 void main() {
   testWidgets('header: Chat, recherche et Griot déclenchent leurs actions', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
     var search = 0;
     var chat = 0;
     var griot = 0;
@@ -39,8 +37,6 @@ void main() {
     await tester.pump();
     expect(griot, 1);
 
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('menu: chaque carte déclenche la bonne action', (tester) async {
@@ -82,8 +78,6 @@ void main() {
 
   testWidgets('les cartes de catégories répondent au toucher', (tester) async {
     String? selected;
-    await tester.view.setPhysicalSize(const Size(390, 844));
-    await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(body: HomeCategoryFrames(onCategoryTap: (value) => selected = value)),
     ));
@@ -91,8 +85,6 @@ void main() {
     await tester.tap(find.text('Culture'));
     await tester.pump();
     expect(selected, 'culture');
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('le bouton Réserver déclenche le callback de réservation', (tester) async {
