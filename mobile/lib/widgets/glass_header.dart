@@ -9,14 +9,10 @@ const double _kDesktopBreakpoint = 720;
 /// Header avec effet de flou, aligné sur une seule ligne sur mobile et desktop.
 class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
   final bool isAuthenticated;
-  final int notificationCount;
-  final int messageCount;
   final String? userInitial;
   final VoidCallback onSearchTap;
-  final VoidCallback onNotificationsTap;
   final VoidCallback onMessagesTap;
   final VoidCallback onAuthTap;
-  final VoidCallback onCreateTap;
   final VoidCallback onAssistantTap;
   final VoidCallback? onProfileTap;
 
@@ -24,13 +20,9 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.isAuthenticated,
     this.userInitial,
-    this.notificationCount = 0,
-    this.messageCount = 0,
     required this.onSearchTap,
-    required this.onNotificationsTap,
     required this.onMessagesTap,
     required this.onAuthTap,
-    required this.onCreateTap,
     required this.onAssistantTap,
     this.onProfileTap,
   });
@@ -69,46 +61,6 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
 
   /// Barre de recherche unifiée : les accès Chat et Griot sont intégrés
   /// dans le même champ visuel que la recherche.
-  Widget _actionPill(Color ink, bool isDark, {double height = 44}) {
-    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    return Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 7),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _PillAction(
-            icon: AppIcons.chat,
-            label: 'Chat',
-            onTap: onMessagesTap,
-            ink: ink,
-          ),
-          Container(width: 1, height: 22, color: border),
-          _PillAction(
-            icon: AppIcons.assistant,
-            label: 'Griot',
-            onTap: onAssistantTap,
-            ink: ink,
-          ),
-          Container(width: 1, height: 22, color: border),
-          _PillAction(
-            icon: AppIcons.search,
-            label: '',
-            onTap: onSearchTap,
-            ink: ink,
-            iconSize: 19,
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Layout desktop : recherche et accès Chat/Griot regroupés dans le champ.
   Widget _buildDesktopLayout(Color ink, bool isDark) {
     return Padding(
@@ -249,68 +201,6 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _notificationButton(Color ink,
-          {double buttonSize = 36,
-          double iconSize = 18,
-          bool bordered = true}) =>
-      Stack(clipBehavior: Clip.none, children: [
-        _HeaderIconButton(
-            onTap: onNotificationsTap,
-            icon: AppIcons.bell,
-            ink: ink,
-            buttonSize: buttonSize,
-            iconSize: iconSize,
-            bordered: bordered,
-            tooltip: 'Notifications'),
-        if (notificationCount > 0)
-          Positioned(
-              right: bordered ? 0 : 4,
-              top: bordered ? 0 : 4,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: const BoxDecoration(
-                    color: Color(0xFFE5484D), shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: Text(notificationCount > 9 ? '9+' : '$notificationCount',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700)),
-              )),
-      ]);
-
-  Widget _messagesButton(Color ink,
-          {double buttonSize = 36,
-          double iconSize = 18,
-          bool bordered = true}) =>
-      Stack(clipBehavior: Clip.none, children: [
-        _HeaderIconButton(
-            onTap: onMessagesTap,
-            icon: AppIcons.message,
-            ink: ink,
-            buttonSize: buttonSize,
-            iconSize: iconSize,
-            bordered: bordered,
-            tooltip: 'Messages'),
-        if (messageCount > 0)
-          Positioned(
-            right: bordered ? -2 : 2,
-            top: bordered ? -3 : 2,
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: const BoxDecoration(
-                  color: Color(0xFFE5484D), shape: BoxShape.circle),
-              alignment: Alignment.center,
-              child: Text(messageCount > 9 ? '9+' : '$messageCount',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700)),
-            ),
-          ),
-      ]);
 }
 
 class _HeaderIconButton extends StatelessWidget {
