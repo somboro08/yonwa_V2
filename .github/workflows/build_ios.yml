@@ -33,6 +33,9 @@ jobs:
           flutter-version: '3.38.9'
           cache: true
 
+      - name: Disable Flutter Swift Package Manager integration
+        run: flutter config --no-enable-swift-package-manager
+
       - name: Create mobile environment asset
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
