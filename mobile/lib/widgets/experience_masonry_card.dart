@@ -29,9 +29,7 @@ class ExperienceMasonryCard extends StatelessWidget {
     final titleColor = isDark ? AppColors.darkInk : const Color(0xFF0F172A);
     final descColor = isDark ? AppColors.darkInkSoft : const Color(0xFF64748B);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Container(
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(20),
@@ -141,7 +139,6 @@ class ExperienceMasonryCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
