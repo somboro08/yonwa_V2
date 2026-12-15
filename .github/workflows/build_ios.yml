@@ -2,13 +2,13 @@ name: iOS Build
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, mobile-refonte-epuree ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-ios:
@@ -30,30 +30,37 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: '3.38.9'
           cache: true
 
-      - name: Create .env file for build
-        run: |
-          touch .env
-          echo "SUPABASE_URL=https://dummy.supabase.co" >> .env
-          echo "SUPABASE_ANON_KEY=dummy_key" >> .env
+      - name: Disable Flutter Swift Package Manager integration
+        run: flutter config --no-enable-swift-package-manager
 
-      - name: Install dependencies
+      - name: Create mobile environment asset
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          printf 'SUPABASE_URL=%s\\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
+          printf 'SUPABASE_ANON_KEY=%s\\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
+          printf 'GEMINI_API_KEY=dummy\\nDEEPGRAM_API_KEY=dummy\\nMISTRAL_API_KEY=dummy\\n' >> .env.mobile
+
+      - name: Install Flutter dependencies
         run: flutter pub get
 
       - name: Install CocoaPods dependencies
         run: |
           cd ios
-          pod install --repo-update || true
+          pod install --repo-update
           cd ..
 
-      - name: Build iOS App
-        run: flutter build ios --release --no-codesign
+      - name: Build iOS Simulator app
+        run: flutter build ios --simulator --debug --no-codesign
 
-      - name: Upload Runner Build Artifact
+      - name: Upload iOS Simulator artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ios-runner-app
-          path: mobile/build/ios/iphoneos/Runner.app
+          name: yonwa-ios-simulator
+          path: mobile/build/ios/iphonesimulator/Runner.app
+          if-no-files-found: error
           retention-days: 7
