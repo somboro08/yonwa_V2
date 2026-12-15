@@ -32,6 +32,8 @@ class MenuScreen extends StatelessWidget {
       _MenuItem('Réservations', AppIcons.calendar, 'assets/images/categories/gastronomie.png', onBookings),
       _MenuItem('Favoris', AppIcons.heart, 'assets/images/categories/artisanat.png', onFavorites),
       _MenuItem('Carnet de voyage', AppIcons.location, 'assets/images/categories/danse.png', onJournal),
+      _MenuItem('Assistant Griot', AppIcons.assistant, 'assets/images/yonwa_cultural_image_dusty.jpg', onAssistant),
+      _MenuItem('Assistant vocal', AppIcons.mic, 'assets/images/categories/culture.png', onVoice),
     ];
 
     return ListView(
