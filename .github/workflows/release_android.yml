@@ -54,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Verify interactive widgets
+        run: flutter test
+
       - name: Build Android APKs (split by ABI)
         run: flutter build apk --release --split-per-abi
 
