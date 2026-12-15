@@ -109,7 +109,7 @@ class AppTheme {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle:
-              GoogleFonts.jost(fontSize: 15, fontWeight: FontWeight.w600),
+              const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         ),
       ),
     );
