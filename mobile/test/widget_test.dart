@@ -8,8 +8,8 @@ import 'package:experiences_app/screens/menu_screen.dart';
 
 void main() {
   testWidgets('header: Chat, recherche et Griot déclenchent leurs actions', (tester) async {
-    await tester.view.setPhysicalSize(const Size(390, 844));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
     var search = 0;
     var chat = 0;
     var griot = 0;
@@ -39,8 +39,8 @@ void main() {
     await tester.pump();
     expect(griot, 1);
 
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('menu: chaque carte déclenche la bonne action', (tester) async {
