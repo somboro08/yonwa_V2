@@ -96,13 +96,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const _HeroCarousel(),
                 const SizedBox(height: 16),
               ],
-              HomeRecentlyViewedSection(
-                  onExperienceTap: widget.onExperienceTap),
-              const SizedBox(height: 18),
-              const HomeArtisansSection(),
-              const SizedBox(height: 18),
-              const HomeReelsSection(),
-              const SizedBox(height: 18),
               if (!isDesktop)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -110,7 +103,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Recommandé pour toi',
+                        'Sélectionné pour vous',
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -306,6 +299,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 24),
               EventsSection(onEventTap: widget.onEventTap),
+              const SizedBox(height: 18),
+              HomeRecentlyViewedSection(onExperienceTap: widget.onExperienceTap),
+              const SizedBox(height: 18),
+              const HomeArtisansSection(),
+              const SizedBox(height: 18),
+              const HomeReelsSection(),
               const SizedBox(height: 16),
             ],
           ),
