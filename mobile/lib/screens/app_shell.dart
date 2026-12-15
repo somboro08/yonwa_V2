@@ -32,6 +32,7 @@ import '../models/event.dart';
 import 'notifications_screen.dart';
 import '../providers/notifications_provider.dart';
 import 'griot_chat_screen.dart';
+import '../widgets/search_overlay.dart';
 
 const double _kTabletBreakpoint = 768;
 const double _kDesktopBreakpoint = 1200;
@@ -87,6 +88,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: ExploreScreen(onExperienceTap: _openExperience),
     ));
   }
+
+  void _openSearch() => showYonwaSearch(context, onExperienceTap: _openExperience);
 
   void _openBookings() =>
       _push(const SubPage(title: 'Réservations', child: BookingsScreen()));
@@ -222,7 +225,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             GlassHeader(
               isAuthenticated: authState.isAuthenticated,
               userInitial: userInitial,
-              onSearchTap: _openExplore,
+              onSearchTap: _openSearch,
               onMessagesTap: () => _push(const ConversationsScreen()),
               onAuthTap: _openAuth,
               onAssistantTap: _openAssistant,
