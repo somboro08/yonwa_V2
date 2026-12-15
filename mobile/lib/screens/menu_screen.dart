@@ -6,29 +6,21 @@ import '../core/navigation/yonwa_page_transition.dart';
 
 /// Hub mobile : chaque accès est présenté dans une carte illustrée.
 class MenuScreen extends StatelessWidget {
-  final int unreadNotifications;
-  final int unreadMessages;
   final VoidCallback onExplore;
   final VoidCallback onBookings;
   final VoidCallback onAssistant;
   final VoidCallback onVoice;
   final VoidCallback onFavorites;
   final VoidCallback onJournal;
-  final VoidCallback onMessages;
-  final VoidCallback onNotifications;
 
   const MenuScreen({
     super.key,
-    this.unreadNotifications = 0,
-    this.unreadMessages = 0,
     required this.onExplore,
     required this.onBookings,
     required this.onAssistant,
     required this.onVoice,
     required this.onFavorites,
     required this.onJournal,
-    required this.onMessages,
-    required this.onNotifications,
   });
 
   @override
@@ -40,7 +32,6 @@ class MenuScreen extends StatelessWidget {
       _MenuItem('Réservations', AppIcons.calendar, 'assets/images/categories/gastronomie.png', onBookings),
       _MenuItem('Favoris', AppIcons.heart, 'assets/images/categories/artisanat.png', onFavorites),
       _MenuItem('Carnet de voyage', AppIcons.location, 'assets/images/categories/danse.png', onJournal),
-      _MenuItem('Assistant vocal', AppIcons.mic, 'assets/images/yonwa_cultural_image_dusty.jpg', onVoice),
     ];
 
     return ListView(
@@ -48,7 +39,7 @@ class MenuScreen extends StatelessWidget {
       children: [
         Text('Menu', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: ink)),
         const SizedBox(height: 16),
-        _AccountSummary(onTap: onAssistant),
+        const _AccountSummary(),
         const SizedBox(height: 20),
         Text('Tous les services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink)),
         const SizedBox(height: 12),
@@ -81,8 +72,7 @@ class _MenuItem {
 }
 
 class _AccountSummary extends StatelessWidget {
-  const _AccountSummary({required this.onTap});
-  final VoidCallback onTap;
+  const _AccountSummary();
 
   @override
   Widget build(BuildContext context) {
@@ -92,10 +82,7 @@ class _AccountSummary extends StatelessWidget {
     return Material(
       color: surface,
       borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
+      child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(children: [
             Container(
@@ -105,13 +92,12 @@ class _AccountSummary extends StatelessWidget {
             ),
             const SizedBox(width: 13),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Assistant Griot', style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text('Bienvenue sur Yonwa', style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
-              Text('Découvre et prépare tes expériences', style: TextStyle(color: ink.withValues(alpha: .62), fontSize: 12.5)),
+              Text('Retrouve ici les rubriques essentielles de ton espace.', style: TextStyle(color: ink.withValues(alpha: .62), fontSize: 12.5)),
             ])),
             const AppIcon(icon: AppIcons.chevronRight, color: AppColors.accentBlue, size: 20),
           ]),
-        ),
       ),
     );
   }
