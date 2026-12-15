@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../navigation/yonwa_page_transition.dart';
 
-/// Thème global. Police Jost. Design plat — bordures fines,
-/// une ombre douce ponctuelle pour la profondeur (sidebar, cartes).
+/// Typographie et dimensions inspirées de GARD, en conservant intégralement
+/// les couleurs, surfaces et formes propres à Yonwa.
 class AppTheme {
   AppTheme._();
 
@@ -17,7 +16,23 @@ class AppTheme {
   });
 
   static TextTheme _textTheme(Color ink) {
-    return GoogleFonts.jostTextTheme().apply(bodyColor: ink, displayColor: ink);
+    return const TextTheme(
+      displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.12),
+      displayMedium: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, height: 1.15),
+      displaySmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.2),
+      headlineLarge: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.2),
+      headlineMedium: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.2),
+      headlineSmall: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.2),
+      titleLarge: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.2),
+      titleMedium: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, height: 1.25),
+      titleSmall: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, height: 1.25),
+      bodyLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w400, height: 1.4),
+      bodyMedium: TextStyle(fontSize: 16.5, fontWeight: FontWeight.w400, height: 1.4),
+      bodySmall: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w400, height: 1.35),
+      labelLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, height: 1.2),
+      labelMedium: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.2),
+      labelSmall: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.2),
+    ).apply(bodyColor: ink, displayColor: ink);
   }
 
   static ThemeData light() {
@@ -32,7 +47,7 @@ class AppTheme {
         onSurface: AppColors.lightInk,
       ),
       textTheme: _textTheme(AppColors.lightInk),
-      fontFamily: GoogleFonts.jost().fontFamily,
+      iconTheme: const IconThemeData(size: 26),
       dividerColor: AppColors.lightBorder,
       appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
@@ -54,7 +69,7 @@ class AppTheme {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle:
-              GoogleFonts.jost(fontSize: 15, fontWeight: FontWeight.w600),
+              const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -72,7 +87,7 @@ class AppTheme {
         onSurface: AppColors.darkInk,
       ),
       textTheme: _textTheme(AppColors.darkInk),
-      fontFamily: GoogleFonts.jost().fontFamily,
+      iconTheme: const IconThemeData(size: 26),
       dividerColor: AppColors.darkBorder,
       appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
