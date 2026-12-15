@@ -59,30 +59,6 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _actionPill(Color ink, bool isDark, {double height = 44}) {
-    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    return Container(
-      height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: border),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _PillAction(icon: AppIcons.chat, label: 'Chat', onTap: onMessagesTap, ink: ink),
-          Container(width: 1, height: 20, color: border),
-          _PillAction(icon: AppIcons.assistant, label: 'Griot', onTap: onAssistantTap, ink: ink),
-          Container(width: 1, height: 20, color: border),
-          _PillAction(icon: AppIcons.search, label: '', onTap: onSearchTap, ink: ink, iconSize: 18),
-        ],
-      ),
-    );
-  }
-
   /// Le champ ouvre une recherche superposée ; seul le bouton Griot
   /// déclenche l'assistant, sans détourner le tap sur le champ.
   Widget _buildSearchField(Color ink, bool isDark, {double height = 44}) {
@@ -100,21 +76,22 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
           border: Border.all(color: border),
         ),
         child: Row(children: [
-          AppIcon(icon: AppIcons.search, color: soft, size: 18),
-          const SizedBox(width: 8),
           Expanded(
             child: InkWell(
               onTap: onSearchTap,
               borderRadius: BorderRadius.circular(18),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Rechercher...',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: soft, fontSize: 12.5),
+              child: Row(children: [
+                AppIcon(icon: AppIcons.search, color: soft, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Rechercher...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: soft, fontSize: 12.5),
+                  ),
                 ),
-              ),
+              ]),
             ),
           ),
           const SizedBox(width: 5),
