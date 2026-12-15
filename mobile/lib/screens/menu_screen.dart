@@ -98,7 +98,6 @@ class _AccountSummary extends StatelessWidget {
               const SizedBox(height: 3),
               Text('Retrouve ici les rubriques essentielles de ton espace.', style: TextStyle(color: ink.withValues(alpha: .62), fontSize: 12.5)),
             ])),
-            const AppIcon(icon: AppIcons.chevronRight, color: AppColors.accentBlue, size: 20),
           ]),
       ),
     );
