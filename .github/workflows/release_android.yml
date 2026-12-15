@@ -12,6 +12,9 @@ jobs:
   build-and-release-apk:
     name: Build & Release Android APK
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
     defaults:
       run:
         working-directory: mobile
@@ -53,10 +56,7 @@ jobs:
           test -s build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
       - name: Upload APKs to Supabase Storage
-        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE != '' }}
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE != ''
         run: |
           curl --fail --silent --show-error -X POST \
             "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
