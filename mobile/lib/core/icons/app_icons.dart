@@ -81,7 +81,7 @@ class AppIcon extends StatelessWidget {
   final double size;
 
   /// Facteur d'agrandissement appliqué sous 768 px de large (mobile).
-  static const double mobileScale = 1.15;
+  static const double mobileScale = 1.2;
 
   @override
   Widget build(BuildContext context) {
