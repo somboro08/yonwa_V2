@@ -19,8 +19,8 @@ class HomeCategoryFrames extends StatelessWidget {
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final width = MediaQuery.sizeOf(context).width;
     // ~2,3 cadres visibles : le dernier dépasse pour inviter au défilement.
-    final frameWidth = ((width - 40 - 12) / 2.3).clamp(132.0, 200.0).toDouble();
-    final frameHeight = frameWidth * 16 / 9;
+    final frameWidth = ((width - 40 - 30) / 2.35).clamp(126.0, 148.0).toDouble();
+    final frameHeight = frameWidth * 1.48;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,7 +28,7 @@ class HomeCategoryFrames extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
-            'Explorer par catégorie',
+            'Catégories',
             style: TextStyle(
                 fontSize: 19, fontWeight: FontWeight.w700, color: ink),
           ),
@@ -99,7 +99,7 @@ class _CategoryFrameState extends State<_CategoryFrame> {
           duration: const Duration(milliseconds: 120),
           curve: Curves.easeOut,
           child: AspectRatio(
-            aspectRatio: 9 / 16,
+            aspectRatio: 0.67,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: Stack(
@@ -137,17 +137,6 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             height: 1.15,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          category.subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.88),
-                            fontSize: 12.5,
-                            height: 1.25,
                           ),
                         ),
                       ],
