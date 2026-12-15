@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 class YonwaPageTransition {
   YonwaPageTransition._();
 
-  static const duration = Duration(milliseconds: 300);
-  static const reverseDuration = Duration(milliseconds: 240);
+  static const duration = Duration(milliseconds: 340);
+  static const reverseDuration = Duration(milliseconds: 280);
 
   /// Transition des changements d'écran sur place (onglets, splash → accueil) :
   /// fondu + très léger glissement.
