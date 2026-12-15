@@ -420,8 +420,18 @@ class _DrawerTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              AppIcon(icon: icon, color: color, size: 24),
-              const SizedBox(width: 16),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.045)
+                      : Colors.black.withValues(alpha: 0.035),
+                ),
+                child: Center(child: AppIcon(icon: icon, color: color, size: 19)),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   label,
