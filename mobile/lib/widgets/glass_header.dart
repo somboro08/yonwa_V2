@@ -83,106 +83,100 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Barre de recherche unifiée : les accès Chat et Griot sont intégrés
-  /// dans le même champ visuel que la recherche.
-  /// Layout desktop : recherche et accès Chat/Griot regroupés dans le champ.
-  Widget _buildDesktopLayout(Color ink, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
-      child: Row(
-        children: [
+  /// Le champ ouvre une recherche superposée ; seul le bouton Griot
+  /// déclenche l'assistant, sans détourner le tap sur le champ.
+  Widget _buildSearchField(Color ink, bool isDark, {double height = 44}) {
+    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final soft = isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint;
+    return Material(
+      color: surface,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.only(left: 12, right: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: border),
+        ),
+        child: Row(children: [
+          AppIcon(icon: AppIcons.search, color: soft, size: 18),
+          const SizedBox(width: 8),
           Expanded(
-            child: Container(
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            child: InkWell(
+              onTap: onSearchTap,
+              borderRadius: BorderRadius.circular(18),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Rechercher...',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: soft, fontSize: 12.5),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onSearchTap,
-                      child: Row(
-                        children: [
-                          AppIcon(icon: AppIcons.search, color: ink, size: 18),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Rechercher une expérience...',
-                            style: TextStyle(
-                              color: isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  _PillAction(icon: AppIcons.chat, label: 'Chat', onTap: onMessagesTap, ink: ink),
-                  const SizedBox(width: 8),
-                  _PillAction(icon: AppIcons.assistant, label: 'Griot', onTap: onAssistantTap, ink: ink),
-                ],
               ),
             ),
           ),
-          const SizedBox(width: 20),
-          if (isAuthenticated)
-            GestureDetector(
-              onTap: onProfileTap ?? onAuthTap,
-              child: CircleAvatar(
-                radius: 19,
-                backgroundColor: AppColors.accentBlue,
-                child: Text(userInitial ?? 'U', style: const TextStyle(
-                  color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600,
-                )),
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: onAuthTap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(20)),
-                child: Text('Se connecter', style: TextStyle(
-                  color: isDark ? AppColors.darkBg : AppColors.lightBg,
-                  fontSize: 13, fontWeight: FontWeight.w600,
-                )),
-              ),
-            ),
-        ],
+          const SizedBox(width: 5),
+          _GriotButton(onTap: onAssistantTap, ink: Colors.white, compact: height < 44),
+        ]),
       ),
     );
   }
 
-  /// Sur mobile, le profil reste à gauche et Chat/Griot/recherche tiennent
-  /// dans un seul champ compact à droite.
+  Widget _buildDesktopLayout(Color ink, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
+      child: Row(children: [
+        Expanded(child: _buildSearchField(ink, isDark, height: 46)),
+        const SizedBox(width: 10),
+        _PillAction(icon: AppIcons.chat, label: 'Chat', onTap: onMessagesTap, ink: ink),
+        const SizedBox(width: 16),
+        if (isAuthenticated)
+          GestureDetector(
+            onTap: onProfileTap ?? onAuthTap,
+            child: CircleAvatar(
+              radius: 19,
+              backgroundColor: AppColors.accentBlue,
+              child: Text(userInitial ?? 'U', style: const TextStyle(
+                color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600,
+              )),
+            ),
+          )
+        else
+          GestureDetector(
+            onTap: onAuthTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(20)),
+              child: Text('Se connecter', style: TextStyle(
+                color: isDark ? AppColors.darkBg : AppColors.lightBg,
+                fontSize: 13, fontWeight: FontWeight.w600,
+              )),
+            ),
+          ),
+      ]),
+    );
+  }
+
   Widget _buildMobileLayout(BuildContext context, Color ink, bool isDark) {
     final compact = MediaQuery.sizeOf(context).width < 360;
     final buttonSize = compact ? 38.0 : 42.0;
     return Padding(
       padding: EdgeInsets.fromLTRB(compact ? 9 : 13, 8, compact ? 7 : 10, 8),
-      child: Row(
-        children: [
-          _drawerButton(isDark, ink, size: buttonSize),
-          const SizedBox(width: 7),
-          Text(
-            'Yonwa',
-            style: GoogleFonts.sora(
-              fontSize: compact ? 19 : 21,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.8,
-              color: ink,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(child: _actionPill(ink, isDark, height: buttonSize)),
-        ],
-      ),
+      child: Row(children: [
+        _drawerButton(isDark, ink, size: buttonSize),
+        SizedBox(width: compact ? 5 : 8),
+        _PillAction(
+          icon: AppIcons.chat,
+          label: 'Chat',
+          onTap: onMessagesTap,
+          ink: ink,
+          compact: true,
+        ),
+        SizedBox(width: compact ? 5 : 8),
+        Expanded(child: _buildSearchField(ink, isDark, height: buttonSize)),
+      ]),
     );
   }
 
@@ -277,31 +271,56 @@ class _PillAction extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.ink,
-    this.iconSize = 16,
+    this.compact = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final Color ink;
-  final double iconSize;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: label.isEmpty ? 9 : 7, vertical: 7),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(icon: icon, color: ink, size: iconSize),
-            if (label.isNotEmpty) ...[
-              const SizedBox(width: 4),
-              Text(label, style: TextStyle(color: ink, fontSize: 11.5, fontWeight: FontWeight.w600)),
-            ],
-          ],
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10, vertical: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            AppIcon(icon: icon, color: ink, size: 16),
+            const SizedBox(width: 4),
+            Text(label, style: TextStyle(color: ink, fontSize: compact ? 11 : 12, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _GriotButton extends StatelessWidget {
+  const _GriotButton({required this.onTap, required this.ink, required this.compact});
+  final VoidCallback onTap;
+  final Color ink;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.accentBlue,
+      borderRadius: BorderRadius.circular(19),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(19),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 12, vertical: compact ? 7 : 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const AppIcon(icon: AppIcons.assistant, color: Colors.white, size: 15),
+            const SizedBox(width: 4),
+            Text('Griot', style: TextStyle(color: ink, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
         ),
       ),
     );
