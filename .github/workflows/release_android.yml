@@ -32,7 +32,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: '3.38.9'
           cache: true
 
       - name: Create mobile environment asset
@@ -40,9 +40,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
-          printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
-          printf 'GEMINI_API_KEY=dummy\nDEEPGRAM_API_KEY=dummy\nMISTRAL_API_KEY=dummy\n' >> .env.mobile
+          printf 'SUPABASE_URL=%s\\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
+          printf 'SUPABASE_ANON_KEY=%s\\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
+          printf 'GEMINI_API_KEY=dummy\\nDEEPGRAM_API_KEY=dummy\\nMISTRAL_API_KEY=dummy\\n' >> .env.mobile
 
       - name: Install dependencies
         run: flutter pub get
@@ -58,16 +58,16 @@ jobs:
       - name: Upload APKs to Supabase Storage
         if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE != ''
         run: |
-          curl --fail --silent --show-error -X POST \
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
+          curl --fail --silent --show-error -X POST \\
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \\
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \\
+            -H "Content-Type: application/vnd.android.package-archive" \\
+            -H "x-upsert: true" \\
             --data-binary @build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
-          curl --fail --silent --show-error -X POST \
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
+          curl --fail --silent --show-error -X POST \\
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \\
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \\
+            -H "Content-Type: application/vnd.android.package-archive" \\
+            -H "x-upsert: true" \\
             --data-binary @build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
