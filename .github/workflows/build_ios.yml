@@ -38,9 +38,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
-          printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
-          printf 'GEMINI_API_KEY=dummy\nDEEPGRAM_API_KEY=dummy\nMISTRAL_API_KEY=dummy\n' >> .env.mobile
+          printf 'SUPABASE_URL=%s\\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
+          printf 'SUPABASE_ANON_KEY=%s\\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
+          printf 'GEMINI_API_KEY=dummy\\nDEEPGRAM_API_KEY=dummy\\nMISTRAL_API_KEY=dummy\\n' >> .env.mobile
 
       - name: Install Flutter dependencies
         run: flutter pub get
@@ -51,10 +51,9 @@ jobs:
           pod install --repo-update
           cd ..
 
-      # Simulator builds validate compilation without requiring an Apple
-      # Developer Team or provisioning profile.
+      # Debug is the supported configuration for iOS Simulator builds.
       - name: Build iOS Simulator app
-        run: flutter build ios --simulator --release --no-codesign
+        run: flutter build ios --simulator --debug --no-codesign
 
       - name: Upload iOS Simulator artifact
         uses: actions/upload-artifact@v4
