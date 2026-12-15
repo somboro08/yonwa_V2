@@ -235,6 +235,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               onMessagesTap: () => _push(const ConversationsScreen()),
               onAuthTap: _openAuth,
               onCreateTap: () => _openCreate(authState),
+              onAssistantTap: _openAssistant,
               onProfileTap: onProfileTap,
             );
 
