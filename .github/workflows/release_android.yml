@@ -48,7 +48,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Android APKs (split by ABI)
-        run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
+        run: flutter build apk --release --split-per-abi
 
       - name: Verify generated APKs
         run: |
