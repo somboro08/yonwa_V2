@@ -32,8 +32,6 @@ import '../models/event.dart';
 import 'notifications_screen.dart';
 import '../providers/notifications_provider.dart';
 import 'griot_chat_screen.dart';
-import 'artisan_application_screen.dart';
-import 'publish_experience_screen.dart';
 
 const double _kTabletBreakpoint = 768;
 const double _kDesktopBreakpoint = 1200;
@@ -176,8 +174,6 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Widget _buildMenu({required int unreadNotifications, required int unreadMessages}) =>
       MenuScreen(
-        unreadNotifications: unreadNotifications,
-        unreadMessages: unreadMessages,
         onExplore: _openExplore,
         onBookings: _openBookings,
         onAssistant: _openAssistant,
@@ -186,8 +182,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             () => _push(FavoritesScreen(onExperienceTap: _openExperience))),
         onJournal: () =>
             _requireAuth(() => _push(const TravelJournalScreen())),
-        onMessages: () => _push(const ConversationsScreen()),
-        onNotifications: () => _push(const NotificationsScreen()),
       );
 
   @override
@@ -227,14 +221,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         GlassHeader buildHeader({required VoidCallback onProfileTap}) =>
             GlassHeader(
               isAuthenticated: authState.isAuthenticated,
-              notificationCount: unreadNotifications,
-              messageCount: unreadMessages,
               userInitial: userInitial,
               onSearchTap: _openExplore,
-              onNotificationsTap: () => _push(const NotificationsScreen()),
               onMessagesTap: () => _push(const ConversationsScreen()),
               onAuthTap: _openAuth,
-              onCreateTap: () => _openCreate(authState),
               onAssistantTap: _openAssistant,
               onProfileTap: onProfileTap,
             );
@@ -308,16 +298,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     );
   }
 
-  void _openCreate(AuthState authState) {
-    if (!authState.isAuthenticated) {
-      _openAuth();
-      return;
-    }
-    final destination = authState.isArtisan
-        ? const PublishExperienceScreen()
-        : const ArtisanApplicationScreen();
-    _push(destination);
-  }
 }
 
 /// Les deux onglets mobiles restent vivants (position de défilement conservée)
