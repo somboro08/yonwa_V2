@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:experiences_app/core/constants/app_colors.dart';
 import 'package:experiences_app/models/experience.dart';
 import 'package:experiences_app/widgets/category_frames.dart';
 import 'package:experiences_app/widgets/experience_masonry_card.dart';
