@@ -55,19 +55,34 @@ jobs:
           test -s build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
           test -s build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
+      - name: Upload APKs as GitHub artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yonwa-android-apks
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            mobile/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload APKs to Supabase Storage
         if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE != ''
         run: |
-          curl --fail --silent --show-error -X POST \\
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \\
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \\
-            -H "Content-Type: application/vnd.android.package-archive" \\
-            -H "x-upsert: true" \\
+          if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
+            echo "::warning::SUPABASE_URL is not a valid HTTPS host; APKs remain available as GitHub artifacts."
+            exit 0
+          fi
+
+          curl --fail --silent --show-error -X POST \
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
             --data-binary @build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 
-          curl --fail --silent --show-error -X POST \\
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \\
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \\
-            -H "Content-Type: application/vnd.android.package-archive" \\
-            -H "x-upsert: true" \\
+          curl --fail --silent --show-error -X POST \
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
             --data-binary @build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
