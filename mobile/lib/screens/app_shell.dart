@@ -172,7 +172,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             key: ValueKey<int>(_index), child: _buildPage(isDesktop)),
       );
 
-  Widget _buildMenu({required int unreadNotifications, required int unreadMessages}) =>
+  Widget _buildMenu() =>
       MenuScreen(
         onExplore: _openExplore,
         onBookings: _openBookings,
@@ -279,9 +279,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                       index: _index == 0 ? 0 : 1,
                       home: _buildHome(),
                       menu: (_menuVisited || _index != 0)
-                          ? _buildMenu(
-                              unreadNotifications: unreadNotifications,
-                              unreadMessages: unreadMessages)
+                          ? _buildMenu()
                           : const SizedBox.shrink(),
                     ),
                   ),
