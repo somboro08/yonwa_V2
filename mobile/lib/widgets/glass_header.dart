@@ -59,6 +59,30 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  Widget _actionPill(Color ink, bool isDark, {double height = 44}) {
+    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    return Container(
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _PillAction(icon: AppIcons.chat, label: 'Chat', onTap: onMessagesTap, ink: ink),
+          Container(width: 1, height: 20, color: border),
+          _PillAction(icon: AppIcons.assistant, label: 'Griot', onTap: onAssistantTap, ink: ink),
+          Container(width: 1, height: 20, color: border),
+          _PillAction(icon: AppIcons.search, label: '', onTap: onSearchTap, ink: ink, iconSize: 18),
+        ],
+      ),
+    );
+  }
+
   /// Barre de recherche unifiée : les accès Chat et Griot sont intégrés
   /// dans le même champ visuel que la recherche.
   /// Layout desktop : recherche et accès Chat/Griot regroupés dans le champ.
