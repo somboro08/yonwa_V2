@@ -2,16 +2,19 @@ name: Build & Release Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-and-release-apk:
     name: Build & Release Android APK
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
     defaults:
       run:
         working-directory: mobile
@@ -29,43 +32,57 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: '3.38.9'
           cache: true
 
-      - name: Create .env file for build
+      - name: Create mobile environment asset
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          touch .env
-          echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" >> .env
-          echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> .env
-          echo "GEMINI_API_KEY=dummy" >> .env
-          echo "DEEPGRAM_API_KEY=dummy" >> .env
-          echo "MISTRAL_API_KEY=dummy" >> .env
+          printf 'SUPABASE_URL=%s\\n' "${SUPABASE_URL:-https://placeholder.supabase.co}" > .env.mobile
+          printf 'SUPABASE_ANON_KEY=%s\\n' "${SUPABASE_ANON_KEY:-ci-placeholder-anon-key}" >> .env.mobile
+          printf 'GEMINI_API_KEY=dummy\\nDEEPGRAM_API_KEY=dummy\\nMISTRAL_API_KEY=dummy\\n' >> .env.mobile
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build Android APK (split by ABI)
-        run: flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
+      - name: Build Android APKs (split by ABI)
+        run: flutter build apk --release --split-per-abi
 
-      - name: Upload APKs (arm64-v8a and armeabi-v7a) to Supabase Storage
+      - name: Verify generated APKs
         run: |
-          APK_64=$(find build/app/outputs/flutter-apk -name "*arm64-v8a*.apk" | head -n 1)
-          APK_32=$(find build/app/outputs/flutter-apk -name "*armeabi-v7a*.apk" | head -n 1)
-          
-          echo "📦 Uploading arm64-v8a (64-bit)..."
-          curl -s -X POST \
-            "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release-arm64.apk" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE }}" \
+          test -s build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          test -s build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+      - name: Upload APKs as GitHub artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yonwa-android-apks
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            mobile/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload APKs to Supabase Storage
+        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE != ''
+        run: |
+          if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
+            echo "::warning::SUPABASE_URL is not a valid HTTPS host; APKs remain available as GitHub artifacts."
+            exit 0
+          fi
+
+          curl --fail --silent --show-error -X POST \
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
-            --data-binary @$APK_64
-            
-          echo "📦 Uploading armeabi-v7a (32-bit)..."
-          curl -s -X POST \
-            "${{ secrets.SUPABASE_URL }}/storage/v1/object/releases/app-release-arm32.apk" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE }}" \
+            --data-binary @build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+
+          curl --fail --silent --show-error -X POST \
+            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
             -H "Content-Type: application/vnd.android.package-archive" \
             -H "x-upsert: true" \
-            --data-binary @$APK_32
-            
-          echo "✅ Both APKs uploaded to Supabase Storage!"
+            --data-binary @build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
