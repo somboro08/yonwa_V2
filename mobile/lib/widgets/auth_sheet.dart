@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 
@@ -119,7 +119,7 @@ class _AuthSheetState extends ConsumerState<AuthSheet> {
                   decoration: BoxDecoration(color: AppColors.warningBg, borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     children: [
-                      const HugeIcon(icon: HugeIcons.strokeRoundedMailValidation02, color: AppColors.warning, size: 18),
+                      const AppIcon(icon: AppIcons.mailCheck, color: AppColors.warning, size: 18),
                       const SizedBox(width: 10),
                       Expanded(child: Text("Vérifie ta boîte mail pour confirmer ton adresse avant de te connecter.", style: TextStyle(fontSize: 12.5, color: AppColors.warning.withOpacity(0.9)))),
                     ],
@@ -132,7 +132,7 @@ class _AuthSheetState extends ConsumerState<AuthSheet> {
                   decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     children: [
-                      const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: AppColors.danger, size: 18),
+                      const AppIcon(icon: AppIcons.warning, color: AppColors.danger, size: 18),
                       const SizedBox(width: 10),
                       Expanded(child: Text(authState.errorMessage!, style: const TextStyle(fontSize: 12.5, color: AppColors.danger))),
                     ],

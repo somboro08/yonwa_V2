@@ -42,7 +42,7 @@ class HomeRecentlyViewedSection extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 146,
+          height: 160,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             scrollDirection: Axis.horizontal,

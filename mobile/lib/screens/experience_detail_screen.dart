@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -215,13 +215,13 @@ class _ExperienceDetailScreenState
                 leading: Padding(
                     padding: const EdgeInsets.all(8),
                     child: _CircleButton(
-                        icon: HugeIcons.strokeRoundedArrowLeft01,
+                        icon: AppIcons.back,
                         onTap: () => Navigator.of(context).pop())),
                 actions: [
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: _CircleButton(
-                      icon: HugeIcons.strokeRoundedFavourite,
+                      icon: AppIcons.heart,
                       iconColor: isFav ? AppColors.accentRose : Colors.white,
                       onTap: () => _requireAuthThen(() {
                         ref
@@ -234,7 +234,7 @@ class _ExperienceDetailScreenState
                     Padding(
                       padding: const EdgeInsets.all(8),
                       child: _CircleButton(
-                        icon: HugeIcons.strokeRoundedPlay,
+                        icon: AppIcons.play,
                         iconColor: Colors.white,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
@@ -324,8 +324,8 @@ class _ExperienceDetailScreenState
                                       ? AppColors.darkSurface
                                       : AppColors.lightSurfaceRaised,
                                   child: Center(
-                                      child: HugeIcon(
-                                          icon: HugeIcons.strokeRoundedImage01,
+                                      child: AppIcon(
+                                          icon: AppIcons.image,
                                           color: inkSoft,
                                           size: 44)),
                                 ),
@@ -337,8 +337,8 @@ class _ExperienceDetailScreenState
                                   ? AppColors.darkSurface
                                   : AppColors.lightSurfaceRaised,
                               child: Center(
-                                  child: HugeIcon(
-                                      icon: HugeIcons.strokeRoundedImage01,
+                                  child: AppIcon(
+                                      icon: AppIcons.image,
                                       color: inkSoft,
                                       size: 44)),
                             );
@@ -492,8 +492,8 @@ class _ExperienceDetailScreenState
                               ),
                               const SizedBox(width: 8),
                             ],
-                            const HugeIcon(
-                                icon: HugeIcons.strokeRoundedStar,
+                            const AppIcon(
+                                icon: AppIcons.star,
                                 color: AppColors.accentYellow,
                                 size: 15),
                             const SizedBox(width: 4),
@@ -509,13 +509,13 @@ class _ExperienceDetailScreenState
                       Row(
                         children: [
                           _InfoPill(
-                              icon: HugeIcons.strokeRoundedClock01,
+                              icon: AppIcons.clock,
                               label: exp.duration,
                               ink: ink,
                               isDark: isDark),
                           const SizedBox(width: 10),
                           _InfoPill(
-                              icon: HugeIcons.strokeRoundedUserGroup,
+                              icon: AppIcons.users,
                               label: exp.groupSize,
                               ink: ink,
                               isDark: isDark),
@@ -595,9 +595,8 @@ class _ExperienceDetailScreenState
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const HugeIcon(
-                                            icon: HugeIcons
-                                                .strokeRoundedNavigation01,
+                                        const AppIcon(
+                                            icon: AppIcons.navigation,
                                             color: AppColors.accentBlue,
                                             size: 14),
                                         const SizedBox(width: 4),
@@ -650,8 +649,8 @@ class _ExperienceDetailScreenState
                             Container(width: 1, height: 32, color: border),
                             Expanded(
                                 child: Column(children: [
-                              HugeIcon(
-                                  icon: HugeIcons.strokeRoundedUserGroup,
+                              AppIcon(
+                                  icon: AppIcons.users,
                                   color: AppColors.accentBlue,
                                   size: 18),
                               const SizedBox(height: 2),
@@ -745,8 +744,8 @@ class _ExperienceDetailScreenState
                               borderRadius: BorderRadius.circular(16)),
                           child: Row(
                             children: [
-                              const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedAiChat01,
+                              const AppIcon(
+                                  icon: AppIcons.assistant,
                                   color: AppColors.accentBlue,
                                   size: 18),
                               const SizedBox(width: 10),
@@ -755,8 +754,8 @@ class _ExperienceDetailScreenState
                                       "Demande à l'assistant à propos de cette expérience",
                                       style:
                                           TextStyle(fontSize: 13, color: ink))),
-                              HugeIcon(
-                                  icon: HugeIcons.strokeRoundedArrowRight01,
+                              AppIcon(
+                                  icon: AppIcons.chevronRight,
                                   color: inkSoft,
                                   size: 16),
                             ],
@@ -1135,7 +1134,7 @@ class _CircleButton extends StatelessWidget {
               color: Colors.black.withValues(alpha: 0.35),
               shape: BoxShape.circle),
           child:
-              HugeIcon(icon: icon, color: iconColor ?? Colors.white, size: 18)),
+              AppIcon(icon: icon, color: iconColor ?? Colors.white, size: 18)),
     );
   }
 }
@@ -1161,7 +1160,7 @@ class _InfoPill extends StatelessWidget {
               : AppColors.lightSurfaceRaised,
           borderRadius: BorderRadius.circular(12)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        HugeIcon(icon: icon, color: ink, size: 15),
+        AppIcon(icon: icon, color: ink, size: 15),
         const SizedBox(width: 6),
         Text(label,
             style: TextStyle(

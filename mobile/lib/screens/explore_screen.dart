@@ -2,21 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:geolocator/geolocator.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/experiences_provider.dart';
 import '../widgets/experience_masonry_card.dart';
 import '../widgets/skeleton_loader.dart';
 import '../models/experience.dart';
+import '../core/constants/experience_categories.dart';
 
 const _cities = ['Cotonou', 'Ouidah', 'Porto-Novo', 'Abomey', 'Ganvié'];
-const _categories = [
-  {'value': 'culture', 'label': 'Culture'},
-  {'value': 'artisanat', 'label': 'Artisanat'},
-  {'value': 'danse', 'label': 'Arts & Musique'},
-  {'value': 'gastronomie', 'label': 'Gastronomie'},
-];
 
 class ExploreScreen extends ConsumerStatefulWidget {
   final void Function(Experience) onExperienceTap;
@@ -164,8 +159,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           : Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                HugeIcon(
-                                  icon: HugeIcons.strokeRoundedNavigation01,
+                                AppIcon(
+                                  icon: AppIcons.navigation,
                                   color: _sortByDistance
                                       ? AppColors.accentBlue
                                       : ink,
@@ -200,10 +195,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          HugeIcon(
+                          AppIcon(
                               icon: _isMapView
-                                  ? HugeIcons.strokeRoundedMenu01
-                                  : HugeIcons.strokeRoundedLocation01,
+                                  ? AppIcons.menu
+                                  : AppIcons.location,
                               color: ink,
                               size: 14),
                           const SizedBox(width: 6),
@@ -257,17 +252,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   accentColor: AppColors.accentBlue,
                   onTap: () =>
                       ref.read(filtersProvider.notifier).setCategory(null)),
-              ..._categories.map((c) => Padding(
+              ...kExperienceCategories.map((c) => Padding(
                   padding: const EdgeInsets.only(left: 8),
                   child: _FilterChip(
-                      label: c['label']!,
-                      selected: filters.category == c['value'],
-                      accentColor: AppColors.categoryColor(c['value']!),
+                      label: c.label,
+                      selected: filters.category == c.value,
+                      accentColor: AppColors.categoryColor(c.value),
                       onTap: () => ref
                           .read(filtersProvider.notifier)
-                          .setCategory(filters.category == c['value']
-                              ? null
-                              : c['value'])))),
+                          .setCategory(
+                              filters.category == c.value ? null : c.value)))),
             ],
           ),
         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/app_colors.dart';
 import '../services/supabase_client_provider.dart';
@@ -180,7 +180,7 @@ class _ImmersiveVideoScreenState extends ConsumerState<ImmersiveVideoScreen> {
                         children: [
                           Text('Passer', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500)),
                           SizedBox(width: 6),
-                          HugeIcon(icon: HugeIcons.strokeRoundedArrowRight01, color: Colors.white, size: 14),
+                          AppIcon(icon: AppIcons.chevronRight, color: Colors.white, size: 14),
                         ],
                       ),
                     ),
@@ -237,7 +237,7 @@ class _ImmersiveVideoScreenState extends ConsumerState<ImmersiveVideoScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedSwipeUp01, color: Colors.white.withValues(alpha: 0.5), size: 16),
+                    AppIcon(icon: AppIcons.swipeUp, color: Colors.white.withValues(alpha: 0.5), size: 16),
                     const SizedBox(width: 8),
                     Text('Balayer pour découvrir', style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12)),
                   ],

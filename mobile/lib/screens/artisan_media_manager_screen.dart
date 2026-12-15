@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/constants/app_colors.dart';
@@ -417,7 +417,7 @@ class _ArtisanMediaManagerScreenState extends ConsumerState<ArtisanMediaManagerS
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedVideoReplay, color: inkSoft, size: 56),
+                      AppIcon(icon: AppIcons.replay, color: inkSoft, size: 56),
                       const SizedBox(height: 16),
                       Text('Aucun contenu publié pour le moment.', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink)),
                   const SizedBox(height: 8),

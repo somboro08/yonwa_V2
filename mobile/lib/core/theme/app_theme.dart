@@ -113,9 +113,10 @@ class _YonwaPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    return YonwaPageTransition.build(
+    return YonwaPageTransition.buildRoute(
       context: context,
       animation: animation,
+      secondaryAnimation: secondaryAnimation,
       child: child,
     );
   }

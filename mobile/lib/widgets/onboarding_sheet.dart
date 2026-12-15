@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../widgets/skeleton_loader.dart';
@@ -337,7 +337,7 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
               Container(
                 width: 22, height: 22,
                 decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle),
-                child: const HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: Colors.white, size: 12),
+                child: const AppIcon(icon: AppIcons.check, color: Colors.white, size: 12),
               ),
           ],
         ),
@@ -371,7 +371,7 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
                 Container(
                   width: 40, height: 40,
                   decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle),
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedCompass01, color: Colors.white, size: 20),
+                  child: const AppIcon(icon: AppIcons.discover, color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Column(
@@ -538,7 +538,7 @@ class _OnboardingOptionCardState extends State<_OnboardingOptionCard> {
             if (widget.selected)
               Positioned(
                 top: 8, left: 8,
-                child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const HugeIcon(icon: HugeIcons.strokeRoundedTick01, color: Colors.white, size: 12)),
+                child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const AppIcon(icon: AppIcons.check, color: Colors.white, size: 12)),
               ),
             Positioned(left: 10, right: 10, bottom: 10, child: Text(widget.option.label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
           ],

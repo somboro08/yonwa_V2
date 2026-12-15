@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/experiences_provider.dart';
 import '../providers/carousel_provider.dart';
@@ -13,6 +13,7 @@ import '../widgets/skeleton_loader.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../widgets/onboarding_sheet.dart';
 import '../widgets/events_section.dart';
+import '../widgets/category_frames.dart';
 import '../widgets/home_social_sections.dart';
 import '../widgets/section_load_error.dart';
 import '../models/experience.dart';
@@ -21,12 +22,14 @@ import '../models/event.dart';
 class HomeScreen extends ConsumerStatefulWidget {
   final void Function(Experience) onExperienceTap;
   final VoidCallback onSeeMoreTap;
+  final void Function(String category) onCategoryTap;
   final void Function(Event) onEventTap;
 
   const HomeScreen(
       {super.key,
       required this.onExperienceTap,
       required this.onSeeMoreTap,
+      required this.onCategoryTap,
       required this.onEventTap});
 
   @override
@@ -78,13 +81,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         final isDesktop = constraints.maxWidth >= 1200;
         final isTablet =
             constraints.maxWidth >= 768 && constraints.maxWidth < 1200;
+        final isMobile = constraints.maxWidth < 768;
 
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(experiencesProvider),
           child: ListView(
             padding: const EdgeInsets.only(bottom: 24),
             children: [
-              if (!isDesktop) ...[
+              if (isMobile) ...[
+                // Mobile : plus de carrousel, un cadre 9:16 illustré par catégorie.
+                HomeCategoryFrames(onCategoryTap: widget.onCategoryTap),
+                const SizedBox(height: 24),
+              ] else if (!isDesktop) ...[
                 const _HeroCarousel(),
                 const SizedBox(height: 16),
               ],
@@ -118,8 +126,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     color: AppColors.accentBlue,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600)),
-                            HugeIcon(
-                                icon: HugeIcons.strokeRoundedArrowRight01,
+                            AppIcon(
+                                icon: AppIcons.chevronRight,
                                 color: AppColors.accentBlue,
                                 size: 14),
                           ],
@@ -312,8 +320,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         children: [
           const SizedBox(height: 40),
-          HugeIcon(
-              icon: HugeIcons.strokeRoundedCompass01, color: inkSoft, size: 48),
+          AppIcon(
+              icon: AppIcons.discover, color: inkSoft, size: 48),
           const SizedBox(height: 16),
           Text(
             'Aucune expérience disponible pour le moment.',

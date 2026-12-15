@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 
 class VideoSwipeViewer extends StatefulWidget {
   final List<String> videoUrls;
@@ -258,8 +258,8 @@ class _TikTokVideoPlayerState extends State<_TikTokVideoPlayer> {
                     color: Colors.black.withOpacity(0.5),
                     shape: BoxShape.circle,
                   ),
-                  child: const HugeIcon(
-                    icon: HugeIcons.strokeRoundedPlay,
+                  child: const AppIcon(
+                    icon: AppIcons.play,
                     color: Colors.white,
                     size: 32,
                   ),

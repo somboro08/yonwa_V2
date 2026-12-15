@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../core/utils/adaptive_sheet.dart';
@@ -44,7 +44,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedUser, color: inkSoft, size: 40),
+              AppIcon(icon: AppIcons.user, color: inkSoft, size: 40),
               const SizedBox(height: 14),
               Text('Accès réservé aux administrateurs', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
             ],
@@ -72,7 +72,7 @@ class _AdminEventsScreenState extends ConsumerState<AdminEventsScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: inkSoft, size: 48),
+                  AppIcon(icon: AppIcons.calendar, color: inkSoft, size: 48),
                   const SizedBox(height: 16),
                   Text('Aucun événement', style: TextStyle(fontSize: 15, color: inkSoft)),
                   const SizedBox(height: 12),

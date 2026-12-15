@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 
 const double _kDesktopBreakpoint = 720;
@@ -90,8 +90,8 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 child: Row(
                   children: [
-                    HugeIcon(
-                        icon: HugeIcons.strokeRoundedSearch01,
+                    AppIcon(
+                        icon: AppIcons.search,
                         color: isDark
                             ? AppColors.darkInkFaint
                             : AppColors.lightInkFaint,
@@ -121,8 +121,8 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
               child: Row(
                 children: const [
-                  HugeIcon(
-                      icon: HugeIcons.strokeRoundedAdd01,
+                  AppIcon(
+                      icon: AppIcons.add,
                       color: Colors.white,
                       size: 18),
                   SizedBox(width: 8),
@@ -180,20 +180,23 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Layout mobile : identité et actions sur une seule ligne.
+  /// Layout mobile : bouton du drawer (profil + paramètres rapides) à gauche,
+  /// marque, puis recherche / notifications / messages. Icônes à traits, sans
+  /// cadre, avec une zone de toucher de 44 px.
   Widget _buildMobileLayout(BuildContext context, Color ink, bool isDark) {
     final compact = MediaQuery.sizeOf(context).width < 360;
-    final buttonSize = compact ? 32.0 : 36.0;
-    final iconSize = compact ? 16.0 : 18.0;
-    final gap = compact ? 4.0 : 7.0;
+    final buttonSize = compact ? 40.0 : 44.0;
+    const iconSize = 22.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 8 : 12, 8),
+      padding: EdgeInsets.fromLTRB(compact ? 10 : 14, 8, compact ? 6 : 10, 8),
       child: Row(
         children: [
+          _drawerButton(isDark, ink, size: buttonSize),
+          SizedBox(width: compact ? 8 : 12),
           Text(
             'Yonwa',
             style: GoogleFonts.sora(
-              fontSize: compact ? 22 : 25,
+              fontSize: compact ? 22 : 24,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.8,
               color: ink,
@@ -202,61 +205,77 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
           const Spacer(),
           _HeaderIconButton(
               onTap: onSearchTap,
-              icon: HugeIcons.strokeRoundedSearch01,
+              icon: AppIcons.search,
               ink: ink,
               buttonSize: buttonSize,
-              iconSize: iconSize),
-          SizedBox(width: gap),
-          _notificationButton(ink, buttonSize: buttonSize, iconSize: iconSize),
-          SizedBox(width: gap),
-          _messagesButton(ink, buttonSize: buttonSize, iconSize: iconSize),
-          SizedBox(width: gap),
-          if (isAuthenticated)
-            GestureDetector(
-              onTap: onProfileTap ?? onAuthTap,
-              child: CircleAvatar(
-                radius: compact ? 16 : 18,
-                backgroundColor: AppColors.accentBlue,
-                child: Text(userInitial ?? 'U',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600)),
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: onAuthTap,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                    horizontal: compact ? 8 : 10, vertical: compact ? 8 : 9),
-                decoration: BoxDecoration(
-                    color: ink, borderRadius: BorderRadius.circular(20)),
-                child: Text('Connexion',
-                    style: TextStyle(
-                        color: isDark ? AppColors.darkBg : AppColors.lightBg,
-                        fontSize: compact ? 10.5 : 11.5,
-                        fontWeight: FontWeight.w600)),
-              ),
-            ),
+              iconSize: iconSize,
+              bordered: false,
+              tooltip: 'Rechercher'),
+          _notificationButton(ink,
+              buttonSize: buttonSize, iconSize: iconSize, bordered: false),
+          _messagesButton(ink,
+              buttonSize: buttonSize, iconSize: iconSize, bordered: false),
         ],
       ),
     );
   }
 
+  /// Avatar (connecté) ou icône utilisateur (invité) : ouvre le drawer.
+  Widget _drawerButton(bool isDark, Color ink, {required double size}) {
+    final onTap = onProfileTap ?? onAuthTap;
+    if (isAuthenticated) {
+      return Semantics(
+        button: true,
+        label: 'Ouvrir mon profil et les paramètres rapides',
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(
+              child: CircleAvatar(
+                radius: size / 2 - 4,
+                backgroundColor: AppColors.accentBlue,
+                child: Text(userInitial ?? 'U',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return _HeaderIconButton(
+      onTap: onTap,
+      icon: AppIcons.user,
+      ink: ink,
+      buttonSize: size,
+      iconSize: 22,
+      bordered: false,
+      tooltip: 'Mon compte',
+    );
+  }
+
   Widget _notificationButton(Color ink,
-          {double buttonSize = 36, double iconSize = 18}) =>
+          {double buttonSize = 36,
+          double iconSize = 18,
+          bool bordered = true}) =>
       Stack(clipBehavior: Clip.none, children: [
         _HeaderIconButton(
             onTap: onNotificationsTap,
-            icon: HugeIcons.strokeRoundedNotification01,
+            icon: AppIcons.bell,
             ink: ink,
             buttonSize: buttonSize,
-            iconSize: iconSize),
+            iconSize: iconSize,
+            bordered: bordered,
+            tooltip: 'Notifications'),
         if (notificationCount > 0)
           Positioned(
-              right: 0,
-              top: 0,
+              right: bordered ? 0 : 4,
+              top: bordered ? 0 : 4,
               child: Container(
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -272,18 +291,22 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
       ]);
 
   Widget _messagesButton(Color ink,
-          {double buttonSize = 36, double iconSize = 18}) =>
+          {double buttonSize = 36,
+          double iconSize = 18,
+          bool bordered = true}) =>
       Stack(clipBehavior: Clip.none, children: [
         _HeaderIconButton(
             onTap: onMessagesTap,
-            icon: HugeIcons.strokeRoundedMessage01,
+            icon: AppIcons.message,
             ink: ink,
             buttonSize: buttonSize,
-            iconSize: iconSize),
+            iconSize: iconSize,
+            bordered: bordered,
+            tooltip: 'Messages'),
         if (messageCount > 0)
           Positioned(
-            right: -2,
-            top: -3,
+            right: bordered ? -2 : 2,
+            top: bordered ? -3 : 2,
             child: Container(
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -306,30 +329,40 @@ class _HeaderIconButton extends StatelessWidget {
   final Color ink;
   final double buttonSize;
   final double iconSize;
+  final bool bordered;
+  final String? tooltip;
 
   const _HeaderIconButton(
       {required this.onTap,
       required this.icon,
       required this.ink,
       this.buttonSize = 36,
-      this.iconSize = 18});
+      this.iconSize = 18,
+      this.bordered = true,
+      this.tooltip});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
+    final button = GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         width: buttonSize,
         height: buttonSize,
-        decoration: BoxDecoration(
-          border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              width: 0.8),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Center(child: HugeIcon(icon: icon, color: ink, size: iconSize)),
+        decoration: bordered
+            ? BoxDecoration(
+                border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    width: 0.8),
+                borderRadius: BorderRadius.circular(10),
+              )
+            : null,
+        child: Center(child: AppIcon(icon: icon, color: ink, size: iconSize)),
       ),
     );
+    if (tooltip == null) return button;
+    return Semantics(button: true, label: tooltip, child: button);
   }
 }

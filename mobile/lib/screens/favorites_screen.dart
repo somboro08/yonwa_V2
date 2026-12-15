@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../providers/favorites_provider.dart';
@@ -49,7 +49,7 @@ class FavoritesScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      HugeIcon(icon: HugeIcons.strokeRoundedFavourite, color: inkSoft, size: 48),
+                      AppIcon(icon: AppIcons.heart, color: inkSoft, size: 48),
                       const SizedBox(height: 16),
                       Text(
                         'Aucun favori enregistré',

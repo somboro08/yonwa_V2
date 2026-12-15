@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../providers/voice_chat_provider.dart';
@@ -90,10 +90,10 @@ class _VoiceChatSheetState extends ConsumerState<VoiceChatSheet> with SingleTick
                             : AppColors.accentBlue,
                         shape: BoxShape.circle,
                       ),
-                      child: HugeIcon(
+                      child: AppIcon(
                         icon: voiceState.status == VoiceChatStatus.recording
-                            ? HugeIcons.strokeRoundedMic01
-                            : HugeIcons.strokeRoundedMic01,
+                            ? AppIcons.mic
+                            : AppIcons.mic,
                         color: Colors.white,
                         size: 18,
                       ),
@@ -133,8 +133,8 @@ class _VoiceChatSheetState extends ConsumerState<VoiceChatSheet> with SingleTick
                     ),
                     child: Row(
                       children: [
-                        const HugeIcon(
-                          icon: HugeIcons.strokeRoundedAlert02,
+                        const AppIcon(
+                          icon: AppIcons.warning,
                           color: AppColors.danger,
                           size: 18,
                         ),
@@ -150,8 +150,8 @@ class _VoiceChatSheetState extends ConsumerState<VoiceChatSheet> with SingleTick
                         ),
                         GestureDetector(
                           onTap: () => ref.read(voiceChatProvider.notifier).clearError(),
-                          child: const HugeIcon(
-                            icon: HugeIcons.strokeRoundedRemove01,
+                          child: const AppIcon(
+                            icon: AppIcons.minus,
                             color: AppColors.danger,
                             size: 16,
                           ),
@@ -224,8 +224,8 @@ class _VoiceChatSheetState extends ConsumerState<VoiceChatSheet> with SingleTick
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const HugeIcon(
-                        icon: HugeIcons.strokeRoundedPlay,
+                      const AppIcon(
+                        icon: AppIcons.play,
                         color: AppColors.accentBlue,
                         size: 16,
                       ),
@@ -312,10 +312,10 @@ class _VoiceChatSheetState extends ConsumerState<VoiceChatSheet> with SingleTick
                                 ]
                               : null,
                         ),
-                        child: HugeIcon(
+                        child: AppIcon(
                           icon: voiceState.status == VoiceChatStatus.recording
-                              ? HugeIcons.strokeRoundedRemove01
-                              : HugeIcons.strokeRoundedMic01,
+                              ? AppIcons.minus
+                              : AppIcons.mic,
                           color: Colors.white,
                           size: 24,
                         ),
@@ -380,8 +380,8 @@ class _VoiceBubble extends StatelessWidget {
                 color: AppColors.accentBlue,
                 shape: BoxShape.circle,
               ),
-              child: const HugeIcon(
-                icon: HugeIcons.strokeRoundedMic01,
+              child: const AppIcon(
+                icon: AppIcons.mic,
                 color: Colors.white,
                 size: 14,
               ),
@@ -419,8 +419,8 @@ class _VoiceBubble extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          HugeIcon(
-                            icon: HugeIcons.strokeRoundedPlay,
+                          AppIcon(
+                            icon: AppIcons.play,
                             color: AppColors.accentBlue,
                             size: 14,
                           ),
@@ -484,8 +484,8 @@ class _TypingBubbleState extends State<_TypingBubble> with SingleTickerProviderS
               color: AppColors.accentBlue,
               shape: BoxShape.circle,
             ),
-            child: const HugeIcon(
-              icon: HugeIcons.strokeRoundedMic01,
+            child: const AppIcon(
+              icon: AppIcons.mic,
               color: Colors.white,
               size: 14,
             ),
@@ -573,8 +573,8 @@ class _EmptyVoiceState extends StatelessWidget {
               color: AppColors.accentBlue.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const HugeIcon(
-              icon: HugeIcons.strokeRoundedMic01,
+            child: const AppIcon(
+              icon: AppIcons.mic,
               color: AppColors.accentBlue,
               size: 36,
             ),

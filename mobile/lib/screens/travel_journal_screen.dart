@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/bookings_provider.dart';
@@ -41,7 +41,7 @@ class TravelJournalScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedCompass01, color: inkSoft, size: 48),
+                    AppIcon(icon: AppIcons.discover, color: inkSoft, size: 48),
                     const SizedBox(height: 16),
                     Text('Pas encore de voyage', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: ink)),
                     const SizedBox(height: 6),

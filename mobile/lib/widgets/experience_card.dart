@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import 'skeleton_loader.dart';
@@ -53,7 +53,7 @@ class ExperienceCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, color: Colors.white, size: 12),
+                    const AppIcon(icon: AppIcons.location, color: Colors.white, size: 12),
                     const SizedBox(width: 4),
                     Text(experience.city, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
@@ -153,7 +153,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           color: AppColors.accentBlue,
                           shape: BoxShape.circle,
                         ),
-                        child: const HugeIcon(icon: HugeIcons.strokeRoundedCamera01, color: Colors.white, size: 16),
+                        child: const AppIcon(icon: AppIcons.camera, color: Colors.white, size: 16),
                       ),
                     ),
                   ),

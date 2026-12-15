@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/booking.dart';
@@ -54,7 +54,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: inkSoft, size: 40),
+              AppIcon(icon: AppIcons.calendar, color: inkSoft, size: 40),
               const SizedBox(height: 14),
               Text('Connecte-toi pour voir tes réservations', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 18),
@@ -362,7 +362,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: inkSoft, size: 40),
+            AppIcon(icon: AppIcons.calendar, color: inkSoft, size: 40),
             const SizedBox(height: 14),
             Text(message, textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
           ],
