@@ -7,7 +7,8 @@ import '../providers/bookings_provider.dart';
 import '../models/payment_method.dart';
 
 class TravelJournalScreen extends ConsumerWidget {
-  const TravelJournalScreen({super.key});
+  final bool showAppBar;
+  const TravelJournalScreen({super.key, this.showAppBar = true});
 
   static const _badges = [
     {'icon': Icons.explore, 'label': 'Explorateur', 'description': 'Première expérience réservée'},
@@ -29,7 +30,7 @@ class TravelJournalScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(title: const Text('Carnet de voyage')),
+      appBar: showAppBar ? AppBar(title: const Text('Carnet de voyage')) : null,
       body: bookingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(child: Text('Impossible de charger ton carnet.', style: TextStyle(color: inkSoft))),

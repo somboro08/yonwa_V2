@@ -21,150 +21,51 @@ const List<NavDestination> kNavDestinations = [
 /// « Accueil » (les feeds) et « Menu » (le hub qui donne accès à Explorer,
 /// Réservations, Assistant, Favoris…). Barre plate, grandes icônes à traits.
 class AppBottomNav extends StatelessWidget {
-  /// 0 = Accueil, 1 = Menu.
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-
-  /// Pastille sur l'onglet Menu (messages + notifications non lus).
-  final int menuBadge;
-
-  const AppBottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-    this.menuBadge = 0,
-  });
-
+  final int currentIndex; final ValueChanged<int> onTap; final int menuBadge;
+  const AppBottomNav({super.key, required this.currentIndex, required this.onTap, this.menuBadge = 0});
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkBg : AppColors.lightBg;
+    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: bg,
-        border: Border(top: BorderSide(color: border, width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 76,
-          child: Row(
-            children: [
-              Expanded(
-                child: _NavItem(
-                  icon: AppIcons.home,
-                  label: 'Accueil',
-                  active: currentIndex == 0,
-                  onTap: () => onTap(0),
-                ),
-              ),
-              Expanded(
-                child: _NavItem(
-                  icon: AppIcons.menu,
-                  label: 'Menu',
-                  active: currentIndex == 1,
-                  badge: menuBadge,
-                  onTap: () => onTap(1),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return SafeArea(top: false, minimum: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+      child: Container(height: 62, padding: const EdgeInsets.all(5),
+        decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: border.withValues(alpha: 0.75)),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.09), blurRadius: 24, offset: const Offset(0, 8))]),
+        child: Row(children: [
+          Expanded(child: _NavItem(icon: AppIcons.home, label: 'Accueil', active: currentIndex == 0, onTap: () => onTap(0))),
+          Expanded(child: _NavItem(icon: AppIcons.menu, label: 'Menu', active: currentIndex == 1, badge: menuBadge, onTap: () => onTap(1))),
+          Expanded(child: _NavItem(icon: AppIcons.book, label: 'Carnet', active: currentIndex == 2, onTap: () => onTap(2))),
+        ]),
       ),
     );
   }
 }
 
 class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final int badge;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-    this.badge = 0,
-  });
-
+  final IconData icon; final String label; final bool active; final int badge; final VoidCallback onTap;
+  const _NavItem({required this.icon, required this.label, required this.active, required this.onTap, this.badge = 0});
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
-
-    return Semantics(
-      button: true,
-      selected: active,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  width: 68,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? AppColors.accentBlue.withValues(alpha: 0.14)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Center(
-                    child: AppIcon(
-                      icon: icon,
-                      color: active ? AppColors.accentBlue : inkSoft,
-                      size: 24,
-                    ),
-                  ),
-                ),
-                if (badge > 0)
-                  Positioned(
-                    right: 8,
-                    top: -2,
-                    child: Container(
-                      constraints:
-                          const BoxConstraints(minWidth: 18, minHeight: 18),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: const BoxDecoration(
-                          color: Color(0xFFE5484D), shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: Text(
-                        badge > 9 ? '9+' : '$badge',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? ink : inkSoft,
-              ),
-            ),
-          ],
+    final selectedBg = isDark ? AppColors.darkBg.withValues(alpha: 0.88) : AppColors.lightBg.withValues(alpha: 0.92);
+    return Semantics(button: true, selected: active, label: label,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () { HapticFeedback.selectionClick(); onTap(); },
+        child: AnimatedContainer(duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(horizontal: 2), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 8),
+          decoration: BoxDecoration(color: active ? selectedBg : Colors.transparent, borderRadius: BorderRadius.circular(17)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Icon(icon, size: 19, color: active ? AppColors.accentBlue : inkSoft),
+              if (badge > 0) Positioned(right: -7, top: -6, child: Container(constraints: const BoxConstraints(minWidth: 15, minHeight: 15), padding: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: const BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle), alignment: Alignment.center,
+                child: Text(badge > 9 ? '9+' : '$badge', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)))),
+            ]),
+            const SizedBox(width: 6),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: active ? ink : inkSoft))),
+          ]),
         ),
       ),
     );

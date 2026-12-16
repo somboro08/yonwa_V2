@@ -40,6 +40,7 @@ const double _kDesktopBreakpoint = 1200;
 /// Index interne de l'onglet « Menu » (mobile). Les index 0–4 restent ceux de
 /// la sidebar desktop/tablette.
 const int _kMenuIndex = 5;
+const int _kJournalIndex = 6;
 
 /// Coquille responsive.
 ///
@@ -56,6 +57,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   int _index = 0;
   bool _menuVisited = false;
+  bool _journalVisited = false;
   bool _hasSidebar = false;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -83,10 +85,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       setState(() => _index = 1);
       return;
     }
-    _push(SubPage(
-      title: 'Explorer',
-      child: ExploreScreen(onExperienceTap: _openExperience),
-    ));
+    _push(ExploreScreen(onExperienceTap: _openExperience));
   }
 
   void _openSearch() => showYonwaSearch(context, onExperienceTap: _openExperience);
@@ -128,14 +127,15 @@ class _AppShellState extends ConsumerState<AppShell> {
     setState(() => _index = i);
   }
 
-  // Barre du bas (mobile) : 0 = Accueil, 1 = Menu
+  // Barre flottante : Accueil, Menu et Carnet.
   void _handleMobileNavTap(int i) {
+    if (i == 2) {
+      _requireAuth(() { if (_index == _kJournalIndex) return; setState(() { _index = _kJournalIndex; _journalVisited = true; }); });
+      return;
+    }
     final target = i == 0 ? 0 : _kMenuIndex;
     if (target == _index) return;
-    setState(() {
-      _index = target;
-      if (target == _kMenuIndex) _menuVisited = true;
-    });
+    setState(() { _index = target; if (target == _kMenuIndex) _menuVisited = true; });
   }
 
   Widget _buildHome() => HomeScreen(
@@ -279,17 +279,16 @@ class _AppShellState extends ConsumerState<AppShell> {
                   )
                 : SafeArea(
                     child: _MobileTabs(
-                      index: _index == 0 ? 0 : 1,
+                      index: _index == 0 ? 0 : (_index == _kJournalIndex ? 2 : 1),
                       home: _buildHome(),
-                      menu: (_menuVisited || _index != 0)
-                          ? _buildMenu()
-                          : const SizedBox.shrink(),
+                      menu: _menuVisited ? _buildMenu() : const SizedBox.shrink(),
+                      journal: _journalVisited ? const TravelJournalScreen(showAppBar: false) : const SizedBox.shrink(),
                     ),
                   ),
             bottomNavigationBar: hasSidebar
                 ? null
                 : AppBottomNav(
-                    currentIndex: _index == 0 ? 0 : 1,
+                    currentIndex: _index == 0 ? 0 : (_index == _kJournalIndex ? 2 : 1),
                     onTap: _handleMobileNavTap,
                     menuBadge: unreadNotifications + unreadMessages,
                   ),
@@ -308,11 +307,13 @@ class _MobileTabs extends StatelessWidget {
     required this.index,
     required this.home,
     required this.menu,
+    required this.journal,
   });
 
   final int index;
   final Widget home;
   final Widget menu;
+  final Widget journal;
 
   @override
   Widget build(BuildContext context) {
@@ -321,6 +322,7 @@ class _MobileTabs extends StatelessWidget {
       children: [
         _TabLayer(active: index == 0, side: -1, child: home),
         _TabLayer(active: index == 1, side: 1, child: menu),
+        _TabLayer(active: index == 2, side: 1, child: journal),
       ],
     );
   }
