@@ -145,6 +145,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     await showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
       builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) => SafeArea(top: false,
         child: Container(
