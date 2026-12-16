@@ -1,0 +1,110 @@
+import 'dart:typed_data';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import '../models/ticket.dart';
+
+/// Génère le reçu horizontal partagé dans Yonwa et imprimable en PDF.
+class TicketPdfService {
+  static Future<Uint8List> buildShareableReceipt({
+    required Ticket ticket,
+    required String experienceTitle,
+  }) async {
+    final document = pw.Document();
+    document.addPage(
+      pw.Page(
+        pageFormat: const PdfPageFormat(720, 220, marginAll: 12),
+        build: (_) => pw.Stack(
+          children: [
+            pw.Container(
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.blueGrey700, width: 1.2),
+              ),
+              padding: const pw.EdgeInsets.all(10),
+              child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                children: [
+                  pw.SizedBox(
+                    width: 145,
+                    child: pw.Column(
+                      mainAxisAlignment: pw.MainAxisAlignment.center,
+                      children: [
+                        pw.Text('YONWA', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, letterSpacing: 2)),
+                        pw.SizedBox(height: 7),
+                        pw.BarcodeWidget(
+                          barcode: pw.Barcode.qrCode(),
+                          data: ticket.qrToken,
+                          width: 104,
+                          height: 104,
+                        ),
+                        pw.SizedBox(height: 5),
+                        pw.Text('SCANNER POUR ENTRER', style: const pw.TextStyle(fontSize: 7)),
+                      ],
+                    ),
+                  ),
+                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Expanded(
+                    flex: 3,
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        children: [
+                          pw.Text('EXPÉRIENCE', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                          pw.SizedBox(height: 6),
+                          pw.Text(experienceTitle, maxLines: 2, style: pw.TextStyle(fontSize: 19, fontWeight: pw.FontWeight.bold)),
+                          pw.SizedBox(height: 8),
+                          pw.Text('Billet non nominatif · utilisable par son détenteur', style: const pw.TextStyle(fontSize: 9)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Expanded(
+                    flex: 2,
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        children: [
+                          pw.Text('RÉSERVATION', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                          pw.SizedBox(height: 8),
+                          pw.Text('Référence', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                          pw.Text(ticket.bookingId, maxLines: 1, style: const pw.TextStyle(fontSize: 9)),
+                          pw.SizedBox(height: 7),
+                          pw.Text('Statut', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                          pw.Text(ticket.status, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Expanded(
+                    flex: 2,
+                    child: pw.Padding(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        mainAxisAlignment: pw.MainAxisAlignment.center,
+                        children: [
+                          pw.Text('CODE DU BILLET', style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700)),
+                          pw.SizedBox(height: 7),
+                          pw.Text(ticket.ticketCode, maxLines: 1, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold, letterSpacing: 1.5)),
+                          pw.SizedBox(height: 9),
+                          pw.Text('Valable une seule fois.', style: const pw.TextStyle(fontSize: 8)),
+                          pw.Text('Vérification en ligne obligatoire.', style: const pw.TextStyle(fontSize: 8)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return document.save();
+  }
+}
