@@ -12,6 +12,7 @@ import 'skeleton_loader.dart';
 /// 4. Titre en noir, bold et très lisible
 /// 5. Titre, détails et bouton de réservation sans badges superflus.
 class _MasonryInnerShadowPainter extends CustomPainter {
+  const _MasonryInnerShadowPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size; final paint = Paint();
@@ -145,7 +146,7 @@ class ExperienceMasonryCard extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: EdgeInsets.zero,
                         ),
-                        child: const Text('Réserver', style: TextStyle(
+                        child: Text('Réserver', style: TextStyle(
                           fontSize: 12.5, fontWeight: FontWeight.w700, color: titleColor,
                         )),
                       ),
