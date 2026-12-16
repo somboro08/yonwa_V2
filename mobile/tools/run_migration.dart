@@ -53,7 +53,7 @@ Future<void> main() async {
   print('📦 Tables non trouvées, exécution du SQL de migration...');
 
   // Le SQL de migration
-  final sql = '''
+  final sql = r'''
 create extension if not exists "uuid-ossp";
 
 create table if not exists profiles (
@@ -73,7 +73,7 @@ create policy if not exists "Un utilisateur modifie son propre profil" on profil
 create policy if not exists "Un utilisateur insère son propre profil" on profiles for insert with check (auth.uid() = id);
 
 create or replace function public.handle_new_user()
-returns trigger as \\$\\$
+returns trigger as $
 begin
   insert into public.profiles (id, email, display_name)
   values (
@@ -83,7 +83,7 @@ begin
   );
   return new;
 end;
-\\$\\$ language plpgsql security definer;
+$ language plpgsql security definer;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
