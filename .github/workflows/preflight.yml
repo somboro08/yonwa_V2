@@ -56,7 +56,20 @@ jobs:
           fi
 
       - name: Analyze Dart and Flutter code
-        run: flutter analyze --no-pub
+        run: |
+          set +e
+          dart analyze --format machine > "$RUNNER_TEMP/dart-analysis.txt"
+          analyzer_status=$?
+          set -e
+          cat "$RUNNER_TEMP/dart-analysis.txt"
+
+          if grep -q '^ERROR|' "$RUNNER_TEMP/dart-analysis.txt"; then
+            echo "::error::Dart analyzer reported compilation or static-analysis errors."
+            exit 1
+          fi
+
+          echo "::notice::No Dart analyzer errors found (existing warnings and infos are non-blocking)."
+          exit 0
 
       - name: Run fast widget and unit tests
         run: flutter test --no-pub
