@@ -49,6 +49,12 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Create placeholder environment asset for static analysis
+        run: |
+          if [ ! -f .env.mobile ]; then
+            printf 'SUPABASE_URL=https://example.supabase.co\nSUPABASE_ANON_KEY=placeholder\n' > .env.mobile
+          fi
+
       - name: Analyze Dart and Flutter code
         run: flutter analyze --no-pub
 
