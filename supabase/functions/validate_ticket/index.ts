@@ -58,6 +58,18 @@ serve(async (req) => {
     if (ticket.status === 'CANCELLED') throw new Error('Ce ticket a été annulé')
     if (ticket.status === 'EXPIRED') throw new Error('Ce ticket est expiré')
 
+    const now = new Date()
+    if (ticket.valid_from && now < new Date(ticket.valid_from)) {
+      throw new Error('Ce billet n’est pas encore valable')
+    }
+    if (ticket.valid_until && now > new Date(ticket.valid_until)) {
+      await supabase.from('tickets')
+        .update({ status: 'EXPIRED', updated_at: now.toISOString() })
+        .eq('id', ticket.id)
+        .eq('status', 'VALID')
+      throw new Error('Ce ticket est expiré')
+    }
+
     // Validate atomicity
     const { data: updatedTicket, error: updateError } = await supabase
       .from('tickets')
