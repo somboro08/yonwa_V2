@@ -157,41 +157,16 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// Avatar (connecté) ou icône utilisateur (invité) : ouvre le drawer.
+  /// Icône de menu en trois traits inégaux, à la place de l'avatar illustré.
   Widget _drawerButton(bool isDark, Color ink, {required double size}) {
-    final onTap = onProfileTap ?? onAuthTap;
-    if (isAuthenticated) {
-      return Semantics(
-        button: true,
-        label: 'Ouvrir mon profil et les paramètres rapides',
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Center(
-              child: CircleAvatar(
-                radius: size / 2 - 4,
-                backgroundColor: AppColors.accentBlue,
-                child: Text(userInitial ?? 'U',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
     return _HeaderIconButton(
-      onTap: onTap,
-      icon: AppIcons.user,
+      onTap: onProfileTap ?? onAuthTap,
+      icon: AppIcons.menu,
       ink: ink,
       buttonSize: size,
-      iconSize: 22,
+      iconSize: 23,
       bordered: false,
-      tooltip: 'Mon compte',
+      tooltip: 'Ouvrir le menu',
     );
   }
 
