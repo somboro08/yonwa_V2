@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:experiences_app/models/experience.dart';
 import 'package:experiences_app/widgets/category_frames.dart';
@@ -39,41 +40,21 @@ void main() {
 
   });
 
-  testWidgets('menu: chaque carte déclenche la bonne action', (tester) async {
-    var explore = 0, bookings = 0, assistant = 0, voice = 0, favorites = 0, journal = 0;
-
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: MenuScreen(
-          onExplore: () => explore++,
-          onBookings: () => bookings++,
-          onAssistant: () => assistant++,
-          onVoice: () => voice++,
-          onFavorites: () => favorites++,
-          onJournal: () => journal++,
+  testWidgets('menu: affiche Réservation et Discussion avec Réservation sélectionné par défaut', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(body: MenuScreen()),
         ),
       ),
-    ));
+    );
+    await tester.pump();
 
-    Future<void> tapTile(String label) async {
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
-      await tester.pump();
-    }
-
-    await tapTile('Explorer');
-    await tapTile('Réservations');
-    await tapTile('Favoris');
-    await tapTile('Carnet de voyage');
-    await tapTile('Assistant Griot');
-    await tapTile('Assistant vocal');
-
-    expect(explore, 1);
-    expect(bookings, 1);
-    expect(favorites, 1);
-    expect(journal, 1);
-    expect(assistant, 1);
-    expect(voice, 1);
+    expect(find.text('Réservation'), findsOneWidget);
+    expect(find.text('Discussion'), findsOneWidget);
+    final tabBar = tester.widget<TabBar>(find.byType(TabBar).first);
+    expect(tabBar.tabs.length, 2);
+    expect(DefaultTabController.of(tester.element(find.byType(MenuScreen))).index, 0);
   });
 
   testWidgets('les cartes de catégories répondent au toucher', (tester) async {
