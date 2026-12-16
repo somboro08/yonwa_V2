@@ -20,6 +20,7 @@ import 'artisan_experiences_screen.dart';
 import 'artisan_application_screen.dart';
 import 'artisan_balance_screen.dart';
 import 'notifications_screen.dart';
+import 'ticket_validation_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -182,6 +183,16 @@ class ProfileScreen extends ConsumerWidget {
                         builder: (_) => const TravelJournalScreen()),
                   ),
                 ),
+                if (profile?.isArtisan == true)
+                  _SettingsTile(
+                    icon: Icons.qr_code_scanner,
+                    label: 'Vérifier un ticket',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const TicketValidationScreen()),
+                    ),
+                  ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
                     icon: AppIcons.addCircle,
