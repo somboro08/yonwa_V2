@@ -29,28 +29,48 @@ android {
         versionName = flutter.versionName
     }
 
-    signingConfigs {
-        create("release") {
-            val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-                ?: throw GradleException("ANDROID_KEYSTORE_PATH is required for release builds.")
-            val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                ?: throw GradleException("ANDROID_KEYSTORE_PASSWORD is required for release builds.")
-            val keyAliasValue = System.getenv("ANDROID_KEY_ALIAS")
-                ?: throw GradleException("ANDROID_KEY_ALIAS is required for release builds.")
-            val keyPasswordValue = System.getenv("ANDROID_KEY_PASSWORD")
-                ?: throw GradleException("ANDROID_KEY_PASSWORD is required for release builds.")
+    val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val hasReleaseSigning = listOf(
+        releaseStorePath,
+        releaseStorePassword,
+        releaseKeyAlias,
+        releaseKeyPassword
+    ).all { !it.isNullOrBlank() }
 
-            storeFile = file(keystorePath)
-            storePassword = keystorePassword
-            keyAlias = keyAliasValue
-            keyPassword = keyPasswordValue
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseStorePath!!)
+                storePassword = releaseStorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
         }
     }
 
     buildTypes {
         release {
-            // Never publish a release APK signed with the ephemeral debug key.
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
+    // Keep debug/profile development builds usable without production secrets,
+    // but never allow an unsigned release artifact to be produced.
+    tasks.configureEach {
+        if (name == "assembleRelease" || name == "bundleRelease") {
+            doFirst {
+                if (!hasReleaseSigning) {
+                    throw GradleException(
+                        "Release signing is not configured. Provide ANDROID_KEYSTORE_PATH, " +
+                            "ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
+                    )
+                }
+            }
         }
     }
 }
