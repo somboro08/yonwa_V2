@@ -90,7 +90,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               if (isMobile) ...[
                 // Mobile : plus de carrousel, un cadre 9:16 illustré par catégorie.
-                HomeCategoryFrames(onCategoryTap: widget.onCategoryTap),
+                HomeCategoryFrames(onCategoryTap: widget.onCategoryTap, onSeeMoreTap: widget.onSeeMoreTap),
                 const SizedBox(height: 24),
               ] else if (!isDesktop) ...[
                 const _HeroCarousel(),
