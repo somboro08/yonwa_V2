@@ -5,6 +5,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseStorePath,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.yonwa.app"
     compileSdk = flutter.compileSdkVersion
@@ -29,17 +40,6 @@ android {
         versionName = flutter.versionName
     }
 
-    val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-    val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-    val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-    val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-    val hasReleaseSigning = listOf(
-        releaseStorePath,
-        releaseStorePassword,
-        releaseKeyAlias,
-        releaseKeyPassword
-    ).all { !it.isNullOrBlank() }
-
     if (hasReleaseSigning) {
         signingConfigs {
             create("release") {
@@ -59,6 +59,8 @@ android {
         }
     }
 
+}
+
     // Keep debug/profile development builds usable without production secrets,
     // but never allow an unsigned release artifact to be produced.
     tasks.configureEach {
@@ -73,7 +75,6 @@ android {
             }
         }
     }
-}
 
 flutter {
     source = "../.."
