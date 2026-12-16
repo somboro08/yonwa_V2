@@ -57,10 +57,11 @@ jobs:
 
       - name: Analyze Dart and Flutter code
         run: |
-          set +e
-          dart analyze --format machine > "$RUNNER_TEMP/dart-analysis.txt"
-          analyzer_status=$?
-          set -e
+          if dart analyze --format machine > "$RUNNER_TEMP/dart-analysis.txt"; then
+            analyzer_status=0
+          else
+            analyzer_status=$?
+          fi
           cat "$RUNNER_TEMP/dart-analysis.txt"
 
           if grep -q '^ERROR|' "$RUNNER_TEMP/dart-analysis.txt"; then
@@ -68,8 +69,11 @@ jobs:
             exit 1
           fi
 
-          echo "::notice::No Dart analyzer errors found (existing warnings and infos are non-blocking)."
-          exit 0
+          if [ "$analyzer_status" -ne 0 ]; then
+            echo "::notice::Analyzer reported only warnings or infos; no blocking Dart errors were found."
+          else
+            echo "::notice::No Dart analyzer diagnostics found."
+          fi
 
       - name: Run fast widget and unit tests
         run: flutter test --no-pub
