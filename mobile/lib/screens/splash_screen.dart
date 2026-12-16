@@ -19,10 +19,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
-    _logoSlide = Tween<Offset>(begin: const Offset(0, 0.85), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.04, 0.48, curve: Curves.easeOutCubic)));
+    _logoSlide = Tween<Offset>(begin: const Offset(0, 0.85), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.04, 0.40, curve: Curves.easeOutCubic)));
     _logoFade = CurvedAnimation(parent: _controller, curve: const Interval(0.04, 0.32, curve: Curves.easeOut));
-    _wordSlide = Tween<Offset>(begin: const Offset(0, 0.75), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.34, 0.82, curve: Curves.easeOutCubic)));
-    _wordFade = CurvedAnimation(parent: _controller, curve: const Interval(0.34, 0.62, curve: Curves.easeOut));
+    _wordSlide = Tween<Offset>(begin: const Offset(0, 0.75), end: Offset.zero).animate(CurvedAnimation(parent: _controller, curve: const Interval(0.44, 0.84, curve: Curves.easeOutCubic)));
+    _wordFade = CurvedAnimation(parent: _controller, curve: const Interval(0.44, 0.68, curve: Curves.easeOut));
     _controller.forward().whenComplete(_completeSplash);
   }
   void _completeSplash() {
