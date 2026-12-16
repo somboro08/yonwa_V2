@@ -18,8 +18,8 @@ class HomeCategoryFrames extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final width = MediaQuery.sizeOf(context).width;
-    // ~2,3 cadres visibles : le dernier dépasse pour inviter au défilement.
-    final frameWidth = ((width - 40 - 30) / 2.35).clamp(126.0, 148.0).toDouble();
+    // Les cinq catégories restent visibles simultanément sur un écran mobile.
+    final frameWidth = ((width - 40 - 32) / 5).clamp(48.0, 76.0).toDouble();
     final frameHeight = frameWidth * 1.48;
 
     return Column(
@@ -40,7 +40,7 @@ class HomeCategoryFrames extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: kExperienceCategories.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
             itemBuilder: (context, i) {
               final category = kExperienceCategories[i];
               return Appear(
@@ -121,9 +121,9 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                     ),
                   ),
                   Positioned(
-                    left: 14,
-                    right: 14,
-                    bottom: 14,
+                    left: 5,
+                    right: 5,
+                    bottom: 9,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -134,7 +134,7 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 17,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             height: 1.15,
                           ),
