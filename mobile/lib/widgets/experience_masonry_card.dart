@@ -11,6 +11,17 @@ import 'skeleton_loader.dart';
 /// 3. Zone d'information blanche
 /// 4. Titre en noir, bold et très lisible
 /// 5. Titre, détails et bouton de réservation sans badges superflus.
+class _MasonryInnerShadowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size; final paint = Paint();
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x26000000), Colors.transparent, Color(0x42000000)], stops: [0, 0.22, 1]).createShader(rect));
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0x18000000), Colors.transparent, Color(0x18000000)], stops: [0, 0.18, 1]).createShader(rect));
+  }
+  @override
+  bool shouldRepaint(covariant _MasonryInnerShadowPainter oldDelegate) => false;
+}
+
 class ExperienceMasonryCard extends StatelessWidget {
   final Experience experience;
   final VoidCallback onTap;
@@ -71,6 +82,7 @@ class ExperienceMasonryCard extends StatelessWidget {
                       )
                     else
                       Container(color: Colors.grey.shade300),
+                    const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _MasonryInnerShadowPainter()))),
                     Positioned(
                       top: 9,
                       left: 0,

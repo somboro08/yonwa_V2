@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/experience_categories.dart';
@@ -71,6 +72,17 @@ class _CategoryFrame extends StatefulWidget {
   State<_CategoryFrame> createState() => _CategoryFrameState();
 }
 
+class _CategoryInnerShadowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size; final paint = Paint();
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x26000000), Colors.transparent, Color(0x42000000)], stops: [0, 0.22, 1]).createShader(rect));
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0x18000000), Colors.transparent, Color(0x18000000)], stops: [0, 0.18, 1]).createShader(rect));
+  }
+  @override
+  bool shouldRepaint(covariant _CategoryInnerShadowPainter oldDelegate) => false;
+}
+
 class _CategoryFrameState extends State<_CategoryFrame> {
   bool _pressed = false;
 
@@ -105,10 +117,14 @@ class _CategoryFrameState extends State<_CategoryFrame> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    category.assetPath,
+                  CachedNetworkImage(
+                    imageUrl: category.imageUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _fallback(category),
+                    memCacheWidth: 420,
+                    maxWidthDiskCache: 960,
+                    placeholder: (_, __) => Image.asset(category.assetPath, fit: BoxFit.cover),
+                    errorWidget: (_, __, ___) => Image.asset(category.assetPath, fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _fallback(category)),
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -120,6 +136,7 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                       ),
                     ),
                   ),
+                  Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _CategoryInnerShadowPainter()))),
                   Positioned(
                     left: 5,
                     right: 5,

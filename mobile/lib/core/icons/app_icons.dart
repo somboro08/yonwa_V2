@@ -14,6 +14,7 @@ abstract final class AppIcons {
   static const IconData menu = Iconsax.menu;
   static const IconData discover = Iconsax.discover;
   static const IconData calendar = Iconsax.calendar;
+  static const IconData book = Icons.menu_book_outlined;
   static const IconData assistant = Iconsax.magicpen;
   static const IconData back = Iconsax.arrow_left;
   static const IconData chevronRight = Iconsax.arrow_right_3;

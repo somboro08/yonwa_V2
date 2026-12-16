@@ -7,6 +7,17 @@ import 'skeleton_loader.dart';
 
 /// Carte d'expérience : image de fond, accroche, nom du guide.
 /// Ombre intérieure légère pour la profondeur, sans casser le rendu plat.
+class _ExperienceInnerShadowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size; final paint = Paint();
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x30000000), Colors.transparent, Color(0x44000000)], stops: [0, 0.2, 1]).createShader(rect));
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0x20000000), Colors.transparent, Color(0x20000000)], stops: [0, 0.18, 1]).createShader(rect));
+  }
+  @override
+  bool shouldRepaint(covariant _ExperienceInnerShadowPainter oldDelegate) => false;
+}
+
 class ExperienceCard extends StatelessWidget {
   final Experience experience;
   final VoidCallback onTap;
@@ -36,11 +47,8 @@ class ExperienceCard extends StatelessWidget {
               placeholder: (context, url) => const SkeletonBox(height: double.infinity, borderRadius: BorderRadius.zero),
               errorWidget: (context, url, error) => Container(color: AppColors.lightSurfaceRaised),
             ),
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black54], stops: [0.4, 1.0]),
-              ),
-            ),
+            Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black54], stops: [0.4, 1.0]))),
+            const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _ExperienceInnerShadowPainter()))),
             Container(
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white.withOpacity(0.08), width: 1)),
             ),
