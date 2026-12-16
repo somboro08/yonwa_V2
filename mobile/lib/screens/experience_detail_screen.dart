@@ -145,8 +145,8 @@ class _ExperienceDetailScreenState
 
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final suggestions = ref.watch(experiencesProvider);
-    final artisanProfile = exp.guideId.isNotEmpty
-        ? ref.watch(publicProfileProvider(exp.guideId)).valueOrNull
+    final artisanAvatarUrl = exp.guideId.isNotEmpty
+        ? ref.watch(publicProfileProvider(exp.guideId)).valueOrNull?.avatarUrl
         : null;
     final isFav =
         ref.watch(favoriteIdsProvider).value?.contains(exp.id) ?? false;
@@ -173,6 +173,7 @@ class _ExperienceDetailScreenState
                     border,
                     suggestions,
                     isFav,
+                    artisanAvatarUrl,
                     reviewsAsync,
                     userReviewAsync,
                     expandedHeight),
@@ -188,6 +189,7 @@ class _ExperienceDetailScreenState
               border,
               suggestions,
               isFav,
+              artisanAvatarUrl,
               reviewsAsync,
               userReviewAsync,
               expandedHeight),
@@ -204,6 +206,7 @@ class _ExperienceDetailScreenState
       Color border,
       AsyncValue<List<Experience>> suggestions,
       bool isFav,
+      String? artisanAvatarUrl,
       AsyncValue<List<Review>> reviewsAsync,
       AsyncValue<Review?> userReviewAsync,
       double expandedHeight) {
@@ -428,12 +431,12 @@ class _ExperienceDetailScreenState
                               CircleAvatar(
                                 radius: 27,
                                 backgroundColor: categoryColor.withValues(alpha: .14),
-                                backgroundImage: artisanProfile?.avatarUrl != null &&
-                                        artisanProfile!.avatarUrl!.isNotEmpty
-                                    ? NetworkImage(artisanProfile.avatarUrl!)
+                                backgroundImage: artisanAvatarUrl != null &&
+                                        artisanAvatarUrl.isNotEmpty
+                                    ? NetworkImage(artisanAvatarUrl)
                                     : null,
-                                child: artisanProfile?.avatarUrl == null ||
-                                        artisanProfile!.avatarUrl!.isEmpty
+                                child: artisanAvatarUrl == null ||
+                                        artisanAvatarUrl.isEmpty
                                     ? Text(
                                         exp.guideName.isNotEmpty
                                             ? exp.guideName[0].toUpperCase()
