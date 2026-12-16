@@ -28,10 +28,31 @@ class HomeCategoryFrames extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            'Catégories',
-            style: TextStyle(
-                fontSize: 19, fontWeight: FontWeight.w700, color: ink),
+          child: Row(
+            children: [
+              Text(
+                'Catégories',
+                style: TextStyle(
+                    fontSize: 19, fontWeight: FontWeight.w700, color: ink),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: onSeeMoreTap,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 42),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Voir plus', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                    SizedBox(width: 3),
+                    Icon(Icons.arrow_forward_rounded, size: 17),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 14),
