@@ -141,7 +141,7 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                     right: 5,
                     bottom: 9,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
