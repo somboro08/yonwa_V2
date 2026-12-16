@@ -47,6 +47,8 @@ jobs:
           set -euo pipefail
           : "${SUPABASE_URL:?Missing GitHub Actions secret SUPABASE_URL}"
           : "${SUPABASE_ANON_KEY:?Missing GitHub Actions secret SUPABASE_ANON_KEY}"
+          : "${GOOGLE_WEB_CLIENT_ID:?Missing GitHub Actions secret or variable GOOGLE_WEB_CLIENT_ID}"
+          echo "::notice::Google Web OAuth client ID loaded into the mobile config."
           if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
             echo "::error::SUPABASE_URL must be a valid HTTPS project URL."
             exit 1
