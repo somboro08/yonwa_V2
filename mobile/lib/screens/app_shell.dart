@@ -15,8 +15,6 @@ import '../widgets/app_navigation.dart';
 import '../widgets/glass_header.dart';
 import '../widgets/auth_sheet.dart';
 import '../widgets/profile_drawer.dart';
-import '../widgets/sub_page.dart';
-import '../widgets/voice_chat_sheet.dart';
 import '../widgets/event_detail_sheet.dart';
 import 'home_screen.dart';
 import 'explore_screen.dart';
@@ -24,7 +22,6 @@ import 'bookings_screen.dart';
 import 'profile_screen.dart';
 import 'conversations_screen.dart';
 import 'experience_detail_screen.dart';
-import 'favorites_screen.dart';
 import 'menu_screen.dart';
 import 'travel_journal_screen.dart';
 import '../models/experience.dart';
@@ -90,16 +87,8 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _openSearch() => showYonwaSearch(context, onExperienceTap: _openExperience);
 
-  void _openBookings() =>
-      _push(const SubPage(title: 'Réservations', child: BookingsScreen()));
-
   void _openAssistant() =>
       GriotChatScreen.open(context, onExperienceTap: _openExperience);
-
-  void _openVoice() => showAdaptiveSheet(
-        context: context,
-        builder: (_) => const VoiceChatSheet(),
-      );
 
   void _openAuth() => showAdaptiveSheet(
         context: context,
