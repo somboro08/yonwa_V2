@@ -11,8 +11,13 @@ import '../core/navigation/yonwa_page_transition.dart';
 /// carrousel. Un tap ouvre Explorer filtré sur la catégorie.
 class HomeCategoryFrames extends StatelessWidget {
   final ValueChanged<String> onCategoryTap;
+  final VoidCallback? onSeeMoreTap;
 
-  const HomeCategoryFrames({super.key, required this.onCategoryTap});
+  const HomeCategoryFrames({
+    super.key,
+    required this.onCategoryTap,
+    this.onSeeMoreTap,
+  });
 
   @override
   Widget build(BuildContext context) {
