@@ -1,6 +1,11 @@
 # Validation de la typographie, des icônes et des animations Yonwa.
 name: Build & Release Android APK
 
+# Une seule compilation Android active par branche : les anciens builds sont annulés.
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ main, master, mobile-refonte-epuree ]
