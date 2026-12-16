@@ -43,6 +43,7 @@ class _TicketValidationScreenState extends ConsumerState<TicketValidationScreen>
       final client = ref.read(supabaseClientProvider);
       final service = TicketsService(client);
       await service.validateTicket(qrToken: qrToken, ticketCode: ticketCode);
+      if (!mounted) return;
       setState(() {
         _resultMessage = '✅ Ticket validé avec succès !';
         _resultSuccess = true;
