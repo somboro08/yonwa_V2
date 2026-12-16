@@ -146,11 +146,12 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                       children: [
                         Text(
                           category.label,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11.5,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             height: 1.15,
                           ),
