@@ -7,6 +7,7 @@ import 'package:printing/printing.dart';
 import 'package:http/http.dart' as http;
 import '../core/constants/app_colors.dart';
 import '../models/conversation.dart';
+import '../models/message.dart';
 import '../models/ticket.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/auth_provider.dart';
