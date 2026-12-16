@@ -54,7 +54,7 @@ void main() {
     expect(find.text('Discussion'), findsOneWidget);
     final tabBar = tester.widget<TabBar>(find.byType(TabBar).first);
     expect(tabBar.tabs.length, 2);
-    expect(DefaultTabController.of(tester.element(find.byType(MenuScreen))).index, 0);
+    expect(DefaultTabController.of(tester.element(find.byType(TabBar).first)).index, 0);
   });
 
   testWidgets('les cartes de catégories répondent au toucher', (tester) async {
