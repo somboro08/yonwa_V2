@@ -122,9 +122,8 @@ class _CategoryFrameState extends State<_CategoryFrame> {
                     fit: BoxFit.cover,
                     memCacheWidth: 420,
                     maxWidthDiskCache: 960,
-                    placeholder: (_, __) => Image.asset(category.assetPath, fit: BoxFit.cover),
-                    errorWidget: (_, __, ___) => Image.asset(category.assetPath, fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _fallback(category)),
+                    placeholder: (_, __) => _fallback(category),
+                    errorWidget: (_, __, ___) => _fallback(category),
                   ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
