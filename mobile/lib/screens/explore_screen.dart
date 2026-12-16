@@ -446,39 +446,3 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
   }
 }
- extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color accentColor;
-
-  const _FilterChip(
-      {required this.label,
-      required this.selected,
-      required this.onTap,
-      this.accentColor = AppColors.accentBlue});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-            color: selected ? accentColor : Colors.transparent,
-            border: Border.all(color: selected ? accentColor : border),
-            borderRadius: BorderRadius.circular(20)),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: selected ? Colors.white : ink)),
-      ),
-    );
-  }
-}
