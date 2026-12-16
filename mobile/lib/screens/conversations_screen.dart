@@ -8,7 +8,8 @@ import '../providers/auth_provider.dart';
 import 'chat_screen.dart';
 
 class ConversationsScreen extends ConsumerStatefulWidget {
-  const ConversationsScreen({super.key});
+  final bool showAppBar;
+  const ConversationsScreen({super.key, this.showAppBar = true});
 
   @override
   ConsumerState<ConversationsScreen> createState() => _ConversationsScreenState();
@@ -36,7 +37,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
+      appBar: widget.showAppBar ? AppBar(
         titleSpacing: 20,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +46,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
             Text('Tes échanges avec les artisans', style: TextStyle(fontSize: 12, color: soft, fontWeight: FontWeight.w400)),
           ],
         ),
-      ),
+      ) : null,
       body: Column(
         children: [
           Padding(
