@@ -17,6 +17,7 @@ import '../providers/reviews_provider.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/recent_experiences_provider.dart';
 import '../providers/companion_provider.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/skeleton_loader.dart';
 import '../widgets/experience_card.dart';
 import '../core/utils/adaptive_sheet.dart';
@@ -144,6 +145,9 @@ class _ExperienceDetailScreenState
 
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final suggestions = ref.watch(experiencesProvider);
+    final artisanProfile = exp.guideId.isNotEmpty
+        ? ref.watch(publicProfileProvider(exp.guideId)).valueOrNull
+        : null;
     final isFav =
         ref.watch(favoriteIdsProvider).value?.contains(exp.id) ?? false;
     final reviewsAsync = ref.watch(reviewsProvider(exp.id));
@@ -424,16 +428,23 @@ class _ExperienceDetailScreenState
                               CircleAvatar(
                                 radius: 27,
                                 backgroundColor: categoryColor.withValues(alpha: .14),
-                                child: Text(
-                                  exp.guideName.isNotEmpty
-                                      ? exp.guideName[0].toUpperCase()
-                                      : '?',
-                                  style: TextStyle(
-                                    color: categoryColor,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
+                                backgroundImage: artisanProfile?.avatarUrl != null &&
+                                        artisanProfile!.avatarUrl!.isNotEmpty
+                                    ? NetworkImage(artisanProfile.avatarUrl!)
+                                    : null,
+                                child: artisanProfile?.avatarUrl == null ||
+                                        artisanProfile!.avatarUrl!.isEmpty
+                                    ? Text(
+                                        exp.guideName.isNotEmpty
+                                            ? exp.guideName[0].toUpperCase()
+                                            : '?',
+                                        style: TextStyle(
+                                          color: categoryColor,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      )
+                                    : null,
                               ),
                               const SizedBox(width: 13),
                               Expanded(
