@@ -41,6 +41,13 @@ const List<ExperienceCategory> kExperienceCategories = [
     imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Poterie_de_S%C3%A8_%28B%C3%A9nin%29_%283%29.jpg/960px-Poterie_de_S%C3%A8_%28B%C3%A9nin%29_%283%29.jpg',
   ),
   ExperienceCategory(
+    value: 'sculpture',
+    label: 'Art',
+    subtitle: 'Sculpture, bronze, créations',
+    color: AppColors.accentYellow,
+    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/0b/Benin_Bronze_Artisan_Working.jpg',
+  ),
+  ExperienceCategory(
     value: 'danse',
     label: 'Arts & Musique',
     subtitle: 'Danse, tambours, chants',
