@@ -35,6 +35,11 @@ jobs:
             end
           '
 
+      - name: Lint GitHub Actions workflows and embedded shell scripts
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
