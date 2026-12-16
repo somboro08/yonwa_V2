@@ -50,7 +50,7 @@ class _NavItem extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
-    final selectedBg = isDark ? AppColors.darkBg.withValues(alpha: 0.88) : AppColors.lightBg.withValues(alpha: 0.92);
+    final selectedBg = isDark ? AppColors.darkBg.withValues(alpha: 0.88) : AppColors.lightSurfaceRaised.withValues(alpha: 0.92);
     return Semantics(button: true, selected: active, label: label,
       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () { HapticFeedback.selectionClick(); onTap(); },
         child: AnimatedContainer(duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic,
