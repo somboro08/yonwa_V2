@@ -42,6 +42,10 @@ class TravelJournalScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (!showAppBar) ...[
+                      Text('Carnet de voyage', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: ink)),
+                      const SizedBox(height: 18),
+                    ],
                     AppIcon(icon: AppIcons.discover, color: inkSoft, size: 48),
                     const SizedBox(height: 16),
                     Text('Pas encore de voyage', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: ink)),
@@ -70,6 +74,10 @@ class TravelJournalScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              if (!showAppBar) ...[
+                Text('Carnet de voyage', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: ink)),
+                const SizedBox(height: 18),
+              ],
               // Stats summary
               Container(
                 padding: const EdgeInsets.all(20),
