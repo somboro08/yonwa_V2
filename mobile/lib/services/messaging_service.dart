@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as path;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -141,6 +142,48 @@ class MessagingService {
           .single();
       await _client.from('conversations').update({
         'last_message': caption.isEmpty ? '📷 Photo' : caption,
+        'last_message_at': DateTime.now().toIso8601String(),
+      }).eq('id', conversationId);
+      final data = Map<String, dynamic>.from(response);
+      data['attachment_url'] = await _client.storage
+          .from('chat-attachments')
+          .createSignedUrl(objectPath, 3600);
+      return MessageModel.fromJson(data);
+    } catch (_) {
+      await _client.storage.from('chat-attachments').remove([objectPath]);
+      rethrow;
+    }
+  }
+
+  Future<MessageModel> sendTicketPdf({
+    required String conversationId,
+    required String senderId,
+    required Uint8List pdfBytes,
+    required String experienceTitle,
+    required Map<String, dynamic> ticketMetadata,
+  }) async {
+    if (!_ready) throw Exception('Supabase non disponible.');
+    final receiverId = await _receiverId(conversationId, senderId);
+    final objectPath = '$conversationId/$senderId/${const Uuid().v4()}_ticket-yonwa.pdf';
+    await _client!.storage.from('chat-attachments').uploadBinary(
+      objectPath,
+      pdfBytes,
+      fileOptions: const FileOptions(contentType: 'application/pdf', upsert: false),
+    );
+    try {
+      final content = '🎟 Billet Yonwa · $experienceTitle';
+      final response = await _client.from('messages').insert({
+        'conversation_id': conversationId,
+        'sender_id': senderId,
+        'receiver_id': receiverId,
+        'content': content,
+        'attachment_path': objectPath,
+        'attachment_name': 'Billet-Yonwa.pdf',
+        'attachment_mime_type': 'application/pdf',
+        'attachment_metadata': ticketMetadata,
+      }).select().single();
+      await _client.from('conversations').update({
+        'last_message': content,
         'last_message_at': DateTime.now().toIso8601String(),
       }).eq('id', conversationId);
       final data = Map<String, dynamic>.from(response);
