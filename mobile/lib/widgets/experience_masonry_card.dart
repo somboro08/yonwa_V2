@@ -84,9 +84,9 @@ class ExperienceMasonryCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const AppIcon(icon: AppIcons.location, color: titleColor, size: 10),
+                          AppIcon(icon: AppIcons.location, color: titleColor, size: 10),
                           const SizedBox(width: 3),
-                          Text(experience.city, style: const TextStyle(
+                          Text(experience.city, style: TextStyle(
                             color: titleColor, fontSize: 10, fontWeight: FontWeight.w700,
                           )),
                         ]),
