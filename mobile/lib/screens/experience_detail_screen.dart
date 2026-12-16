@@ -397,19 +397,6 @@ class _ExperienceDetailScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: categoryColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20)),
-                        child: Text(exp.city,
-                            style: TextStyle(
-                                color: categoryColor,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(height: 12),
                       Text(exp.title,
                           style: TextStyle(
                               fontSize: 23,
@@ -419,104 +406,138 @@ class _ExperienceDetailScreenState
                       Text(exp.tagline,
                           style: TextStyle(fontSize: 14, color: inkSoft)),
                       const SizedBox(height: 16),
-                      // Trust badges
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _buildBadge(
-                                Icons.verified, 'Certifié', categoryColor),
-                            const SizedBox(width: 8),
-                            _buildBadge(
-                                Icons.shield, 'Sécurisé', AppColors.success),
-                            const SizedBox(width: 8),
-                            _buildBadge(Icons.favorite, 'Authentique',
-                                AppColors.accentYellow),
-                            const SizedBox(width: 8),
-                            _buildBadge(Icons.replay, 'Remboursable',
-                                AppColors.accentOrange),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () {
-                          if (exp.guideId.isNotEmpty) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => ArtisanProfileScreen(
-                                      artisanId: exp.guideId)),
-                            );
-                          }
-                        },
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                                radius: 16,
-                                backgroundColor: categoryColor,
+                      // Profil de l'artisan : une ligne dédiée, plus visible.
+                      InkWell(
+                        onTap: exp.guideId.isEmpty
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ArtisanProfileScreen(
+                                        artisanId: exp.guideId),
+                                  ),
+                                ),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 27,
+                                backgroundColor: categoryColor.withValues(alpha: .14),
                                 child: Text(
-                                    exp.guideName.isNotEmpty
-                                        ? exp.guideName[0]
-                                        : '?',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600))),
-                            const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(exp.guideName,
-                                    style: TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w500,
-                                        color: ink)),
-                                const Text('Voir le profil de l\'artisan',
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.accentBlue)),
-                              ],
-                            ),
-                            if (exp.guideId.isNotEmpty) ...[
-                              GestureDetector(
-                                onTap: () => _openChat(exp),
-                                child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                      color: AppColors.accentBlue
-                                          .withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(10)),
-                                  child: const Icon(Icons.chat_outlined,
-                                      color: AppColors.accentBlue, size: 16),
+                                  exp.guideName.isNotEmpty
+                                      ? exp.guideName[0].toUpperCase()
+                                      : '?',
+                                  style: TextStyle(
+                                    color: categoryColor,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 13),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      exp.guideName.isEmpty
+                                          ? 'Artisan'
+                                          : exp.guideName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    const Text(
+                                      'Accéder au profil de l’artisan',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.accentBlue,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (exp.guideId.isNotEmpty)
+                                Icon(Icons.chevron_right_rounded,
+                                    color: inkSoft, size: 22),
                             ],
-                            const AppIcon(
-                                icon: AppIcons.star,
-                                color: AppColors.accentYellow,
-                                size: 15),
-                            const SizedBox(width: 4),
-                            Text('${exp.rating}',
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: ink)),
-                          ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 8),
+                      // La ville et le contact sont regroupés sous le profil.
                       Row(
+                        children: [
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: categoryColor.withValues(alpha: .10),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.location_on_outlined,
+                                      size: 14, color: categoryColor),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      exp.city,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: categoryColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          if (exp.guideId.isNotEmpty)
+                            TextButton.icon(
+                              onPressed: () => _openChat(exp),
+                              icon: const Icon(Icons.chat_bubble_outline,
+                                  size: 17),
+                              label: const Text('Contacter'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.accentBlue,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
                           _InfoPill(
                               icon: AppIcons.clock,
                               label: exp.duration,
                               ink: ink,
                               isDark: isDark),
-                          const SizedBox(width: 10),
                           _InfoPill(
                               icon: AppIcons.users,
                               label: exp.groupSize,
+                              ink: ink,
+                              isDark: isDark),
+                          _InfoPill(
+                              icon: AppIcons.star,
+                              label: '${exp.rating} · ${exp.reviewCount} avis',
                               ink: ink,
                               isDark: isDark),
                         ],
@@ -528,9 +549,10 @@ class _ExperienceDetailScreenState
                               fontWeight: FontWeight.w600,
                               color: ink)),
                       const SizedBox(height: 8),
-                      Text(exp.description,
-                          style: TextStyle(
-                              fontSize: 14, color: inkSoft, height: 1.5)),
+                      _ExpandableDescription(
+                        description: exp.description,
+                        color: inkSoft,
+                      ),
                       const SizedBox(height: 20),
                       if (exp.latitude != 0 && exp.longitude != 0) ...[
                         Container(
@@ -551,10 +573,18 @@ class _ExperienceDetailScreenState
                                 ),
                                 children: [
                                   TileLayer(
-                                    urlTemplate: isDark
-                                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                                        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                                    subdomains: const ['a', 'b', 'c', 'd'],
+                                    urlTemplate:
+                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    userAgentPackageName: 'com.yonwa.app',
+                                  ),
+                                  RichAttributionWidget(
+                                    attributions: [
+                                      TextSourceAttribution(
+                                        '© OpenStreetMap contributors',
+                                        onTap: () => launchUrl(Uri.parse(
+                                            'https://www.openstreetmap.org/copyright')),
+                                      ),
+                                    ],
                                   ),
                                   MarkerLayer(
                                     markers: [
@@ -904,24 +934,6 @@ class _ExperienceDetailScreenState
                   ],
                 ),
                 const Spacer(),
-                if (exp.guideId.isNotEmpty) ...[
-                  GestureDetector(
-                    onTap: () => _openChat(exp),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkSurfaceRaised
-                              : AppColors.lightSurfaceRaised,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: border)),
-                      child: const Icon(Icons.chat_outlined,
-                          color: AppColors.accentBlue, size: 20),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
                 SizedBox(
                   width: 160,
                   child: ElevatedButton(
@@ -964,27 +976,6 @@ class _ExperienceDetailScreenState
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Erreur : $e')));
     }
-  }
-
-  Widget _buildBadge(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 12),
-          const SizedBox(width: 4),
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
   }
 
   Widget _buildReviewForm(bool isDark, Color ink, Color border) {
@@ -1112,6 +1103,64 @@ class _ExperienceDetailScreenState
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ExpandableDescription extends StatefulWidget {
+  final String description;
+  final Color color;
+
+  const _ExpandableDescription({
+    required this.description,
+    required this.color,
+  });
+
+  @override
+  State<_ExpandableDescription> createState() =>
+      _ExpandableDescriptionState();
+}
+
+class _ExpandableDescriptionState extends State<_ExpandableDescription> {
+  bool _expanded = false;
+
+  List<String> get _sentences => widget.description
+      .trim()
+      .split(RegExp(r'(?<=[.!?])\s+'))
+      .where((sentence) => sentence.trim().isNotEmpty)
+      .toList();
+
+  @override
+  Widget build(BuildContext context) {
+    final sentences = _sentences;
+    final canExpand = sentences.length > 3;
+    final visibleText = !_expanded && canExpand
+        ? sentences.take(3).join(' ')
+        : widget.description;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          visibleText,
+          style: TextStyle(fontSize: 14, color: widget.color, height: 1.5),
+        ),
+        if (canExpand) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => setState(() => _expanded = !_expanded),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(_expanded ? 'Réduire' : 'Lire la suite'),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
