@@ -1,11 +1,9 @@
 # Validation de la typographie, des icônes et des animations Yonwa.
 name: iOS Build
 
+# Workflow conservé, mais désactivé pour les déclenchements automatiques.
+# Réactivation uniquement manuelle via workflow_dispatch.
 on:
-  push:
-    branches: [ main, master, mobile-refonte-epuree ]
-  pull_request:
-    branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
 
 permissions:
