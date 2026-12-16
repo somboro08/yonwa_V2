@@ -8,6 +8,7 @@ import 'skeleton_loader.dart';
 /// Carte d'expérience : image de fond, accroche, nom du guide.
 /// Ombre intérieure légère pour la profondeur, sans casser le rendu plat.
 class _ExperienceInnerShadowPainter extends CustomPainter {
+  const _ExperienceInnerShadowPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size; final paint = Paint();
