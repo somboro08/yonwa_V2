@@ -7,7 +7,7 @@ import 'skeleton_loader.dart';
 
 /// Card d'expérience au style détaillé Masonry :
 /// 1. Grande image immersive en haut avec coins supérieurs arrondis
-/// 2. Badge orange de lieu (ex: Ouidah, Porto-Novo, Abomey, Ganvié) sur l'image
+/// 2. Ville centrée dans un badge discret, sans aplat coloré
 /// 3. Zone d'information blanche
 /// 4. Titre en noir, bold et très lisible
 /// 5. Titre, détails et bouton de réservation sans badges superflus.
@@ -73,20 +73,24 @@ class ExperienceMasonryCard extends StatelessWidget {
                       Container(color: Colors.grey.shade300),
                     Positioned(
                       top: 9,
-                      left: 9,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: AppColors.accentBlue,
+                          color: cardBg.withValues(alpha: isDark ? 0.12 : 0.10),
+                          border: Border.all(color: cardBorder.withValues(alpha: 0.9), width: 0.8),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const AppIcon(icon: AppIcons.location, color: Colors.white, size: 10),
+                          const AppIcon(icon: AppIcons.location, color: titleColor, size: 10),
                           const SizedBox(width: 3),
                           Text(experience.city, style: const TextStyle(
-                            color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700,
+                            color: titleColor, fontSize: 10, fontWeight: FontWeight.w700,
                           )),
                         ]),
+                      ),
                       ),
                     ),
                   ],
@@ -122,14 +126,15 @@ class ExperienceMasonryCard extends StatelessWidget {
                       child: ElevatedButton(
                         onPressed: onTap,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.accentBlue,
-                          foregroundColor: Colors.white,
+                          backgroundColor: cardBg.withValues(alpha: isDark ? 0.12 : 0.10),
+                          foregroundColor: titleColor,
                           elevation: 0,
+                          side: BorderSide(color: cardBorder.withValues(alpha: 0.9), width: 0.9),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                           padding: EdgeInsets.zero,
                         ),
                         child: const Text('Réserver', style: TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white,
+                          fontSize: 12.5, fontWeight: FontWeight.w700, color: titleColor,
                         )),
                       ),
                     ),
