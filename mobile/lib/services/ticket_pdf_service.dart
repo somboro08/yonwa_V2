@@ -41,7 +41,7 @@ class TicketPdfService {
                       ],
                     ),
                   ),
-                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Container(width: 1, color: PdfColors.blueGrey400, margin: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 12)),
                   pw.Expanded(
                     flex: 3,
                     child: pw.Padding(
@@ -59,7 +59,7 @@ class TicketPdfService {
                       ),
                     ),
                   ),
-                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Container(width: 1, color: PdfColors.blueGrey400, margin: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 12)),
                   pw.Expanded(
                     flex: 2,
                     child: pw.Padding(
@@ -79,7 +79,7 @@ class TicketPdfService {
                       ),
                     ),
                   ),
-                  pw.VerticalDivider(color: PdfColors.blueGrey400, thickness: 1, width: 18),
+                  pw.Container(width: 1, color: PdfColors.blueGrey400, margin: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 12)),
                   pw.Expanded(
                     flex: 2,
                     child: pw.Padding(
