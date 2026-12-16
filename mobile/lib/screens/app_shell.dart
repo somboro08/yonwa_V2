@@ -175,17 +175,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             key: ValueKey<int>(_index), child: _buildPage(isDesktop)),
       );
 
-  Widget _buildMenu() =>
-      MenuScreen(
-        onExplore: _openExplore,
-        onBookings: _openBookings,
-        onAssistant: _openAssistant,
-        onVoice: _openVoice,
-        onFavorites: () => _requireAuth(
-            () => _push(FavoritesScreen(onExperienceTap: _openExperience))),
-        onJournal: () =>
-            _requireAuth(() => _push(const TravelJournalScreen())),
-      );
+  Widget _buildMenu() => const MenuScreen();
 
   @override
   Widget build(BuildContext context) {
