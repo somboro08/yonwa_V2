@@ -9,13 +9,21 @@ concurrency:
 on:
   push:
     branches: [ main, master, mobile-refonte-epuree ]
+  pull_request:
+    branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  preflight:
+    name: Preflight CI (analyse rapide)
+    uses: ./.github/workflows/preflight.yml
+
   build-and-release-apk:
+    needs: preflight
+    if: github.event_name != 'pull_request'
     name: Build & Release Android APK
     runs-on: ubuntu-latest
     env:
