@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
+import 'core/config/app_config.dart';
 import 'core/navigation/yonwa_page_transition.dart';
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
@@ -43,6 +44,7 @@ Future<void> main() async {
   } catch (_) {
     // Les dart-defines restent disponibles pour les builds CI et release.
   }
+  AppConfig.initialize(mobileConfig);
 
   const suppliedUrl = String.fromEnvironment('SUPABASE_URL');
   const suppliedAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
