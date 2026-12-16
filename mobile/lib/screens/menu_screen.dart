@@ -55,7 +55,7 @@ class MenuScreen extends StatelessWidget {
                   Tab(height: 46, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.chat_bubble_outline_rounded, size: 17),
                     SizedBox(width: 7),
-                    Text('Messages'),
+                    Text('Chat'),
                   ])),
                 ],
               ),
