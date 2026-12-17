@@ -175,7 +175,7 @@ class _OnboardingSheetState extends State<OnboardingSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Les expÃ©riences arrivent bientÃ´t. Tu peux dÃ©couvrir Yonwa en attendant.',
+                'Les expériences arrivent bientôt. Tu peux découvrir Yonwa en attendant.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),

@@ -24,7 +24,7 @@ import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import '../widgets/ai_assistant_sheet.dart';
 import 'booking_form_screen.dart';
-import 'buy_ticket_screen.dart';
+import '../widgets/ticket_checkout_sheet.dart';
 import 'artisan_profile_screen.dart';
 import '../widgets/video_swipe_viewer.dart';
 import '../widgets/artisan_media_section.dart';
@@ -951,10 +951,8 @@ class _ExperienceDetailScreenState
                 SizedBox(
                   width: 160,
                   child: ElevatedButton(
-                    onPressed: () => _requireAuthThen(() {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => BuyTicketScreen(experience: exp)));
-                    }),
+                    onPressed: () => _requireAuthThen(
+                        () => showTicketCheckout(context, ref, exp)),
                     child: const Text('Acheter un ticket'),
                   ),
                 ),

@@ -1,10 +1,67 @@
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import '../core/utils/session_format.dart';
 import '../models/ticket.dart';
 
 /// Génère le reçu horizontal partagé dans Yonwa et imprimable en PDF.
 class TicketPdfService {
+  // La police PDF par défaut ne couvre que le latin occidental.
+  static String _printable(String value) => value
+      .replaceAll('ɛ', 'e')
+      .replaceAll('Ɛ', 'E')
+      .replaceAll('ɔ', 'o')
+      .replaceAll('Ɔ', 'O')
+      .replaceAll('ɖ', 'd')
+      .replaceAll('Ɖ', 'D')
+      .replaceAll(RegExp('[\u2018\u2019]'), "'")
+      .replaceAll(RegExp('[\u2013\u2014]'), '-')
+      .replaceAll(RegExp('[^\x20-\x7e\u00a0-\u00ff]'), '');
+
+  /// Un ticket par page, à télécharger ou partager.
+  static Future<Uint8List> buildTicketsPdf(
+    List<Ticket> tickets, {
+    String? experienceTitle,
+  }) async {
+    final document = pw.Document();
+    for (final ticket in tickets) {
+      final title = experienceTitle ?? ticket.experienceTitle;
+      final date = ticket.experienceDate;
+      document.addPage(
+        pw.Page(
+          pageFormat: const PdfPageFormat(360, 520, marginAll: 18),
+          build: (_) => pw.Center(
+            child: pw.Column(
+              mainAxisSize: pw.MainAxisSize.min,
+              children: [
+                pw.Text('YONWA', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                pw.SizedBox(height: 16),
+                if (title != null)
+                  pw.Text(_printable(title), textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                if (ticket.experienceCity != null) ...[
+                  pw.SizedBox(height: 6),
+                  pw.Text(_printable(ticket.experienceCity!), style: const pw.TextStyle(fontSize: 12)),
+                ],
+                if (date != null) ...[
+                  pw.SizedBox(height: 4),
+                  pw.Text(_printable(formatSession(date, withTime: ticket.hasSlot)), style: const pw.TextStyle(fontSize: 12)),
+                ],
+                pw.SizedBox(height: 22),
+                pw.BarcodeWidget(barcode: pw.Barcode.qrCode(), data: ticket.qrToken, width: 170, height: 170),
+                pw.SizedBox(height: 14),
+                pw.Text(ticket.ticketCode, style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, letterSpacing: 2)),
+                pw.SizedBox(height: 18),
+                pw.Text("Ce ticket n'est pas nominatif.", style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+                pw.Text("Il ne peut être utilisé qu'une seule fois.", style: const pw.TextStyle(fontSize: 10)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return document.save();
+  }
+
   static Future<Uint8List> buildShareableReceipt({
     required Ticket ticket,
     required String experienceTitle,

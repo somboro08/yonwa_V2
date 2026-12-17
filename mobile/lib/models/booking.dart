@@ -58,7 +58,7 @@ class Booking extends Equatable {
       totalFcfa: json['total_fcfa'] as int,
       status: json['status'] as String? ?? 'en attente',
       paymentMethod: json['payment_method'] != null ? PaymentMethod.values.firstWhere((e) => e.name == json['payment_method'], orElse: () => PaymentMethod.cash) : null,
-      paymentStatus: json['payment_status'] != null ? PaymentStatus.values.firstWhere((e) => e.name == json['payment_status'], orElse: () => PaymentStatus.pending) : null,
+      paymentStatus: json['payment_status'] != null ? PaymentStatus.values.firstWhere((e) => e.name == (json['payment_status'] == 'success' ? 'completed' : json['payment_status']), orElse: () => PaymentStatus.pending) : null,
       note: json['note'] as String?,
       timeSlotId: json['time_slot_id'] as String?,
       slotStartTime: json['slot_start_time'] as String?,
@@ -133,6 +133,16 @@ class Booking extends Equatable {
       createdAt: createdAt ?? this.createdAt,
     );
   }
+
+  bool get isPaid => status == 'paid';
+  bool get isCancelled => status == 'annulée';
+  bool get isCash => paymentMethod == PaymentMethod.cash;
+
+  String get statusLabel => switch (status) {
+        'paid' => 'Payée',
+        'pending' => 'En attente',
+        _ => status,
+      };
 
   @override
   List<Object?> get props => [id, status, totalFcfa, date, paymentMethod, paymentStatus];
