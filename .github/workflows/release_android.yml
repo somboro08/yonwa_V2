@@ -28,11 +28,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     defaults:
       run:
         working-directory: mobile
@@ -105,12 +100,32 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: flutter build apk --release --split-per-abi
-
-      - name: Verify generated APKs
+          KKIAPAY_PUBLIC_KEY: ${{ secrets.KKIAPAY_PUBLIC_KEY || vars.KKIAPAY_PUBLIC_KEY }}
+          KKIAPAY_SANDBOX: ${{ vars.KKIAPAY_SANDBOX || 'true' }}
         run: |
-          test -s build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          test -s build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          set -euo pipefail
+          if [[ -z "${KKIAPAY_PUBLIC_KEY}" ]]; then
+            echo "::warning::KKIAPAY_PUBLIC_KEY is not set: payments will be disabled in this APK."
+          fi
+          flutter build apk --release --split-per-abi \
+            --dart-define=KKIAPAY_PUBLIC_KEY="${KKIAPAY_PUBLIC_KEY}" \
+            --dart-define=KKIAPAY_SANDBOX="${KKIAPAY_SANDBOX}"
+
+      - name: Verify APK signatures and show the SHA-1 for Google
+        run: |
+          set -euo pipefail
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          for abi in armeabi-v7a arm64-v8a; do
+            "${apksigner}" verify "build/app/outputs/flutter-apk/app-${abi}-release.apk"
+          done
+          certs="$("${apksigner}" verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk)"
+          sha1="$(awk '/certificate SHA-1 digest/ && !found { print toupper($NF); found=1 }' <<< "${certs}" | sed 's/../&:/g; s/:$//')"
+          if [[ -z "${sha1}" ]]; then
+            echo "::error::Could not read the signing certificate SHA-1."
+            exit 1
+          fi
+          echo "::notice title=SHA-1 de signature (Google Cloud)::${sha1}"
+          printf '### Signature Android\n\nPackage : com.yonwa.app\n\nSHA-1 : %s\n' "${sha1}" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload APKs as GitHub artifacts
         uses: actions/upload-artifact@v4
@@ -123,8 +138,15 @@ jobs:
           retention-days: 14
 
       - name: Upload APKs to Supabase Storage
-        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE != ''
+        # Seules ces branches publient l'APK ; un lancement manuel ailleurs ne fait que compiler.
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/mobile-refonte-epuree'
+        env:
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
         run: |
+          if [[ -z "${SUPABASE_SERVICE_ROLE}" ]]; then
+            echo "::warning::SUPABASE_SERVICE_ROLE is not set; APKs remain available as GitHub artifacts."
+            exit 0
+          fi
           if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
             echo "::warning::SUPABASE_URL is not a valid HTTPS host; APKs remain available as GitHub artifacts."
             exit 0

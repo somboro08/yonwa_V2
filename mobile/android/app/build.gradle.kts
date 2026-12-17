@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,10 +7,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val releaseStorePath = System.getenv("ANDROID_KEYSTORE_PATH")
-val releaseStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
-val releaseKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
-val releaseKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+// Signature release : variables d'environnement (GitHub Actions), sinon
+// android/key.properties (build local, fichier ignoré par Git).
+val keyProperties = Properties().apply {
+    val propertiesFile = rootProject.file("key.properties")
+    if (propertiesFile.exists()) propertiesFile.inputStream().use { load(it) }
+}
+
+fun signingValue(envName: String, propertyName: String): String? =
+    System.getenv(envName)?.takeIf { it.isNotBlank() }
+        ?: keyProperties.getProperty(propertyName)
+
+val releaseStorePath = signingValue("ANDROID_KEYSTORE_PATH", "storeFile")
+val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
 val hasReleaseSigning = listOf(
     releaseStorePath,
     releaseStorePassword,
@@ -68,8 +81,8 @@ android {
             doFirst {
                 if (!hasReleaseSigning) {
                     throw GradleException(
-                        "Release signing is not configured. Provide ANDROID_KEYSTORE_PATH, " +
-                            "ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
+                        "Release signing is not configured. Create android/key.properties " +
+                            "(see key.properties.example) or provide the ANDROID_KEY* variables."
                     )
                 }
             }
