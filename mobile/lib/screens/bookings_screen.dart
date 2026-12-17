@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/icons/app_icons.dart';
-import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/utils/session_format.dart';
 import '../models/booking.dart';
 import '../providers/auth_provider.dart';
 import '../providers/bookings_provider.dart';
@@ -10,7 +10,6 @@ import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import 'booking_detail_screen.dart';
 import '../providers/tickets_provider.dart';
-import '../models/ticket.dart';
 import 'ticket_view_screen.dart';
 
 class BookingsScreen extends ConsumerStatefulWidget {
@@ -20,26 +19,7 @@ class BookingsScreen extends ConsumerStatefulWidget {
   ConsumerState<BookingsScreen> createState() => _BookingsScreenState();
 }
 
-class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTickerProviderStateMixin {
-  TabController? _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    final isArtisan = ref.read(authProvider).isArtisan;
-    if (isArtisan) {
-      _tabController = TabController(length: 3, vsync: this);
-    } else {
-      _tabController = TabController(length: 2, vsync: this);
-    }
-  }
-
-  @override
-  void dispose() {
-    _tabController?.dispose();
-    super.dispose();
-  }
-
+class _BookingsScreenState extends ConsumerState<BookingsScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -67,21 +47,18 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
 
     final isArtisan = authState.isArtisan;
 
-    // Si l'utilisateur change de rôle dynamique, réinitialise le TabController
-    if (isArtisan && _tabController == null) {
-      _tabController = TabController(length: 2, vsync: this);
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-          child: Text('Mes Tickets & Réservations', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
-        ),
-        if (_tabController != null)
+    // La clé recrée les onglets quand le rôle artisan est chargé après coup.
+    return DefaultTabController(
+      key: ValueKey(isArtisan),
+      length: isArtisan ? 3 : 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            child: Text('Mes Tickets & Réservations', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+          ),
           TabBar(
-            controller: _tabController,
             labelColor: ink,
             unselectedLabelColor: inkSoft,
             indicatorColor: AppColors.accentBlue,
@@ -92,24 +69,22 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> with SingleTick
               if (isArtisan) const Tab(text: 'Mon espace artisan'),
             ],
           ),
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: _tabController != null
-                  ? TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _UserTicketsList(ref: ref),
-                        _UserBookingsList(ref: ref),
-                        if (isArtisan) _ArtisanBookingsList(ref: ref),
-                      ],
-                    )
-                  : _UserBookingsList(ref: ref),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: TabBarView(
+                  children: [
+                    _UserTicketsList(ref: ref),
+                    _UserBookingsList(ref: ref),
+                    if (isArtisan) _ArtisanBookingsList(ref: ref),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -128,7 +103,9 @@ class _UserTicketsList extends StatelessWidget {
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    return ticketsAsync.when(
+    return RefreshIndicator(
+      onRefresh: () async => ref.refresh(myTicketsProvider.future),
+      child: ticketsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(child: Text('Erreur : $e', style: TextStyle(color: inkSoft))),
       data: (tickets) {
@@ -178,9 +155,12 @@ class _UserTicketsList extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t.ticketCode, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink)),
-                          Text(t.ticketType == 'FREE_REWARD' ? 'Ticket gratuit' : 'Ticket payant',
-                              style: TextStyle(fontSize: 12, color: inkSoft)),
+                          Text(t.experienceTitle ?? (t.ticketType == 'FREE_REWARD' ? 'Ticket gratuit' : 'Ticket payant'),
+                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink)),
+                          if (t.experienceDate != null)
+                            Text(formatSession(t.experienceDate!, withTime: t.hasSlot), style: TextStyle(fontSize: 12, color: inkSoft)),
+                          Text(t.ticketCode, style: TextStyle(fontSize: 12, color: inkSoft)),
                         ],
                       ),
                     ),
@@ -204,6 +184,7 @@ class _UserTicketsList extends StatelessWidget {
           },
         );
       },
+    ),
     );
   }
 }
@@ -320,9 +301,7 @@ class _BookingCard extends StatelessWidget {
                 children: [
                   Text(booking.experienceTitle, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: ink)),
                   const SizedBox(height: 4),
-                  Text(DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date), style: TextStyle(fontSize: 12.5, color: inkSoft)),
-                  if (booking.slotStartTime != null)
-                    Text('Créneau: ${booking.slotStartTime} — ${booking.slotEndTime ?? ""}', style: TextStyle(fontSize: 11.5, color: AppColors.accentBlue, fontWeight: FontWeight.w500)),
+                  Text(formatSession(booking.date, withTime: booking.timeSlotId != null), style: TextStyle(fontSize: 12.5, color: inkSoft)),
                   if (booking.fullName.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text('Par: ${booking.fullName}', style: TextStyle(fontSize: 11.5, color: inkSoft)),
@@ -335,7 +314,7 @@ class _BookingCard extends StatelessWidget {
               children: [
                 Text('${booking.totalFcfa} FCFA', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: ink)),
                 const SizedBox(height: 6),
-                _StatusBadge(status: booking.status),
+                _StatusBadge(status: booking.statusLabel),
               ],
             ),
           ],
@@ -379,11 +358,13 @@ class _StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final map = {
+      'Payée': (AppColors.success, AppColors.successBg),
       'confirmée': (AppColors.success, AppColors.successBg),
+      'En attente': (AppColors.warning, AppColors.warningBg),
       'en attente': (AppColors.warning, AppColors.warningBg),
       'annulée': (AppColors.danger, AppColors.dangerBg),
     };
-    final colors = map[status] ?? (AppColors.accentBlue, AppColors.accentBlue);
+    final colors = map[status] ?? (Colors.white, AppColors.accentBlue);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: colors.$2, borderRadius: BorderRadius.circular(20)),

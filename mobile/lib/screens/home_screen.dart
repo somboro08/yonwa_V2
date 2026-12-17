@@ -49,7 +49,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!seen && mounted) {
       // Attendre que les expériences soient chargées
       final experiences = await ref.read(experiencesProvider.future);
-      // L'onboarding construit ses choix Ã  partir des expÃ©riences. Ne pas
+      // L'onboarding construit ses choix à partir des expériences. Ne pas
       // ouvrir une feuille vide si le chargement n'en retourne aucune.
       if (!mounted || experiences.isEmpty) return;
       showAdaptiveSheet(

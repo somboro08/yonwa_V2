@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import 'package:kkiapay_flutter_sdk/kkiapay_flutter_sdk.dart';
+import 'package:printing/printing.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../core/constants/app_colors.dart';
 import '../models/booking.dart';
+import '../core/utils/session_format.dart';
 import '../models/payment_method.dart';
+import '../models/ticket.dart';
+import '../services/checkout_service.dart';
+import '../services/ticket_pdf_service.dart';
+import '../widgets/checkout_success.dart';
+import '../widgets/send_ticket_sheet.dart';
+import 'ticket_view_screen.dart';
 import '../providers/bookings_provider.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/experiences_provider.dart';
 import '../providers/tickets_provider.dart';
-import '../services/supabase_client_provider.dart';
 import 'chat_screen.dart';
 import 'conversations_screen.dart';
 
@@ -18,60 +24,59 @@ class BookingDetailScreen extends ConsumerWidget {
   final Booking booking;
   const BookingDetailScreen({super.key, required this.booking});
 
-  Future<void> _pay(BuildContext context, WidgetRef ref) async {
-    final client = ref.read(supabaseClientProvider);
-    if (client == null) return;
-    final key = const String.fromEnvironment('KKIAPAY_PUBLIC_KEY');
-    if (key.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Le paiement n’est pas configuré.')));
-      return;
-    }
-    await showModalBottomSheet<void>(
+  /// Règle (en simulation) une réservation restée en attente.
+  Future<void> _pay(BuildContext context, WidgetRef ref, Booking booking) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final api = ref.read(checkoutApiProvider);
+    final confirm = await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
-        child: SizedBox(
-          height: MediaQuery.of(sheetContext).size.height * .78,
-          child: KKiaPay(
-            amount: booking.totalFcfa,
-            apikey: key,
-            sandbox: const bool.fromEnvironment('KKIAPAY_SANDBOX',
-                defaultValue: true),
-            name: booking.fullName,
-            phone: booking.phone,
-            data: booking.id,
-            callback: (response, callbackContext) async {
-              final transactionId = (response['transactionId'] ??
-                      response['transaction_id'] ??
-                      '')
-                  .toString();
-              if (transactionId.isEmpty) return;
-              try {
-                await client.functions.invoke('verify_payment', body: {
-                  'transaction_id': transactionId,
-                  'booking_id': booking.id
-                });
-                if (!context.mounted) return;
-                Navigator.of(sheetContext).pop();
-                await ref.read(bookingsProvider.notifier).fetchBookings();
-                ref.invalidate(myTicketsProvider);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                    content: Text(
-                        'Paiement confirmé. Tes billets sont disponibles dans Tickets.')));
-              } catch (error) {
-                if (context.mounted)
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('Confirmation impossible : $error')));
-              }
-            },
-          ),
-        ),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Paiement simulé'),
+        content: Text(
+            'Régler ${booking.totalFcfa} FCFA ? Aucun argent ne sera débité.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Non')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Payer')),
+        ],
       ),
     );
+    if (confirm != true || !context.mounted) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+          canPop: false, child: Center(child: CircularProgressIndicator())),
+    );
+    try {
+      final result = await api.payBooking(booking.id);
+      navigator.pop();
+      ref.invalidate(bookingsProvider);
+      ref.invalidate(myTicketsProvider);
+      ref.invalidate(bookingTicketsProvider);
+      if (!context.mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (sheetContext) => FractionallySizedBox(
+          heightFactor: .92,
+          child: CheckoutSuccess(
+              result: result, onDone: () => Navigator.of(sheetContext).pop()),
+        ),
+      );
+    } catch (error) {
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(
+          content: Text(error is CheckoutException
+              ? error.message
+              : 'Paiement impossible. Vérifie ta connexion.')));
+    }
   }
 
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
@@ -142,6 +147,15 @@ class BookingDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // La version la plus récente, après un paiement ou une mise à jour.
+    final booking = ref
+            .watch(bookingsProvider)
+            .valueOrNull
+            ?.where((b) => b.id == this.booking.id)
+            .firstOrNull ??
+        this.booking;
+    // Un artisan consulte aussi les réservations de ses clients, sans leurs QR.
+    final isMine = ref.watch(authProvider).user?.id == booking.userId;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
@@ -191,17 +205,10 @@ class BookingDetailScreen extends ConsumerWidget {
                     inkSoft: inkSoft),
                 _Row(
                     label: 'Date',
-                    value:
-                        DateFormat('d MMMM yyyy', 'fr_FR').format(booking.date),
+                    value: formatSession(booking.date,
+                        withTime: booking.timeSlotId != null),
                     ink: ink,
                     inkSoft: inkSoft),
-                if (booking.slotStartTime != null)
-                  _Row(
-                      label: 'Créneau',
-                      value:
-                          '${booking.slotStartTime} — ${booking.slotEndTime ?? ""}',
-                      ink: ink,
-                      inkSoft: inkSoft),
                 _Row(
                     label: 'Participants',
                     value: '${booking.participants}',
@@ -234,27 +241,31 @@ class BookingDetailScreen extends ConsumerWidget {
                     bold: true),
                 _Row(
                     label: 'Statut',
-                    value: booking.status.toUpperCase(),
-                    ink:
-                        booking.status == 'annulée' ? Colors.red : Colors.green,
+                    value: booking.statusLabel.toUpperCase(),
+                    ink: booking.isCancelled
+                        ? Colors.red
+                        : (booking.isPaid ? Colors.green : Colors.orange),
                     inkSoft: inkSoft,
                     bold: true),
               ],
             ),
           ),
-          const SizedBox(height: 32),
-          if (booking.status != 'annulée' &&
-              booking.status != 'paid' &&
+          const SizedBox(height: 24),
+          if (isMine) _BookingTickets(booking: booking),
+          if (isMine &&
+              !booking.isCancelled &&
+              !booking.isPaid &&
+              !booking.isCash &&
               booking.paymentStatus != PaymentStatus.completed)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: ElevatedButton.icon(
-                onPressed: () => _pay(context, ref),
+                onPressed: () => _pay(context, ref, booking),
                 icon: const Icon(Icons.lock_outline),
-                label: Text('Régler ${booking.totalFcfa} FCFA'),
+                label: Text('Régler ${booking.totalFcfa} FCFA (simulation)'),
               ),
             ),
-          if (booking.status != 'annulée')
+          if (!booking.isCancelled && !booking.isPaid)
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red, foregroundColor: Colors.white),
@@ -272,6 +283,106 @@ class BookingDetailScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Tickets de la réservation : voir, partager, télécharger, envoyer.
+class _BookingTickets extends ConsumerWidget {
+  final Booking booking;
+  const _BookingTickets({required this.booking});
+
+  Future<void> _download(BuildContext context, List<Ticket> tickets) async {
+    try {
+      final bytes = await TicketPdfService.buildTicketsPdf(tickets);
+      await Printing.layoutPdf(
+          onLayout: (_) async => bytes,
+          name: 'tickets-${booking.id.substring(0, 8)}.pdf');
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Impossible de préparer le PDF : $error')));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(bookingTicketsProvider(booking.id));
+    return async.when(
+      loading: () => const Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator())),
+      error: (_, __) => TextButton.icon(
+          onPressed: () => ref.invalidate(bookingTicketsProvider(booking.id)),
+          icon: const Icon(Icons.refresh),
+          label: const Text('Tickets indisponibles. Réessayer')),
+      data: (tickets) {
+        if (tickets.isEmpty) {
+          return booking.isCancelled
+              ? const SizedBox.shrink()
+              : const Padding(
+                  padding: EdgeInsets.only(bottom: 16),
+                  child: Text('Tes tickets apparaîtront ici après le paiement.',
+                      textAlign: TextAlign.center),
+                );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(tickets.length > 1 ? 'Mes tickets' : 'Mon ticket',
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            for (final ticket in tickets)
+              Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    children: [
+                      QrImageView(
+                          data: ticket.qrToken,
+                          size: 140,
+                          backgroundColor: Colors.white),
+                      const SizedBox(height: 8),
+                      Text(
+                          '${ticket.ticketCode} · ${ticket.status == 'VALID' ? 'VALIDE' : ticket.status == 'USED' ? 'UTILISÉ' : ticket.status}',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        TicketViewScreen(ticket: ticket))),
+                            icon: const Icon(Icons.visibility_outlined, size: 18),
+                            label: const Text('Voir et partager'),
+                          ),
+                          if (ticket.status == 'VALID')
+                            OutlinedButton.icon(
+                              onPressed: () =>
+                                  showSendTicketSheet(context, ref, ticket),
+                              icon: const Icon(Icons.send_outlined, size: 18),
+                              label: const Text('Envoyer par message'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ElevatedButton.icon(
+              onPressed: () => _download(context, tickets),
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+              label: const Text('Télécharger le PDF'),
+            ),
+            const SizedBox(height: 16),
+          ],
+        );
+      },
     );
   }
 }

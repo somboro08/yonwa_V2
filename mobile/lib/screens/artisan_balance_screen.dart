@@ -113,7 +113,7 @@ class _ArtisanBalanceScreenState extends State<ArtisanBalanceScreen> {
   List<Widget> _transactionCards(List<Map<String, dynamic>> bookings, List<Map<String, dynamic>> links, List<Map<String, dynamic>> refunds) {
     final rows = <Map<String, dynamic>>[];
     final linkedIds = links.map((row) => row['booking_id'].toString()).toSet();
-    for (final booking in bookings.where((row) => row['status'] == 'paid' && !linkedIds.contains(row['id'].toString()))) { rows.add({...booking, '_kind': 'payment', '_amount': booking['total_fcfa']}); }
+    for (final booking in bookings.where((row) => row['status'] == 'paid' && row['payment_status'] != 'simulated' && !linkedIds.contains(row['id'].toString()))) { rows.add({...booking, '_kind': 'payment', '_amount': booking['total_fcfa']}); }
     for (final link in links.where((row) => row['status'] == 'paid')) {
       final matches = bookings.where((row) => row['id'] == link['booking_id']).toList();
       if (matches.isNotEmpty) rows.add({...matches.first, ...link, '_kind': 'payment', '_amount': link['amount_fcfa']});

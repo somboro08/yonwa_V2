@@ -367,7 +367,7 @@ class _ImmersivePageItemState extends State<_ImmersivePageItem> {
                           Icon(Icons.videocam_off_outlined,
                               color: Colors.white70, size: 42),
                           SizedBox(height: 10),
-                          Text('Cette vidÃ©o est momentanÃ©ment indisponible.',
+                          Text('Cette vidéo est momentanément indisponible.',
                               style: TextStyle(color: Colors.white70)),
                         ],
                       ),

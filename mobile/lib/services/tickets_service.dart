@@ -10,12 +10,19 @@ class TicketsService {
 
   bool get _ready => _client != null;
 
+  static const _withDetails =
+      '*, bookings(experience_title, date, time_slot_id), experiences(title, city)';
+
   /// ── 1. Récupérer les tickets de l'utilisateur connecté ──────────────────
   Future<List<Ticket>> fetchMyTickets() async {
-    if (!_ready) return [];
+    final userId = _client?.auth.currentUser?.id;
+    if (userId == null) return [];
+    // Le filtre est nécessaire : un artisan peut aussi lire les tickets de ses
+    // clients, qui ne doivent pas apparaître dans « Mes Tickets ».
     final response = await _client!
         .from('tickets')
-        .select()
+        .select(_withDetails)
+        .eq('purchaser_user_id', userId)
         .order('created_at', ascending: false);
     return (response as List<dynamic>)
         .map((e) => Ticket.fromJson(e as Map<String, dynamic>))
@@ -27,7 +34,7 @@ class TicketsService {
     if (!_ready) return [];
     final response = await _client!
         .from('tickets')
-        .select()
+        .select(_withDetails)
         .eq('booking_id', bookingId)
         .order('created_at', ascending: true);
     return (response as List<dynamic>)

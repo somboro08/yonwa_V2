@@ -18,6 +18,6 @@ final myTicketsProvider = FutureProvider<List<Ticket>>((ref) async {
 });
 
 /// Provider pour les tickets d'une réservation spécifique.
-final bookingTicketsProvider = FutureProvider.family<List<Ticket>, String>((ref, bookingId) async {
+final bookingTicketsProvider = FutureProvider.autoDispose.family<List<Ticket>, String>((ref, bookingId) async {
   return ref.read(ticketsServiceProvider).fetchTicketsForBooking(bookingId);
 });

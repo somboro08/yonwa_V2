@@ -8,7 +8,7 @@ concurrency:
 
 on:
   push:
-    branches: [ main, master, mobile-refonte-epuree ]
+    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout' ]
   pull_request:
     branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
@@ -20,6 +20,53 @@ jobs:
   preflight:
     name: Preflight CI (analyse rapide)
     uses: ./.github/workflows/preflight.yml
+
+  build-pr-android:
+    name: Android PR build (unsigned debug)
+    needs: preflight
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout pull request merge commit
+        uses: actions/checkout@v4
+
+      - name: Set up Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.9'
+          cache: true
+
+      - name: Create placeholder environment asset
+        run: |
+          set -euo pipefail
+          printf 'SUPABASE_URL=https://example.supabase.co\\nSUPABASE_ANON_KEY=placeholder\\n' > .env.mobile
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build debug APKs (no production secrets)
+        run: flutter build apk --debug --split-per-abi
+
+      - name: Upload PR debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: yonwa-pr-${{ github.event.pull_request.number }}-debug-apks
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk
+            mobile/build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk
+          if-no-files-found: error
+          retention-days: 7
 
   build-and-release-apk:
     needs: preflight
