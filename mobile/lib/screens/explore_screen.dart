@@ -2,21 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:hugeicons/hugeicons.dart';
 import 'package:geolocator/geolocator.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/experiences_provider.dart';
 import '../widgets/experience_masonry_card.dart';
 import '../widgets/skeleton_loader.dart';
 import '../models/experience.dart';
+import '../core/constants/experience_categories.dart';
 
 const _cities = ['Cotonou', 'Ouidah', 'Porto-Novo', 'Abomey', 'Ganvié'];
-const _categories = [
-  {'value': 'culture', 'label': 'Culture'},
-  {'value': 'artisanat', 'label': 'Artisanat'},
-  {'value': 'danse', 'label': 'Arts & Musique'},
-  {'value': 'gastronomie', 'label': 'Gastronomie'},
-];
 
 class ExploreScreen extends ConsumerStatefulWidget {
   final void Function(Experience) onExperienceTap;
@@ -123,6 +117,70 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     return '${km.toStringAsFixed(1)} km';
   }
 
+  void _toggleMapView() { setState(() { _isMapView = !_isMapView; _selectedExperience = null; }); }
+  List<Widget> _headerActions(ExperienceFilters filters) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final hasFilters = filters.city != null || filters.category != null;
+    return [
+      IconButton(tooltip: _sortByDistance ? 'Tri par proximité activé' : 'Proche', onPressed: _getUserLocation,
+        icon: _isLocating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(Icons.near_me_outlined, color: _sortByDistance ? AppColors.accentBlue : ink, size: 21)),
+      IconButton(tooltip: _isMapView ? 'Afficher la liste' : 'Afficher la carte', onPressed: _toggleMapView,
+        icon: Icon(_isMapView ? Icons.view_list_rounded : Icons.map_outlined, color: _isMapView ? AppColors.accentBlue : ink, size: 21)),
+      IconButton(tooltip: hasFilters ? 'Filtres actifs' : 'Filtres', onPressed: () => _showFilters(filters),
+        icon: Stack(clipBehavior: Clip.none, children: [
+          Icon(Icons.tune_rounded, color: hasFilters ? AppColors.accentBlue : ink, size: 21),
+          if (hasFilters) Positioned(right: -3, top: -3, child: Container(width: 7, height: 7, decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle))),
+        ])),
+      const SizedBox(width: 4),
+    ];
+  }
+  Widget _desktopToolbar(ExperienceFilters filters, Color ink) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+    child: Row(children: [Text('Explorer', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)), const Spacer(), ..._headerActions(filters)]),
+  );
+  Future<void> _showFilters(ExperienceFilters current) async {
+    String? city = current.city; String? category = current.category;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurface;
+    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
+    final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    await showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
+      builder: (sheetContext) => StatefulBuilder(builder: (sheetContext, setSheetState) => SafeArea(top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+          decoration: BoxDecoration(color: surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24)), border: Border.all(color: border)),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(color: inkSoft.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(4)))),
+            const SizedBox(height: 18),
+            Row(children: [Expanded(child: Text('Filtrer les expériences', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink))), TextButton(onPressed: () => setSheetState(() { city = null; category = null; }), child: const Text('Réinitialiser'))]),
+            const SizedBox(height: 16),
+            Text('Ville', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink)),
+            const SizedBox(height: 9),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              ChoiceChip(label: const Text('Toutes'), selected: city == null, onSelected: (_) => setSheetState(() => city = null)),
+              ..._cities.map((value) => ChoiceChip(label: Text(value), selected: city == value, onSelected: (_) => setSheetState(() => city = city == value ? null : value))),
+            ]),
+            const SizedBox(height: 18),
+            Text('Catégorie', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink)),
+            const SizedBox(height: 9),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              ChoiceChip(label: const Text('Toutes'), selected: category == null, onSelected: (_) => setSheetState(() => category = null)),
+              ...kExperienceCategories.map((item) => ChoiceChip(label: Text(item.label), selected: category == item.value, selectedColor: AppColors.categoryColor(item.value).withValues(alpha: 0.18), onSelected: (_) => setSheetState(() => category = category == item.value ? null : item.value))),
+            ]),
+            const SizedBox(height: 22),
+            SizedBox(width: double.infinity, child: ElevatedButton(
+              onPressed: () { ref.read(filtersProvider.notifier).setCity(city); ref.read(filtersProvider.notifier).setCategory(category); Navigator.of(sheetContext).pop(); },
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentBlue, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+              child: const Text('Afficher les résultats'),
+            )),
+          ]),
+        ),
+      )),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = ref.watch(filteredExperiencesProvider);
@@ -131,147 +189,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
     final inkSoft = isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft;
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Explorer',
-                  style: TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
-              Row(
-                children: [
-                  GestureDetector(
-                    onTap: _getUserLocation,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                            color: _sortByDistance
-                                ? AppColors.accentBlue
-                                : border),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: _isLocating
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                HugeIcon(
-                                  icon: HugeIcons.strokeRoundedNavigation01,
-                                  color: _sortByDistance
-                                      ? AppColors.accentBlue
-                                      : ink,
-                                  size: 14,
-                                ),
-                                const SizedBox(width: 4),
-                                Text('Proche',
-                                    style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: _sortByDistance
-                                            ? AppColors.accentBlue
-                                            : ink)),
-                              ],
-                            ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _isMapView = !_isMapView;
-                        _selectedExperience = null;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: border),
-                          borderRadius: BorderRadius.circular(20)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          HugeIcon(
-                              icon: _isMapView
-                                  ? HugeIcons.strokeRoundedMenu01
-                                  : HugeIcons.strokeRoundedLocation01,
-                              color: ink,
-                              size: 14),
-                          const SizedBox(width: 6),
-                          Text(_isMapView ? 'Liste' : 'Carte',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: ink)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            children: [
-              _FilterChip(
-                  label: 'Toutes les villes',
-                  selected: filters.city == null,
-                  onTap: () =>
-                      ref.read(filtersProvider.notifier).setCity(null)),
-              ..._cities.map((c) => Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: _FilterChip(
-                      label: c,
-                      selected: filters.city == c,
-                      onTap: () => ref
-                          .read(filtersProvider.notifier)
-                          .setCity(filters.city == c ? null : c)))),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 36,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            children: [
-              _FilterChip(
-                  label: 'Toutes les catégories',
-                  selected: filters.category == null,
-                  accentColor: AppColors.accentBlue,
-                  onTap: () =>
-                      ref.read(filtersProvider.notifier).setCategory(null)),
-              ..._categories.map((c) => Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: _FilterChip(
-                      label: c['label']!,
-                      selected: filters.category == c['value'],
-                      accentColor: AppColors.categoryColor(c['value']!),
-                      onTap: () => ref
-                          .read(filtersProvider.notifier)
-                          .setCategory(filters.category == c['value']
-                              ? null
-                              : c['value'])))),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (widget.expandedCards) _desktopToolbar(filters, ink),
+        if (widget.expandedCards) const SizedBox(height: 14),
         Expanded(
           child: _isMapView
               ? filtered.when(
@@ -516,42 +436,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ),
       ],
     );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color accentColor;
-
-  const _FilterChip(
-      {required this.label,
-      required this.selected,
-      required this.onTap,
-      this.accentColor = AppColors.accentBlue});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final ink = isDark ? AppColors.darkInk : AppColors.lightInk;
-    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-            color: selected ? accentColor : Colors.transparent,
-            border: Border.all(color: selected ? accentColor : border),
-            borderRadius: BorderRadius.circular(20)),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w500,
-                color: selected ? Colors.white : ink)),
-      ),
+    if (widget.expandedCards) return content;
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
+      appBar: AppBar(backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg, elevation: 0, titleSpacing: 4,
+        title: Text('Explorer', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+        actions: _headerActions(filters)),
+      body: SafeArea(top: false, child: content),
     );
   }
 }

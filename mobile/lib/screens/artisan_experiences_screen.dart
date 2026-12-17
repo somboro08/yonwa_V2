@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import '../providers/auth_provider.dart';
@@ -49,7 +49,7 @@ class ArtisanExperiencesScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HugeIcon(icon: HugeIcons.strokeRoundedLayers01, color: inkSoft, size: 40),
+                  AppIcon(icon: AppIcons.layers, color: inkSoft, size: 40),
                   const SizedBox(height: 14),
                   Text('Aucune expérience publiée', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),

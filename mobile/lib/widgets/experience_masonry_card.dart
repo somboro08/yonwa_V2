@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
 import 'skeleton_loader.dart';
 
 /// Card d'expérience au style détaillé Masonry :
 /// 1. Grande image immersive en haut avec coins supérieurs arrondis
-/// 2. Badge orange de lieu (ex: Ouidah, Porto-Novo, Abomey, Ganvié) sur l'image
+/// 2. Ville centrée dans un badge discret, sans aplat coloré
 /// 3. Zone d'information blanche
 /// 4. Titre en noir, bold et très lisible
-/// 5. Courte description en gris
-/// 6. Trois badges de confiance : « Certifié », « Sécurisé », « Authentique »
-/// 7. Bouton orange pleine largeur avec texte « Réserver »
+/// 5. Titre, détails et bouton de réservation sans badges superflus.
+class _MasonryInnerShadowPainter extends CustomPainter {
+  const _MasonryInnerShadowPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size; final paint = Paint();
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x26000000), Colors.transparent, Color(0x42000000)], stops: [0, 0.22, 1]).createShader(rect));
+    canvas.drawRect(rect, paint..shader = const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0x18000000), Colors.transparent, Color(0x18000000)], stops: [0, 0.18, 1]).createShader(rect));
+  }
+  @override
+  bool shouldRepaint(covariant _MasonryInnerShadowPainter oldDelegate) => false;
+}
+
 class ExperienceMasonryCard extends StatelessWidget {
   final Experience experience;
   final VoidCallback onTap;
@@ -31,9 +41,7 @@ class ExperienceMasonryCard extends StatelessWidget {
     final titleColor = isDark ? AppColors.darkInk : const Color(0xFF0F172A);
     final descColor = isDark ? AppColors.darkInkSoft : const Color(0xFF64748B);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return Container(
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(20),
@@ -51,164 +59,104 @@ class ExperienceMasonryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 1. Grande image immersive en haut
-            SizedBox(
-              height: 126,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (experience.images.isNotEmpty)
-                    CachedNetworkImage(
-                      imageUrl: experience.images.first,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => const SkeletonBox(
-                        height: double.infinity,
-                        borderRadius: BorderRadius.zero,
+            // Image courte et entièrement arrondie.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: SizedBox(
+                height: 132,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (experience.images.isNotEmpty)
+                      CachedNetworkImage(
+                        imageUrl: experience.images.first,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => const SkeletonBox(
+                          height: double.infinity,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        errorWidget: (context, url, err) => Container(
+                          color: Colors.grey.shade300,
+                          child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                        ),
+                      )
+                    else
+                      Container(color: Colors.grey.shade300),
+                    const Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _MasonryInnerShadowPainter()))),
+                    Positioned(
+                      top: 9,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: cardBg.withValues(alpha: isDark ? 0.12 : 0.10),
+                          border: Border.all(color: cardBorder.withValues(alpha: 0.9), width: 0.8),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          AppIcon(icon: AppIcons.location, color: titleColor, size: 10),
+                          const SizedBox(width: 3),
+                          Text(experience.city, style: TextStyle(
+                            color: titleColor, fontSize: 10, fontWeight: FontWeight.w700,
+                          )),
+                        ]),
                       ),
-                      errorWidget: (context, url, err) => Container(
-                        color: Colors.grey.shade300,
-                        child: const Icon(Icons.image_not_supported_outlined,
-                            color: Colors.grey),
-                      ),
-                    )
-                  else
-                    Container(color: Colors.grey.shade300),
-
-                  // 2. Badge orange de lieu
-                  Positioned(
-                    top: 10,
-                    left: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.accentBlue, // Orange vif YONWA
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.accentBlue.withOpacity(0.4),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const HugeIcon(
-                            icon: HugeIcons.strokeRoundedLocation01,
-                            color: Colors.white,
-                            size: 10.5,
-                          ),
-                          const SizedBox(width: 3.5),
-                          Text(
-                            experience.city,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-
-            // 3. Zone d'information blanche
-            Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 4. Titre en noir, bold et très lisible
-                  Text(
-                    experience.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: titleColor,
-                      height: 1.25,
+            // Le panneau de texte remonte légèrement sur l'image pour une
+            // séparation douce et arrondie.
+            Transform.translate(
+              offset: const Offset(0, -7),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(experience.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: titleColor, height: 1.2)),
+                    const SizedBox(height: 4),
+                    Text(
+                      experience.tagline.isNotEmpty ? experience.tagline : experience.description,
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11, color: descColor, height: 1.3),
                     ),
-                  ),
-                  const SizedBox(height: 3),
-
-                  // 5. Courte description en gris
-                  Text(
-                    experience.tagline.isNotEmpty
-                        ? experience.tagline
-                        : experience.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: descColor,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 7),
-
-                  // 6. Trois badges de confiance visibles
-                  Row(
-                    children: const [
-                      Expanded(
-                          child: _TrustBadge(
-                              label: 'Certifié',
-                              bg: Color(0xFFFFEDD5),
-                              text: Color(0xFFC2410C))),
-                      SizedBox(width: 4),
-                      Expanded(
-                          child: _TrustBadge(
-                              label: 'Sécurisé',
-                              bg: Color(0xFFDCFCE7),
-                              text: Color(0xFF15803D))),
-                      SizedBox(width: 4),
-                      Expanded(
-                          child: _TrustBadge(
-                              label: 'Authentique',
-                              bg: Color(0xFFFEF9C3),
-                              text: Color(0xFFA16207))),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  // 7. Bouton orange pleine largeur « Réserver »
-                  SizedBox(
-                    width: double.infinity,
-                    height: 34,
-                    child: ElevatedButton(
-                      onPressed: onTap,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            AppColors.accentBlue, // Orange vif YONWA
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                    const SizedBox(height: 9),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 34,
+                      child: ElevatedButton(
+                        onPressed: onTap,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: cardBg.withValues(alpha: isDark ? 0.12 : 0.10),
+                          foregroundColor: titleColor,
+                          elevation: 0,
+                          side: BorderSide(color: cardBorder.withValues(alpha: 0.9), width: 0.9),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          padding: EdgeInsets.zero,
                         ),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text(
-                        'Réserver',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
+                        child: Text('Réserver', style: TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w700, color: titleColor,
+                        )),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
         ),
-      ),
     );
   }
 }

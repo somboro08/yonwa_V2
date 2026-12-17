@@ -1,0 +1,6 @@
+# Copier en key.properties (ignoré par Git) pour signer en local avec la même
+# keystore que GitHub Actions. Utiliser un chemin absolu avec des "/".
+storeFile=/chemin/absolu/vers/yonwa-release.jks
+storePassword=mot-de-passe-keystore
+keyAlias=alias-de-la-cle
+keyPassword=mot-de-passe-cle

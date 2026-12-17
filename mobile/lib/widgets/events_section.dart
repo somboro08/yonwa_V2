@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/event.dart';
@@ -42,8 +42,8 @@ class EventsSection extends ConsumerWidget {
                     style: TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w600, color: ink),
                   ),
-                  HugeIcon(
-                      icon: HugeIcons.strokeRoundedCalendar03,
+                  AppIcon(
+                      icon: AppIcons.calendar,
                       color: AppColors.accentBlue,
                       size: 18),
                 ],
@@ -127,8 +127,8 @@ class _EventCard extends StatelessWidget {
                         errorWidget: (c, u, e) => Container(
                           color: AppColors.accentBlue.withValues(alpha: 0.1),
                           child: const Center(
-                              child: HugeIcon(
-                                  icon: HugeIcons.strokeRoundedCalendar03,
+                              child: AppIcon(
+                                  icon: AppIcons.calendar,
                                   color: AppColors.accentBlue,
                                   size: 32)),
                         ),
@@ -141,8 +141,8 @@ class _EventCard extends StatelessWidget {
                             top: Radius.circular(16)),
                       ),
                       child: const Center(
-                          child: HugeIcon(
-                              icon: HugeIcons.strokeRoundedCalendar03,
+                          child: AppIcon(
+                              icon: AppIcons.calendar,
                               color: AppColors.accentBlue,
                               size: 32)),
                     ),

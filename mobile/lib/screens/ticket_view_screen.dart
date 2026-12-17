@@ -1,13 +1,14 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../core/constants/app_colors.dart';
+import '../core/utils/session_format.dart';
 import '../models/ticket.dart';
+import '../services/ticket_pdf_service.dart';
+import '../widgets/send_ticket_sheet.dart';
 
 /// Écran de visualisation d'un ticket individuel.
 /// Le ticket RESTE rattaché à l'acheteur initial (purchaser_user_id).
@@ -36,96 +37,20 @@ class TicketViewScreen extends StatelessWidget {
     this.slotTime,
   });
 
-  // ── Génération PDF locale ──────────────────────────────────────────────────
-  // Le QR embarqué contient le qr_token cryptographique fourni par le serveur.
-  // La sécurité ne dépend pas du contenu du PDF, mais de la validation serveur.
-  Future<Uint8List> _buildPdf() async {
-    final doc = pw.Document();
-    final qrData = ticket.qrToken;
+  String? get _title => experienceTitle ?? ticket.experienceTitle;
+  String? get _city => experienceCity ?? ticket.experienceCity;
 
-    doc.addPage(
-      pw.Page(
-        pageFormat: const PdfPageFormat(360, 520, marginAll: 18),
-        build: (ctx) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            pw.Align(
-              alignment: pw.Alignment.topRight,
-              child: pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
-                pw.Container(width: 18, height: 18, alignment: pw.Alignment.center, decoration: pw.BoxDecoration(color: PdfColors.blueGrey800, borderRadius: pw.BorderRadius.circular(4)), child: pw.Text('Y', style: pw.TextStyle(color: PdfColors.white, fontSize: 11, fontWeight: pw.FontWeight.bold))),
-                pw.SizedBox(width: 5),
-                pw.Text('yonwa', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-              ]),
-            ),
-            pw.SizedBox(height: 6),
-            pw.Text(
-              'Ticket d\'expérience',
-              style: const pw.TextStyle(fontSize: 16, color: PdfColors.grey700),
-            ),
-            pw.Divider(height: 30),
-            if (experienceTitle != null) ...[
-              pw.Text(
-                experienceTitle!,
-                style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
-                textAlign: pw.TextAlign.center,
-              ),
-              pw.SizedBox(height: 8),
-            ],
-            if (experienceCity != null)
-              pw.Text('📍 $experienceCity', style: const pw.TextStyle(fontSize: 14)),
-            if (experienceDate != null)
-              pw.Text(
-                '📅 ${DateFormat('d MMMM yyyy', 'fr_FR').format(experienceDate!)}${slotTime != null ? " · $slotTime" : ""}',
-                style: const pw.TextStyle(fontSize: 14),
-              ),
-            pw.SizedBox(height: 20),
-            pw.BarcodeWidget(
-              barcode: pw.Barcode.qrCode(),
-              data: qrData,
-              width: 132,
-              height: 132,
-            ),
-            pw.SizedBox(height: 12),
-            pw.Text(
-              ticket.ticketCode,
-              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, letterSpacing: 3),
-            ),
-            pw.SizedBox(height: 8),
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: pw.BoxDecoration(
-                border: pw.Border.all(color: PdfColors.grey),
-                borderRadius: pw.BorderRadius.circular(6),
-              ),
-              child: pw.Text(
-                'Statut : ${ticket.status}',
-                style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-              ),
-            ),
-            pw.SizedBox(height: 24),
-            pw.Divider(),
-            pw.SizedBox(height: 10),
-            pw.Text(
-              'Ce ticket n\'est pas nominatif.',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12),
-              textAlign: pw.TextAlign.center,
-            ),
-            pw.Text(
-              'Toute personne qui possède ce ticket peut vivre l\'expérience.',
-              style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
-              textAlign: pw.TextAlign.center,
-            ),
-            pw.Text(
-              'Il ne peut être utilisé qu\'une seule fois.',
-              style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
-              textAlign: pw.TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-    return doc.save();
+  String? get _when {
+    final date = experienceDate ?? ticket.experienceDate;
+    if (date == null) return null;
+    final day = formatSession(date, withTime: slotTime == null && ticket.hasSlot);
+    return slotTime == null ? day : '$day · $slotTime';
   }
+
+  // Le QR embarqué contient le qr_token fourni par le serveur. La sécurité
+  // dépend de la validation serveur, pas du contenu du PDF.
+  Future<Uint8List> _buildPdf() =>
+      TicketPdfService.buildTicketsPdf([ticket], experienceTitle: _title);
 
   Future<void> _sharePdf(BuildContext context) async {
     try {
@@ -242,22 +167,19 @@ class TicketViewScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        if (experienceTitle != null)
+                        if (_title != null)
                           Text(
-                            experienceTitle!,
+                            _title!,
                             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ink),
                             textAlign: TextAlign.center,
                           ),
-                        if (experienceCity != null) ...[
+                        if (_city != null) ...[
                           const SizedBox(height: 4),
-                          Text('📍 $experienceCity', style: TextStyle(fontSize: 13, color: inkSoft)),
+                          Text('📍 $_city', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: inkSoft)),
                         ],
-                        if (experienceDate != null) ...[
+                        if (_when != null) ...[
                           const SizedBox(height: 2),
-                          Text(
-                            '📅 ${DateFormat('d MMMM yyyy', 'fr_FR').format(experienceDate!)}${slotTime != null ? " · $slotTime" : ""}',
-                            style: TextStyle(fontSize: 13, color: inkSoft),
-                          ),
+                          Text('📅 $_when', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: inkSoft)),
                         ],
                       ],
                     ),
@@ -409,6 +331,19 @@ class TicketViewScreen extends StatelessWidget {
                 onPressed: () => _sharePdf(context),
               ),
             ),
+            if (ticket.status == 'VALID') ...[
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: Consumer(
+                  builder: (context, ref, _) => OutlinedButton.icon(
+                    icon: const Icon(Icons.send_outlined),
+                    label: const Text('Envoyer par message'),
+                    onPressed: () => showSendTicketSheet(context, ref, ticket),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,

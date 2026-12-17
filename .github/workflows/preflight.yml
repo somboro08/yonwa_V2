@@ -1,0 +1,85 @@
+name: Reusable Preflight CI
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Fast quality gates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate GitHub Actions workflow YAML
+        working-directory: .
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -e '
+            require "yaml"
+            files = Dir.glob(".github/workflows/*.{yml,yaml}")
+            abort "No workflow files found" if files.empty?
+            files.each do |file|
+              YAML.load_file(file, aliases: true)
+              puts "YAML OK: #{file}"
+            end
+          '
+
+      - name: Set up Go for actionlint
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+
+      - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+
+      - name: Lint GitHub Actions workflows and embedded shell scripts
+        run: actionlint -color
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.9'
+          cache: true
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Create placeholder environment asset for static analysis
+        run: |
+          if [ ! -f .env.mobile ]; then
+            printf 'SUPABASE_URL=https://example.supabase.co\nSUPABASE_ANON_KEY=placeholder\n' > .env.mobile
+          fi
+
+      - name: Analyze Dart and Flutter code
+        run: |
+          if dart analyze --format machine > "$RUNNER_TEMP/dart-analysis.txt"; then
+            analyzer_status=0
+          else
+            analyzer_status=$?
+          fi
+          cat "$RUNNER_TEMP/dart-analysis.txt"
+
+          if grep -q '^ERROR|' "$RUNNER_TEMP/dart-analysis.txt"; then
+            echo "::error::Dart analyzer reported compilation or static-analysis errors."
+            exit 1
+          fi
+
+          if [ "$analyzer_status" -ne 0 ]; then
+            echo "::notice::Analyzer reported only warnings or infos; no blocking Dart errors were found."
+          else
+            echo "::notice::No Dart analyzer diagnostics found."
+          fi
+
+      - name: Run fast widget and unit tests
+        run: flutter test --no-pub

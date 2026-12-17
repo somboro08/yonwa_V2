@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:video_player/video_player.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/event.dart';
 import '../models/event_media.dart';
@@ -128,8 +128,8 @@ class _EventGalleryScreenState extends ConsumerState<EventGalleryScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const HugeIcon(
-                      icon: HugeIcons.strokeRoundedImage01,
+                  const AppIcon(
+                      icon: AppIcons.image,
                       color: Colors.white54,
                       size: 48),
                   const SizedBox(height: 12),

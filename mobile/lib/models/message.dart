@@ -12,6 +12,7 @@ class MessageModel extends Equatable {
   final String? attachmentName;
   final String? attachmentMimeType;
   final String? attachmentUrl;
+  final Map<String, dynamic>? attachmentMetadata;
 
   const MessageModel({
     required this.id,
@@ -25,6 +26,7 @@ class MessageModel extends Equatable {
     this.attachmentName,
     this.attachmentMimeType,
     this.attachmentUrl,
+    this.attachmentMetadata,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
@@ -40,6 +42,9 @@ class MessageModel extends Equatable {
       attachmentName: json['attachment_name'] as String?,
       attachmentMimeType: json['attachment_mime_type'] as String?,
       attachmentUrl: json['attachment_url'] as String?,
+      attachmentMetadata: json['attachment_metadata'] is Map
+          ? Map<String, dynamic>.from(json['attachment_metadata'] as Map)
+          : null,
     );
   }
 
@@ -55,8 +60,9 @@ class MessageModel extends Equatable {
         'attachment_name': attachmentName,
         'attachment_mime_type': attachmentMimeType,
         'attachment_url': attachmentUrl,
+        'attachment_metadata': attachmentMetadata,
       };
 
   @override
-  List<Object?> get props => [id, content, createdAt, isRead, attachmentPath];
+  List<Object?> get props => [id, content, createdAt, isRead, attachmentPath, attachmentMetadata];
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:video_player/video_player.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/immersive_series.dart';
 import '../providers/immersive_series_provider.dart';
@@ -367,7 +367,7 @@ class _ImmersivePageItemState extends State<_ImmersivePageItem> {
                           Icon(Icons.videocam_off_outlined,
                               color: Colors.white70, size: 42),
                           SizedBox(height: 10),
-                          Text('Cette vidÃ©o est momentanÃ©ment indisponible.',
+                          Text('Cette vidéo est momentanément indisponible.',
                               style: TextStyle(color: Colors.white70)),
                         ],
                       ),
@@ -421,7 +421,7 @@ class _ImmersivePageItemState extends State<_ImmersivePageItem> {
 
               // Comment
               _ActionButton(
-                icon: HugeIcons.strokeRoundedComment01,
+                icon: AppIcons.comment,
                 color: Colors.white,
                 label: '${item.commentsCount}',
                 onTap: widget.onComment,
@@ -601,7 +601,7 @@ class _ActionButton extends StatelessWidget {
             ),
             child: icon is IconData
                 ? Icon(icon, color: color, size: 24)
-                : HugeIcon(icon: icon, color: color, size: 24),
+                : AppIcon(icon: icon, color: color, size: 24),
           ),
           const SizedBox(height: 4),
           Text(

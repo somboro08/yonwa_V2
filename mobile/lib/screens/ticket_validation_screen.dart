@@ -43,17 +43,19 @@ class _TicketValidationScreenState extends ConsumerState<TicketValidationScreen>
       final client = ref.read(supabaseClientProvider);
       final service = TicketsService(client);
       await service.validateTicket(qrToken: qrToken, ticketCode: ticketCode);
+      if (!mounted) return;
       setState(() {
         _resultMessage = '✅ Ticket validé avec succès !';
         _resultSuccess = true;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _resultMessage = '❌ ${e.toString().replaceFirst('Exception: ', '')}';
         _resultSuccess = false;
       });
     } finally {
-      setState(() => _isProcessing = false);
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
@@ -122,19 +124,24 @@ class _TicketValidationScreenState extends ConsumerState<TicketValidationScreen>
                           children: [
                             MobileScanner(
                               controller: _scannerController,
-                              onDetect: (capture) {
-                                final barcodes = capture.barcodes;
-                                for (final barcode in barcodes) {
-                                  if (barcode.rawValue != null) {
-                                    _scannerController.stop();
-                                    final value = barcode.rawValue!;
-                                    _validate(ticketCode: value.startsWith('YON-') ? value : null, qrToken: value.startsWith('YON-') ? null : value).then((_) {
-                                      Future.delayed(const Duration(seconds: 2), () {
-                                        if (mounted) _scannerController.start();
-                                      });
-                                    });
-                                    break;
+                              onDetect: (capture) async {
+                                if (_isProcessing) return;
+                                for (final barcode in capture.barcodes) {
+                                  final value = barcode.rawValue?.trim();
+                                  if (value == null || value.isEmpty) continue;
+                                  await _scannerController.stop();
+                                  if (value.startsWith('YON-')) {
+                                    await _validate(ticketCode: value);
+                                  } else {
+                                    await _validate(qrToken: value);
                                   }
+                                  if (mounted && !_useManualInput) {
+                                    await Future<void>.delayed(const Duration(seconds: 2));
+                                    if (mounted && !_useManualInput) {
+                                      await _scannerController.start();
+                                    }
+                                  }
+                                  break;
                                 }
                               },
                             ),

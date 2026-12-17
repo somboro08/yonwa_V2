@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -17,13 +17,14 @@ import '../providers/reviews_provider.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/recent_experiences_provider.dart';
 import '../providers/companion_provider.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/skeleton_loader.dart';
 import '../widgets/experience_card.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../widgets/auth_sheet.dart';
 import '../widgets/ai_assistant_sheet.dart';
 import 'booking_form_screen.dart';
-import 'buy_ticket_screen.dart';
+import '../widgets/ticket_checkout_sheet.dart';
 import 'artisan_profile_screen.dart';
 import '../widgets/video_swipe_viewer.dart';
 import '../widgets/artisan_media_section.dart';
@@ -144,6 +145,9 @@ class _ExperienceDetailScreenState
 
     final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final suggestions = ref.watch(experiencesProvider);
+    final artisanAvatarUrl = exp.guideId.isNotEmpty
+        ? ref.watch(publicProfileProvider(exp.guideId)).valueOrNull?.avatarUrl
+        : null;
     final isFav =
         ref.watch(favoriteIdsProvider).value?.contains(exp.id) ?? false;
     final reviewsAsync = ref.watch(reviewsProvider(exp.id));
@@ -169,6 +173,7 @@ class _ExperienceDetailScreenState
                     border,
                     suggestions,
                     isFav,
+                    artisanAvatarUrl,
                     reviewsAsync,
                     userReviewAsync,
                     expandedHeight),
@@ -184,6 +189,7 @@ class _ExperienceDetailScreenState
               border,
               suggestions,
               isFav,
+              artisanAvatarUrl,
               reviewsAsync,
               userReviewAsync,
               expandedHeight),
@@ -200,6 +206,7 @@ class _ExperienceDetailScreenState
       Color border,
       AsyncValue<List<Experience>> suggestions,
       bool isFav,
+      String? artisanAvatarUrl,
       AsyncValue<List<Review>> reviewsAsync,
       AsyncValue<Review?> userReviewAsync,
       double expandedHeight) {
@@ -215,13 +222,13 @@ class _ExperienceDetailScreenState
                 leading: Padding(
                     padding: const EdgeInsets.all(8),
                     child: _CircleButton(
-                        icon: HugeIcons.strokeRoundedArrowLeft01,
+                        icon: AppIcons.back,
                         onTap: () => Navigator.of(context).pop())),
                 actions: [
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: _CircleButton(
-                      icon: HugeIcons.strokeRoundedFavourite,
+                      icon: AppIcons.heart,
                       iconColor: isFav ? AppColors.accentRose : Colors.white,
                       onTap: () => _requireAuthThen(() {
                         ref
@@ -234,7 +241,7 @@ class _ExperienceDetailScreenState
                     Padding(
                       padding: const EdgeInsets.all(8),
                       child: _CircleButton(
-                        icon: HugeIcons.strokeRoundedPlay,
+                        icon: AppIcons.play,
                         iconColor: Colors.white,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
@@ -324,8 +331,8 @@ class _ExperienceDetailScreenState
                                       ? AppColors.darkSurface
                                       : AppColors.lightSurfaceRaised,
                                   child: Center(
-                                      child: HugeIcon(
-                                          icon: HugeIcons.strokeRoundedImage01,
+                                      child: AppIcon(
+                                          icon: AppIcons.image,
                                           color: inkSoft,
                                           size: 44)),
                                 ),
@@ -337,8 +344,8 @@ class _ExperienceDetailScreenState
                                   ? AppColors.darkSurface
                                   : AppColors.lightSurfaceRaised,
                               child: Center(
-                                  child: HugeIcon(
-                                      icon: HugeIcons.strokeRoundedImage01,
+                                  child: AppIcon(
+                                      icon: AppIcons.image,
                                       color: inkSoft,
                                       size: 44)),
                             );
@@ -397,19 +404,6 @@ class _ExperienceDetailScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: categoryColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20)),
-                        child: Text(exp.city,
-                            style: TextStyle(
-                                color: categoryColor,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(height: 12),
                       Text(exp.title,
                           style: TextStyle(
                               fontSize: 23,
@@ -419,104 +413,145 @@ class _ExperienceDetailScreenState
                       Text(exp.tagline,
                           style: TextStyle(fontSize: 14, color: inkSoft)),
                       const SizedBox(height: 16),
-                      // Trust badges
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            _buildBadge(
-                                Icons.verified, 'Certifié', categoryColor),
-                            const SizedBox(width: 8),
-                            _buildBadge(
-                                Icons.shield, 'Sécurisé', AppColors.success),
-                            const SizedBox(width: 8),
-                            _buildBadge(Icons.favorite, 'Authentique',
-                                AppColors.accentYellow),
-                            const SizedBox(width: 8),
-                            _buildBadge(Icons.replay, 'Remboursable',
-                                AppColors.accentOrange),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () {
-                          if (exp.guideId.isNotEmpty) {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => ArtisanProfileScreen(
-                                      artisanId: exp.guideId)),
-                            );
-                          }
-                        },
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                                radius: 16,
-                                backgroundColor: categoryColor,
-                                child: Text(
-                                    exp.guideName.isNotEmpty
-                                        ? exp.guideName[0]
-                                        : '?',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600))),
-                            const SizedBox(width: 10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(exp.guideName,
-                                    style: TextStyle(
-                                        fontSize: 13.5,
+                      // Profil de l'artisan : une ligne dédiée, plus visible.
+                      InkWell(
+                        onTap: exp.guideId.isEmpty
+                            ? null
+                            : () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ArtisanProfileScreen(
+                                        artisanId: exp.guideId),
+                                  ),
+                                ),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 27,
+                                backgroundColor: categoryColor.withValues(alpha: .14),
+                                backgroundImage: artisanAvatarUrl != null &&
+                                        artisanAvatarUrl.isNotEmpty
+                                    ? NetworkImage(artisanAvatarUrl)
+                                    : null,
+                                child: artisanAvatarUrl == null ||
+                                        artisanAvatarUrl.isEmpty
+                                    ? Text(
+                                        exp.guideName.isNotEmpty
+                                            ? exp.guideName[0].toUpperCase()
+                                            : '?',
+                                        style: TextStyle(
+                                          color: categoryColor,
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(width: 13),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      exp.guideName.isEmpty
+                                          ? 'Artisan'
+                                          : exp.guideName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    const Text(
+                                      'Accéder au profil de l’artisan',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: AppColors.accentBlue,
                                         fontWeight: FontWeight.w500,
-                                        color: ink)),
-                                const Text('Voir le profil de l\'artisan',
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        color: AppColors.accentBlue)),
-                              ],
-                            ),
-                            if (exp.guideId.isNotEmpty) ...[
-                              GestureDetector(
-                                onTap: () => _openChat(exp),
-                                child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: BoxDecoration(
-                                      color: AppColors.accentBlue
-                                          .withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(10)),
-                                  child: const Icon(Icons.chat_outlined,
-                                      color: AppColors.accentBlue, size: 16),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              if (exp.guideId.isNotEmpty)
+                                Icon(Icons.chevron_right_rounded,
+                                    color: inkSoft, size: 22),
                             ],
-                            const HugeIcon(
-                                icon: HugeIcons.strokeRoundedStar,
-                                color: AppColors.accentYellow,
-                                size: 15),
-                            const SizedBox(width: 4),
-                            Text('${exp.rating}',
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: ink)),
-                          ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 8),
+                      // La ville et le contact sont regroupés sous le profil.
                       Row(
                         children: [
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: categoryColor.withValues(alpha: .10),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.location_on_outlined,
+                                      size: 14, color: categoryColor),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      exp.city,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: categoryColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          if (exp.guideId.isNotEmpty)
+                            TextButton.icon(
+                              onPressed: () => _openChat(exp),
+                              icon: const Icon(Icons.chat_bubble_outline,
+                                  size: 17),
+                              label: const Text('Contacter'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.accentBlue,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
                           _InfoPill(
-                              icon: HugeIcons.strokeRoundedClock01,
+                              icon: AppIcons.clock,
                               label: exp.duration,
                               ink: ink,
                               isDark: isDark),
-                          const SizedBox(width: 10),
                           _InfoPill(
-                              icon: HugeIcons.strokeRoundedUserGroup,
+                              icon: AppIcons.users,
                               label: exp.groupSize,
+                              ink: ink,
+                              isDark: isDark),
+                          _InfoPill(
+                              icon: AppIcons.star,
+                              label: '${exp.rating} · ${exp.reviewCount} avis',
                               ink: ink,
                               isDark: isDark),
                         ],
@@ -528,9 +563,10 @@ class _ExperienceDetailScreenState
                               fontWeight: FontWeight.w600,
                               color: ink)),
                       const SizedBox(height: 8),
-                      Text(exp.description,
-                          style: TextStyle(
-                              fontSize: 14, color: inkSoft, height: 1.5)),
+                      _ExpandableDescription(
+                        description: exp.description,
+                        color: inkSoft,
+                      ),
                       const SizedBox(height: 20),
                       if (exp.latitude != 0 && exp.longitude != 0) ...[
                         Container(
@@ -551,10 +587,18 @@ class _ExperienceDetailScreenState
                                 ),
                                 children: [
                                   TileLayer(
-                                    urlTemplate: isDark
-                                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                                        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                                    subdomains: const ['a', 'b', 'c', 'd'],
+                                    urlTemplate:
+                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    userAgentPackageName: 'com.yonwa.app',
+                                  ),
+                                  RichAttributionWidget(
+                                    attributions: [
+                                      TextSourceAttribution(
+                                        '© OpenStreetMap contributors',
+                                        onTap: () => launchUrl(Uri.parse(
+                                            'https://www.openstreetmap.org/copyright')),
+                                      ),
+                                    ],
                                   ),
                                   MarkerLayer(
                                     markers: [
@@ -595,9 +639,8 @@ class _ExperienceDetailScreenState
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const HugeIcon(
-                                            icon: HugeIcons
-                                                .strokeRoundedNavigation01,
+                                        const AppIcon(
+                                            icon: AppIcons.navigation,
                                             color: AppColors.accentBlue,
                                             size: 14),
                                         const SizedBox(width: 4),
@@ -650,8 +693,8 @@ class _ExperienceDetailScreenState
                             Container(width: 1, height: 32, color: border),
                             Expanded(
                                 child: Column(children: [
-                              HugeIcon(
-                                  icon: HugeIcons.strokeRoundedUserGroup,
+                              AppIcon(
+                                  icon: AppIcons.users,
                                   color: AppColors.accentBlue,
                                   size: 18),
                               const SizedBox(height: 2),
@@ -745,8 +788,8 @@ class _ExperienceDetailScreenState
                               borderRadius: BorderRadius.circular(16)),
                           child: Row(
                             children: [
-                              const HugeIcon(
-                                  icon: HugeIcons.strokeRoundedAiChat01,
+                              const AppIcon(
+                                  icon: AppIcons.assistant,
                                   color: AppColors.accentBlue,
                                   size: 18),
                               const SizedBox(width: 10),
@@ -755,8 +798,8 @@ class _ExperienceDetailScreenState
                                       "Demande à l'assistant à propos de cette expérience",
                                       style:
                                           TextStyle(fontSize: 13, color: ink))),
-                              HugeIcon(
-                                  icon: HugeIcons.strokeRoundedArrowRight01,
+                              AppIcon(
+                                  icon: AppIcons.chevronRight,
                                   color: inkSoft,
                                   size: 16),
                             ],
@@ -905,31 +948,11 @@ class _ExperienceDetailScreenState
                   ],
                 ),
                 const Spacer(),
-                if (exp.guideId.isNotEmpty) ...[
-                  GestureDetector(
-                    onTap: () => _openChat(exp),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.darkSurfaceRaised
-                              : AppColors.lightSurfaceRaised,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: border)),
-                      child: const Icon(Icons.chat_outlined,
-                          color: AppColors.accentBlue, size: 20),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
                 SizedBox(
                   width: 160,
                   child: ElevatedButton(
-                    onPressed: () => _requireAuthThen(() {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => BuyTicketScreen(experience: exp)));
-                    }),
+                    onPressed: () => _requireAuthThen(
+                        () => showTicketCheckout(context, ref, exp)),
                     child: const Text('Acheter un ticket'),
                   ),
                 ),
@@ -965,27 +988,6 @@ class _ExperienceDetailScreenState
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('Erreur : $e')));
     }
-  }
-
-  Widget _buildBadge(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 12),
-          const SizedBox(width: 4),
-          Text(label,
-              style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
   }
 
   Widget _buildReviewForm(bool isDark, Color ink, Color border) {
@@ -1117,6 +1119,64 @@ class _ExperienceDetailScreenState
   }
 }
 
+class _ExpandableDescription extends StatefulWidget {
+  final String description;
+  final Color color;
+
+  const _ExpandableDescription({
+    required this.description,
+    required this.color,
+  });
+
+  @override
+  State<_ExpandableDescription> createState() =>
+      _ExpandableDescriptionState();
+}
+
+class _ExpandableDescriptionState extends State<_ExpandableDescription> {
+  bool _expanded = false;
+
+  List<String> get _sentences => widget.description
+      .trim()
+      .split(RegExp(r'(?<=[.!?])\s+'))
+      .where((sentence) => sentence.trim().isNotEmpty)
+      .toList();
+
+  @override
+  Widget build(BuildContext context) {
+    final sentences = _sentences;
+    final canExpand = sentences.length > 3;
+    final visibleText = !_expanded && canExpand
+        ? sentences.take(3).join(' ')
+        : widget.description;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          visibleText,
+          style: TextStyle(fontSize: 14, color: widget.color, height: 1.5),
+        ),
+        if (canExpand) ...[
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => setState(() => _expanded = !_expanded),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(_expanded ? 'Réduire' : 'Lire la suite'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _CircleButton extends StatelessWidget {
   final dynamic icon;
   final Color? iconColor;
@@ -1135,7 +1195,7 @@ class _CircleButton extends StatelessWidget {
               color: Colors.black.withValues(alpha: 0.35),
               shape: BoxShape.circle),
           child:
-              HugeIcon(icon: icon, color: iconColor ?? Colors.white, size: 18)),
+              AppIcon(icon: icon, color: iconColor ?? Colors.white, size: 18)),
     );
   }
 }
@@ -1161,7 +1221,7 @@ class _InfoPill extends StatelessWidget {
               : AppColors.lightSurfaceRaised,
           borderRadius: BorderRadius.circular(12)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        HugeIcon(icon: icon, color: ink, size: 15),
+        AppIcon(icon: icon, color: ink, size: 15),
         const SizedBox(width: 6),
         Text(label,
             style: TextStyle(

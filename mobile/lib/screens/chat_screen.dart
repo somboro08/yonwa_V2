@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:printing/printing.dart';
+import 'package:http/http.dart' as http;
 import '../core/constants/app_colors.dart';
 import '../models/conversation.dart';
+import '../models/message.dart';
+import '../models/ticket.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/auth_provider.dart';
+import '../providers/tickets_provider.dart';
+import '../services/ticket_pdf_service.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   final Conversation conversation;
@@ -67,6 +74,93 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
   }
 
+  Future<void> _shareTicket() async {
+    if (_sending) return;
+    try {
+      final tickets = await ref.read(myTicketsProvider.future);
+      final available = tickets.where((ticket) =>
+        ticket.status == 'VALID' &&
+        ticket.experienceId == widget.conversation.experienceId).toList();
+      if (!mounted) return;
+      if (available.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Aucun billet valide pour cette expérience.')),
+        );
+        return;
+      }
+      final selected = await showModalBottomSheet<Ticket>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('Choisir un billet à partager',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              ),
+              ...available.map((ticket) => ListTile(
+                leading: const Icon(Icons.confirmation_number_outlined, color: AppColors.accentBlue),
+                title: Text('Billet · ${ticket.ticketCode.substring(ticket.ticketCode.length > 5 ? ticket.ticketCode.length - 5 : 0)}'),
+                subtitle: const Text('Valide · utilisable une seule fois'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(sheetContext).pop(ticket),
+              )),
+            ],
+          ),
+        ),
+      );
+      if (selected == null || !mounted) return;
+      setState(() => _sending = true);
+      final pdfBytes = await TicketPdfService.buildShareableReceipt(
+        ticket: selected,
+        experienceTitle: widget.conversation.experienceTitle,
+      );
+      await ref.read(sendMessageProvider(widget.conversation.id)).sendTicket(
+        ticket: selected,
+        pdfBytes: pdfBytes,
+        experienceTitle: widget.conversation.experienceTitle,
+      );
+      _scrollToBottom();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Le billet n’a pas pu être envoyé : $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _openAttachment(MessageModel message) async {
+    final url = message.attachmentUrl;
+    if (url == null || url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ce document n’est pas disponible.')),
+      );
+      return;
+    }
+    try {
+      final response = await http.get(Uri.parse(url));
+      if (response.statusCode != 200) {
+        throw Exception('Téléchargement impossible (${response.statusCode}).');
+      }
+      await Printing.sharePdf(
+        bytes: response.bodyBytes,
+        filename: message.attachmentName ?? 'document-yonwa.pdf',
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Impossible d’ouvrir le document : $error')),
+        );
+      }
+    }
+  }
+
   Future<void> _pickAndSendImage() async {
     if (_sending) return;
     final image = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 82, maxWidth: 1800);
@@ -102,6 +196,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       appBar: AppBar(
         titleSpacing: 4,
+        actions: [
+          IconButton(onPressed: _sending ? null : _shareTicket, tooltip: 'Partager un billet', icon: const Icon(Icons.confirmation_number_outlined)),
+        ],
         title: Row(children: [
           CircleAvatar(
             radius: 19,
@@ -181,15 +278,59 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                           if (message.content.isNotEmpty) Align(alignment: Alignment.centerLeft, child: Text(message.content, style: TextStyle(color: isMe ? Colors.white : ink, fontSize: 14, height: 1.35))),
-                          if (message.attachmentUrl != null) Padding(
-                            padding: EdgeInsets.only(top: message.content.isEmpty ? 0 : 6),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(message.attachmentUrl!, width: 240, height: 180, fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(width: 220, height: 80, alignment: Alignment.center, color: Colors.black12, child: const Text('Photo indisponible')),
+                          if (message.attachmentMetadata?['type'] == 'ticket')
+                            Padding(
+                              padding: EdgeInsets.only(top: message.content.isEmpty ? 0 : 8),
+                              child: _TicketMessagePreview(
+                                metadata: message.attachmentMetadata!,
+                                isMe: isMe,
+                                onOpenPdf: () => _openAttachment(message),
+                              ),
+                            )
+                          else if (message.attachmentUrl != null &&
+                              (message.attachmentMimeType ?? '').startsWith('image/'))
+                            Padding(
+                              padding: EdgeInsets.only(top: message.content.isEmpty ? 0 : 6),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: Image.network(
+                                  message.attachmentUrl!, width: 240, height: 180, fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    width: 220, height: 80, alignment: Alignment.center,
+                                    color: Colors.black12, child: const Text('Photo indisponible')),
+                                ),
+                              ),
+                            )
+                          else if (message.attachmentUrl != null)
+                            Padding(
+                              padding: EdgeInsets.only(top: message.content.isEmpty ? 0 : 6),
+                              child: InkWell(
+                                onTap: () => _openAttachment(message),
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  width: 230, padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: isMe ? Colors.white.withOpacity(.14) : border.withOpacity(.35),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Row(children: [
+                                    const Icon(Icons.picture_as_pdf_outlined, size: 28, color: AppColors.accentBlue),
+                                    const SizedBox(width: 9),
+                                    Expanded(child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(message.attachmentName ?? 'Document PDF',
+                                          maxLines: 1, overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(color: isMe ? Colors.white : ink, fontSize: 12, fontWeight: FontWeight.w700)),
+                                        Text('Toucher pour ouvrir ou télécharger',
+                                          style: TextStyle(color: isMe ? Colors.white70 : soft, fontSize: 10)),
+                                      ],
+                                    )),
+                                    Icon(Icons.download_rounded, size: 18, color: isMe ? Colors.white : AppColors.accentBlue),
+                                  ]),
+                                ),
                               ),
                             ),
-                          ),
                           const SizedBox(height: 4),
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             Text(DateFormat('HH:mm', 'fr_FR').format(message.createdAt), style: TextStyle(color: isMe ? Colors.white.withOpacity(.72) : soft, fontSize: 10)),
@@ -251,5 +392,80 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (DateUtils.isSameDay(date, DateTime.now())) return "Aujourd'hui";
     if (DateUtils.isSameDay(date, DateTime.now().subtract(const Duration(days: 1)))) return 'Hier';
     return DateFormat('d MMMM yyyy', 'fr_FR').format(date);
+  }
+}
+
+class _TicketMessagePreview extends StatelessWidget {
+  final Map<String, dynamic> metadata;
+  final bool isMe;
+  final VoidCallback onOpenPdf;
+
+  const _TicketMessagePreview({
+    required this.metadata,
+    required this.isMe,
+    required this.onOpenPdf,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final token = metadata['qr_token']?.toString() ?? '';
+    final code = metadata['ticket_code']?.toString() ?? 'Billet Yonwa';
+    final title = metadata['experience_title']?.toString() ?? 'Expérience';
+    return Container(
+      width: 245,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isMe ? Colors.white : Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.accentBlue.withOpacity(.22)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.confirmation_number, color: AppColors.accentBlue, size: 18),
+            const SizedBox(width: 6),
+            const Expanded(child: Text('BILLET YONWA',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1, color: AppColors.accentBlue))),
+            const Icon(Icons.verified_outlined, color: AppColors.success, size: 17),
+          ]),
+          const SizedBox(height: 8),
+          Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.black87)),
+          const SizedBox(height: 10),
+          Row(children: [
+            if (token.isNotEmpty)
+              QrImageView(data: token, size: 88, backgroundColor: Colors.white, padding: const EdgeInsets.all(4))
+            else
+              const SizedBox(width: 88, height: 88, child: Icon(Icons.qr_code_2, size: 64)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('CODE DU BILLET', style: TextStyle(fontSize: 8, color: Colors.black54)),
+                const SizedBox(height: 4),
+                Text(code, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.black87)),
+                const SizedBox(height: 6),
+                const Text('Valable une seule fois', style: TextStyle(fontSize: 9, color: Colors.black54)),
+              ],
+            )),
+          ]),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onOpenPdf,
+              icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+              label: const Text('Ouvrir le reçu PDF', style: TextStyle(fontSize: 11)),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.accentBlue,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                visualDensity: VisualDensity.compact,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

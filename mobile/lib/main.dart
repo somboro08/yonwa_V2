@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'core/theme/app_theme.dart';
 import 'core/constants/app_colors.dart';
+import 'core/config/app_config.dart';
 import 'core/navigation/yonwa_page_transition.dart';
 import 'providers/auth_provider.dart';
 import 'providers/theme_provider.dart';
@@ -43,6 +44,7 @@ Future<void> main() async {
   } catch (_) {
     // Les dart-defines restent disponibles pour les builds CI et release.
   }
+  AppConfig.initialize(mobileConfig);
 
   const suppliedUrl = String.fromEnvironment('SUPABASE_URL');
   const suppliedAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -130,7 +132,11 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       home: _RootPageTransition(child: home),
-      builder: (context, child) => Stack(
+      builder: (context, child) => MediaQuery(
+        // Police un peu plus grande sur mobile (< 768 px), en respectant
+        // le réglage de taille de texte du système.
+        data: _mobileTextScale(MediaQuery.of(context)),
+        child: Stack(
         fit: StackFit.expand,
         children: [
           if (child != null) child,
@@ -149,8 +155,20 @@ class _ExperiencesAppState extends ConsumerState<ExperiencesApp> {
             ),
         ],
       ),
+      ),
     );
   }
+}
+
+/// Facteur d'agrandissement de la police sur mobile.
+const double _kMobileTextScale = 1.12;
+
+MediaQueryData _mobileTextScale(MediaQueryData mq) {
+  if (mq.size.width >= 768) return mq;
+  final system = mq.textScaler.scale(14) / 14;
+  return mq.copyWith(
+    textScaler: TextScaler.linear((system * _kMobileTextScale).clamp(1.0, 1.4).toDouble()),
+  );
 }
 
 /// Also animates the splash → intro → main-app changes on the root route.

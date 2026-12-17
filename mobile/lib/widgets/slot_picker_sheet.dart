@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../models/time_slot.dart';
 import '../providers/time_slots_provider.dart';
@@ -177,7 +177,7 @@ class _SlotPickerSheetState extends ConsumerState<SlotPickerSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          HugeIcon(icon: HugeIcons.strokeRoundedCalendar03, color: inkSoft, size: 36),
+          AppIcon(icon: AppIcons.calendar, color: inkSoft, size: 36),
           const SizedBox(height: 12),
           Text('Aucun créneau disponible', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
           const SizedBox(height: 6),

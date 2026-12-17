@@ -5,10 +5,13 @@ import '../core/constants/app_colors.dart';
 import '../models/conversation.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/auth_provider.dart';
+import '../core/utils/adaptive_sheet.dart';
+import '../widgets/auth_sheet.dart';
 import 'chat_screen.dart';
 
 class ConversationsScreen extends ConsumerStatefulWidget {
-  const ConversationsScreen({super.key});
+  final bool showAppBar;
+  const ConversationsScreen({super.key, this.showAppBar = true});
 
   @override
   ConsumerState<ConversationsScreen> createState() => _ConversationsScreenState();
@@ -32,11 +35,34 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
     final userId = ref.watch(authProvider).user?.id;
 
-    if (userId == null) return _EmptyMessages(ink: ink, soft: soft, signedOut: true);
+    if (userId == null) {
+      return Scaffold(
+        backgroundColor: AppColors.lightBg,
+        appBar: widget.showAppBar
+            ? AppBar(
+                backgroundColor: AppColors.lightBg,
+                foregroundColor: AppColors.lightInk,
+                title: const Text(
+                  'Messages',
+                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                ),
+              )
+            : null,
+        body: _EmptyMessages(
+          ink: AppColors.lightInk,
+          soft: AppColors.lightInkSoft,
+          signedOut: true,
+          onSignIn: () => showAdaptiveSheet(
+            context: context,
+            builder: (_) => const AuthSheet(),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
+      appBar: widget.showAppBar ? AppBar(
         titleSpacing: 20,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +71,7 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
             Text('Tes échanges avec les artisans', style: TextStyle(fontSize: 12, color: soft, fontWeight: FontWeight.w400)),
           ],
         ),
-      ),
+      ) : null,
       body: Column(
         children: [
           Padding(
@@ -201,8 +227,9 @@ class _EmptyMessages extends StatelessWidget {
   final bool searched;
   final bool error;
   final VoidCallback? onRetry;
+  final VoidCallback? onSignIn;
 
-  const _EmptyMessages({required this.ink, required this.soft, this.signedOut = false, this.searched = false, this.error = false, this.onRetry});
+  const _EmptyMessages({required this.ink, required this.soft, this.signedOut = false, this.searched = false, this.error = false, this.onRetry, this.onSignIn});
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +244,20 @@ class _EmptyMessages extends StatelessWidget {
           Text(title, textAlign: TextAlign.center, style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 7),
           Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: soft, fontSize: 13, height: 1.45)),
+          if (signedOut && onSignIn != null) ...[
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onSignIn,
+              icon: const Icon(Icons.login_rounded, size: 18),
+              label: const Text('Se connecter'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.accentBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 22, vertical: 13),
+              ),
+            ),
+          ],
           if (error && onRetry != null) ...[
             const SizedBox(height: 14),
             TextButton.icon(

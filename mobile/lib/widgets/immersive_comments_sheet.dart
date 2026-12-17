@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/immersive_series.dart';
@@ -132,7 +132,7 @@ class _ImmersiveCommentsSheetState extends ConsumerState<ImmersiveCommentsSheet>
               children: [
                 Row(
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedComment01, color: AppColors.accentBlue, size: 22),
+                    const AppIcon(icon: AppIcons.comment, color: AppColors.accentBlue, size: 22),
                     const SizedBox(width: 8),
                     Text(
                       'Commentaires (${comments.length})',
@@ -160,7 +160,7 @@ class _ImmersiveCommentsSheetState extends ConsumerState<ImmersiveCommentsSheet>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        HugeIcon(icon: HugeIcons.strokeRoundedBubbleChat, color: inkSoft.withOpacity(0.5), size: 48),
+                        AppIcon(icon: AppIcons.chat, color: inkSoft.withOpacity(0.5), size: 48),
                         const SizedBox(height: 12),
                         Text(
                           'Soyez le premier à commenter cette série !',

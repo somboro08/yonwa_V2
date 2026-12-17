@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/conversation.dart';
 import '../models/message.dart';
+import '../models/ticket.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/messaging_service.dart';
 import '../services/supabase_client_provider.dart';
@@ -84,6 +86,30 @@ class SendMessageNotifier {
     if (content.trim().isEmpty) return;
     final service = _ref.read(messagingServiceProvider);
     await service.sendMessage(conversationId, userId, content.trim());
+  }
+
+  Future<void> sendTicket({
+    required Ticket ticket,
+    required Uint8List pdfBytes,
+    required String experienceTitle,
+  }) async {
+    final userId = _ref.read(authProvider).user?.id;
+    if (userId == null) throw Exception('Connecte-toi pour partager un billet.');
+    await _ref.read(messagingServiceProvider).sendTicketPdf(
+      conversationId: conversationId,
+      senderId: userId,
+      pdfBytes: pdfBytes,
+      experienceTitle: experienceTitle,
+      ticketMetadata: {
+        'type': 'ticket',
+        'ticket_id': ticket.id,
+        'ticket_code': ticket.ticketCode,
+        'qr_token': ticket.qrToken,
+        'experience_id': ticket.experienceId,
+        'experience_title': experienceTitle,
+        'ticket_status': ticket.status,
+      },
+    );
   }
 
   Future<void> sendImage(XFile image, {String caption = ''}) async {

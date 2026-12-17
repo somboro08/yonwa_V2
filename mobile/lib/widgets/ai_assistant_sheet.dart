@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/constants/app_colors.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -164,7 +164,7 @@ class _AiAssistantSheetState extends ConsumerState<AiAssistantSheet> with Single
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              Container(width: 36, height: 36, decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const HugeIcon(icon: HugeIcons.strokeRoundedAiChat01, color: Colors.white, size: 18)),
+              Container(width: 36, height: 36, decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const AppIcon(icon: AppIcons.assistant, color: Colors.white, size: 18)),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -259,8 +259,8 @@ class _AiAssistantSheetState extends ConsumerState<AiAssistantSheet> with Single
                     color: _isListening ? Colors.red : (isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised),
                     shape: BoxShape.circle,
                   ),
-                  child: HugeIcon(
-                    icon: _isListening ? HugeIcons.strokeRoundedMic01 : HugeIcons.strokeRoundedMic02,
+                  child: AppIcon(
+                    icon: _isListening ? AppIcons.mic : AppIcons.mic2,
                     color: _isListening ? Colors.white : (isDark ? AppColors.darkInk : AppColors.lightInk),
                     size: 18,
                   ),
@@ -283,7 +283,7 @@ class _AiAssistantSheetState extends ConsumerState<AiAssistantSheet> with Single
               const SizedBox(width: 8),
               GestureDetector(
                 onTap: _send,
-                child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const HugeIcon(icon: HugeIcons.strokeRoundedSent, color: Colors.white, size: 18)),
+                child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: AppColors.accentBlue, shape: BoxShape.circle), child: const AppIcon(icon: AppIcons.send, color: Colors.white, size: 18)),
               ),
             ],
           ),
@@ -606,7 +606,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            HugeIcon(icon: HugeIcons.strokeRoundedAiChat01, color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft, size: 40),
+            AppIcon(icon: AppIcons.assistant, color: isDark ? AppColors.darkInkSoft : AppColors.lightInkSoft, size: 40),
             const SizedBox(height: 14),
             Text(
               "Demandez-moi tout ce que vous voulez savoir sur la culture, les traditions et les expériences au Bénin !",

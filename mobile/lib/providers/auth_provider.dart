@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+import '../core/config/app_config.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
@@ -207,15 +208,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (kIsWeb) {
         await client.auth.signInWithOAuth(OAuthProvider.google);
       } else {
-        const webClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+        final webClientId = AppConfig.googleWebClientId;
         if (webClientId.isEmpty) {
           throw const AuthException('GOOGLE_WEB_CLIENT_ID manquant.');
         }
         final googleSignIn = GoogleSignIn(
           scopes: const ['email', 'profile'],
           serverClientId: webClientId,
-          clientId: defaultTargetPlatform == TargetPlatform.iOS
-              ? const String.fromEnvironment('GOOGLE_IOS_CLIENT_ID')
+          clientId: defaultTargetPlatform == TargetPlatform.iOS && AppConfig.googleIosClientId.isNotEmpty
+              ? AppConfig.googleIosClientId
               : null,
         );
         // Laisser Google ouvrir directement son sélecteur natif. Faire un
@@ -269,7 +270,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (client != null) await client.auth.signOut();
       if (!kIsWeb) {
         try {
-          const webClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+          final webClientId = AppConfig.googleWebClientId;
           await GoogleSignIn(
             scopes: const ['email', 'profile'],
             serverClientId: webClientId.isEmpty ? null : webClientId,

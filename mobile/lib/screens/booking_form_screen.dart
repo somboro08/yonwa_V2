@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../models/experience.dart';
@@ -207,7 +207,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(14)),
                 child: Row(
                   children: [
-                    const HugeIcon(icon: HugeIcons.strokeRoundedAlert02, color: AppColors.danger, size: 18),
+                    const AppIcon(icon: AppIcons.warning, color: AppColors.danger, size: 18),
                     const SizedBox(width: 10),
                     Expanded(child: Text(_error!, style: const TextStyle(fontSize: 12.5, color: AppColors.danger))),
                   ],
@@ -223,9 +223,9 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _StepperButton(icon: HugeIcons.strokeRoundedRemove01, onTap: () => setState(() => _participants = (_participants - 1).clamp(1, 20))),
+                _StepperButton(icon: AppIcons.minus, onTap: () => setState(() => _participants = (_participants - 1).clamp(1, 20))),
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Text('$_participants', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink))),
-                _StepperButton(icon: HugeIcons.strokeRoundedAdd01, onTap: () => setState(() => _participants = (_participants + 1).clamp(1, 20))),
+                _StepperButton(icon: AppIcons.add, onTap: () => setState(() => _participants = (_participants + 1).clamp(1, 20))),
               ],
             ),
             const SizedBox(height: 28),
@@ -302,7 +302,7 @@ class _StepperButton extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(width: 36, height: 36, decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(10)), child: HugeIcon(icon: icon, color: ink, size: 16)),
+      child: Container(width: 36, height: 36, decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(10)), child: AppIcon(icon: icon, color: ink, size: 16)),
     );
   }
 }

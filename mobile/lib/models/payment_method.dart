@@ -1,6 +1,6 @@
-enum PaymentMethod { orangeMoney, mtnMoMo, cash }
+enum PaymentMethod { orangeMoney, mtnMoMo, cash, kkiapay }
 
-enum PaymentStatus { pending, completed, failed }
+enum PaymentStatus { pending, completed, failed, partial, simulated }
 
 extension PaymentMethodX on PaymentMethod {
   String get label {
@@ -11,6 +11,8 @@ extension PaymentMethodX on PaymentMethod {
         return 'MTN MoMo';
       case PaymentMethod.cash:
         return 'Espèces (sur place)';
+      case PaymentMethod.kkiapay:
+        return 'Mobile Money';
     }
   }
 
@@ -22,6 +24,8 @@ extension PaymentMethodX on PaymentMethod {
         return 'mtn_momo';
       case PaymentMethod.cash:
         return 'cash';
+      case PaymentMethod.kkiapay:
+        return 'kkiapay';
     }
   }
 }
@@ -35,6 +39,10 @@ extension PaymentStatusX on PaymentStatus {
         return 'Payé';
       case PaymentStatus.failed:
         return 'Échoué';
+      case PaymentStatus.partial:
+        return 'Partiel';
+      case PaymentStatus.simulated:
+        return 'Payé (simulation)';
     }
   }
 }

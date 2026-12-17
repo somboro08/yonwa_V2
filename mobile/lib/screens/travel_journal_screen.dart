@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/bookings_provider.dart';
 import '../models/payment_method.dart';
 
 class TravelJournalScreen extends ConsumerWidget {
-  const TravelJournalScreen({super.key});
+  final bool showAppBar;
+  const TravelJournalScreen({super.key, this.showAppBar = true});
 
   static const _badges = [
     {'icon': Icons.explore, 'label': 'Explorateur', 'description': 'Première expérience réservée'},
@@ -29,7 +30,7 @@ class TravelJournalScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(title: const Text('Carnet de voyage')),
+      appBar: showAppBar ? AppBar(title: const Text('Carnet de voyage')) : null,
       body: bookingsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(child: Text('Impossible de charger ton carnet.', style: TextStyle(color: inkSoft))),
@@ -41,7 +42,11 @@ class TravelJournalScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    HugeIcon(icon: HugeIcons.strokeRoundedCompass01, color: inkSoft, size: 48),
+                    if (!showAppBar) ...[
+                      Text('Carnet de voyage', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: ink)),
+                      const SizedBox(height: 18),
+                    ],
+                    AppIcon(icon: AppIcons.discover, color: inkSoft, size: 48),
                     const SizedBox(height: 16),
                     Text('Pas encore de voyage', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: ink)),
                     const SizedBox(height: 6),
@@ -69,6 +74,10 @@ class TravelJournalScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              if (!showAppBar) ...[
+                Text('Carnet de voyage', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: ink)),
+                const SizedBox(height: 18),
+              ],
               // Stats summary
               Container(
                 padding: const EdgeInsets.all(20),

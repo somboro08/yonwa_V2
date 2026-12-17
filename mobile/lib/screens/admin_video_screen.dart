@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../core/utils/adaptive_sheet.dart';
@@ -98,7 +98,7 @@ class _AdminVideoScreenState extends ConsumerState<AdminVideoScreen> {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedUser, color: inkSoft, size: 40),
+              AppIcon(icon: AppIcons.user, color: inkSoft, size: 40),
               const SizedBox(height: 14),
               Text('Connecte-toi pour gérer les vidéos', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 18),
@@ -116,7 +116,7 @@ class _AdminVideoScreenState extends ConsumerState<AdminVideoScreen> {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              HugeIcon(icon: HugeIcons.strokeRoundedUser, color: inkSoft, size: 40),
+              AppIcon(icon: AppIcons.user, color: inkSoft, size: 40),
               const SizedBox(height: 14),
               Text('Accès réservé aux administrateurs', style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),

@@ -1,5 +1,5 @@
 flutter_native_splash:
   color: "#FFFFFF"
-  image: "assets/yonwa.png"
+  image: "assets/images/yonwa_logo_transparent.png"
   android: true
   ios: true

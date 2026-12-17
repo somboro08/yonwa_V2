@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
@@ -20,6 +20,7 @@ import 'artisan_experiences_screen.dart';
 import 'artisan_application_screen.dart';
 import 'artisan_balance_screen.dart';
 import 'notifications_screen.dart';
+import 'ticket_validation_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -40,8 +41,8 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              HugeIcon(
-                  icon: HugeIcons.strokeRoundedUser, color: inkSoft, size: 40),
+              AppIcon(
+                  icon: AppIcons.user, color: inkSoft, size: 40),
               const SizedBox(height: 14),
               Text('Connecte-toi pour accéder à ton profil',
                   style: TextStyle(
@@ -127,8 +128,8 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      icon: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedEdit02,
+                      icon: const AppIcon(
+                          icon: AppIcons.edit,
                           color: AppColors.accentBlue,
                           size: 20),
                       onPressed: () => Navigator.of(context).push(
@@ -146,8 +147,8 @@ class ProfileScreen extends ConsumerWidget {
                 if (profile?.isArtisan != true) const SizedBox(height: 12),
                 _SettingsTile(
                   icon: themeMode == ThemeMode.dark
-                      ? HugeIcons.strokeRoundedSun01
-                      : HugeIcons.strokeRoundedMoon02,
+                      ? AppIcons.sun
+                      : AppIcons.moon,
                   label: themeMode == ThemeMode.dark
                       ? 'Passer en mode clair'
                       : 'Passer en mode sombre',
@@ -156,7 +157,7 @@ class ProfileScreen extends ConsumerWidget {
                   onTap: () => ref.read(themeProvider.notifier).toggle(),
                 ),
                 _SettingsTile(
-                  icon: HugeIcons.strokeRoundedFavourite,
+                  icon: AppIcons.heart,
                   label: 'Mes favoris',
                   ink: ink,
                   border: border,
@@ -173,7 +174,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 _SettingsTile(
-                  icon: HugeIcons.strokeRoundedCompass01,
+                  icon: AppIcons.discover,
                   label: 'Carnet de voyage',
                   ink: ink,
                   border: border,
@@ -184,7 +185,17 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
-                    icon: HugeIcons.strokeRoundedAddCircle,
+                    icon: Icons.qr_code_scanner,
+                    label: 'Vérifier un ticket',
+                    ink: AppColors.accentBlue,
+                    border: border,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const TicketValidationScreen()),
+                    ),
+                  ),
+                if (profile?.isArtisan == true)
+                  _SettingsTile(
+                    icon: AppIcons.addCircle,
                     label: 'Publier une expérience',
                     ink: AppColors.accentBlue,
                     border: border,
@@ -195,7 +206,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
-                    icon: HugeIcons.strokeRoundedLayers01,
+                    icon: AppIcons.layers,
                     label: 'Mes expériences',
                     ink: AppColors.accentBlue,
                     border: border,
@@ -206,7 +217,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 if (profile?.isArtisan == true)
                   _SettingsTile(
-                    icon: HugeIcons.strokeRoundedCalendar03,
+                    icon: AppIcons.calendar,
                     label: 'Mon agenda',
                     ink: AppColors.accentBlue,
                     border: border,
@@ -217,7 +228,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 if (profile?.isAdmin == true)
                   _SettingsTile(
-                    icon: HugeIcons.strokeRoundedPlay,
+                    icon: AppIcons.play,
                     label: 'Vidéos immersives',
                     ink: ink,
                     border: border,
@@ -228,7 +239,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 if (profile?.isAdmin == true)
                   _SettingsTile(
-                    icon: HugeIcons.strokeRoundedCalendar03,
+                    icon: AppIcons.calendar,
                     label: 'Gérer les événements',
                     ink: AppColors.accentBlue,
                     border: border,
@@ -238,7 +249,7 @@ class ProfileScreen extends ConsumerWidget {
                     ),
                   ),
                 _SettingsTile(
-                  icon: HugeIcons.strokeRoundedNotification01,
+                  icon: AppIcons.bell,
                   label: 'Notifications',
                   ink: ink,
                   border: border,
@@ -248,56 +259,19 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ),
                 _SettingsTile(
-                  icon: HugeIcons.strokeRoundedHelpCircle,
+                  icon: AppIcons.help,
                   label: 'Aide & support',
                   ink: ink,
                   border: border,
-                  onTap: () => _showHelpSupport(context),
+                  onTap: () => showHelpSupport(context),
                 ),
                 const SizedBox(height: 16),
                 _SettingsTile(
-                  icon: HugeIcons.strokeRoundedLogout01,
+                  icon: AppIcons.logout,
                   label: 'Déconnexion',
                   ink: AppColors.danger,
                   border: border,
-                  onTap: () async {
-                    final shouldSignOut = await showDialog<bool>(
-                      context: context,
-                      builder: (dialogContext) => AlertDialog(
-                        title: const Text('Se déconnecter ?'),
-                        content: const Text(
-                            'Tu devras te reconnecter pour accéder à ton profil et à tes réservations.'),
-                        actions: [
-                          TextButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(false),
-                            child: const Text('Annuler'),
-                          ),
-                          FilledButton(
-                            onPressed: () =>
-                                Navigator.of(dialogContext).pop(true),
-                            style: FilledButton.styleFrom(
-                                backgroundColor: AppColors.danger),
-                            child: const Text('Me déconnecter'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (shouldSignOut != true || !context.mounted) return;
-
-                    final messenger = ScaffoldMessenger.of(context);
-                    final signedOut =
-                        await ref.read(authProvider.notifier).signOut();
-                    if (context.mounted) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(signedOut
-                              ? 'Tu es déconnecté de Yonwa.'
-                              : 'Déconnexion impossible. Vérifie ta connexion et réessaie.'),
-                        ),
-                      );
-                    }
-                  },
+                  onTap: () => confirmSignOut(context, ref),
                 ),
               ],
             ),
@@ -320,7 +294,44 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-void _showHelpSupport(BuildContext context) {
+/// Demande confirmation puis déconnecte. Partagé par l'écran Profil (desktop)
+/// et le drawer du header (mobile).
+/// Retourne `true` si l'utilisateur a confirmé (la déconnexion a alors été tentée).
+Future<bool> confirmSignOut(BuildContext context, WidgetRef ref) async {
+  final shouldSignOut = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Se déconnecter ?'),
+      content: const Text(
+          'Tu devras te reconnecter pour accéder à ton profil et à tes réservations.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+          child: const Text('Me déconnecter'),
+        ),
+      ],
+    ),
+  );
+  if (shouldSignOut != true || !context.mounted) return false;
+
+  final messenger = ScaffoldMessenger.of(context);
+  final signedOut = await ref.read(authProvider.notifier).signOut();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(signedOut
+          ? 'Tu es déconnecté de Yonwa.'
+          : 'Déconnexion impossible. Vérifie ta connexion et réessaie.'),
+    ),
+  );
+  return true;
+}
+
+void showHelpSupport(BuildContext context) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -414,7 +425,7 @@ class _ArtisanApplicationTile extends ConsumerWidget {
           _ => 'Devenir artisan sur Yonwa',
         };
         return _SettingsTile(
-          icon: HugeIcons.strokeRoundedUser,
+          icon: AppIcons.user,
           label: label,
           ink: AppColors.accentBlue,
           border: Theme.of(context).brightness == Brightness.dark
@@ -456,7 +467,7 @@ class _SettingsTile extends StatelessWidget {
             border: Border.all(color: border),
             borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
-          HugeIcon(icon: icon, color: ink, size: 18),
+          AppIcon(icon: icon, color: ink, size: 18),
           const SizedBox(width: 12),
           Text(label,
               style: TextStyle(

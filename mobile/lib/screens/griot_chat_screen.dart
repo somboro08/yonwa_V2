@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/navigation/yonwa_page_transition.dart';
 import '../models/chat_message.dart';
 import '../models/experience.dart';
@@ -188,8 +188,8 @@ class _GriotChatScreenState extends ConsumerState<GriotChatScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedAiChat01,
+                      child: AppIcon(
+                        icon: AppIcons.assistant,
                         color: Colors.white,
                         size: 24,
                       ),
@@ -269,8 +269,8 @@ class _GriotChatScreenState extends ConsumerState<GriotChatScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: const Center(
-                              child: HugeIcon(
-                                icon: HugeIcons.strokeRoundedAiChat01,
+                              child: AppIcon(
+                                icon: AppIcons.assistant,
                                 color: Colors.white,
                                 size: 16,
                               ),
@@ -544,8 +544,8 @@ class _GriotChatScreenState extends ConsumerState<GriotChatScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
-                  child: HugeIcon(
-                    icon: HugeIcons.strokeRoundedAiChat01,
+                  child: AppIcon(
+                    icon: AppIcons.assistant,
                     color: Colors.white,
                     size: 18,
                   ),

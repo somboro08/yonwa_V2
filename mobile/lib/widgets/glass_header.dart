@@ -1,7 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:hugeicons/hugeicons.dart';
+import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
 
 const double _kDesktopBreakpoint = 720;
@@ -9,27 +8,21 @@ const double _kDesktopBreakpoint = 720;
 /// Header avec effet de flou, aligné sur une seule ligne sur mobile et desktop.
 class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
   final bool isAuthenticated;
-  final int notificationCount;
-  final int messageCount;
   final String? userInitial;
   final VoidCallback onSearchTap;
-  final VoidCallback onNotificationsTap;
   final VoidCallback onMessagesTap;
   final VoidCallback onAuthTap;
-  final VoidCallback onCreateTap;
+  final VoidCallback onAssistantTap;
   final VoidCallback? onProfileTap;
 
   const GlassHeader({
     super.key,
     required this.isAuthenticated,
     this.userInitial,
-    this.notificationCount = 0,
-    this.messageCount = 0,
     required this.onSearchTap,
-    required this.onNotificationsTap,
     required this.onMessagesTap,
     required this.onAuthTap,
-    required this.onCreateTap,
+    required this.onAssistantTap,
     this.onProfileTap,
   });
 
@@ -65,239 +58,118 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  /// Layout desktop : barre de recherche, créer, actions. (Logo est dans la sidebar)
+  /// Le champ ouvre une recherche superposée ; seul le bouton Griot
+  /// déclenche l'assistant, sans détourner le tap sur le champ.
+  Widget _buildSearchField(Color ink, bool isDark, {double height = 44}) {
+    final surface = isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final soft = isDark ? AppColors.darkInkFaint : AppColors.lightInkFaint;
+    return Material(
+      color: surface,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.only(left: 12, right: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: border),
+        ),
+        child: Row(children: [
+          Expanded(
+            child: InkWell(
+              onTap: onSearchTap,
+              borderRadius: BorderRadius.circular(18),
+              child: Row(children: [
+                AppIcon(icon: AppIcons.search, color: soft, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Rechercher...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: soft, fontSize: 12.5),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 5),
+          _GriotButton(onTap: onAssistantTap, ink: Colors.white, compact: height < 44),
+        ]),
+      ),
+    );
+  }
+
   Widget _buildDesktopLayout(Color ink, bool isDark) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 12, 32, 12),
-      child: Row(
-        children: [
-          // Grande barre de recherche (fake input)
-          Expanded(
-            child: GestureDetector(
-              onTap: onSearchTap,
-              child: Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceRaised
-                      : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.lightBorder),
-                ),
-                child: Row(
-                  children: [
-                    HugeIcon(
-                        icon: HugeIcons.strokeRoundedSearch01,
-                        color: isDark
-                            ? AppColors.darkInkFaint
-                            : AppColors.lightInkFaint,
-                        size: 18),
-                    const SizedBox(width: 12),
-                    Text('Rechercher des expériences...',
-                        style: TextStyle(
-                            color: isDark
-                                ? AppColors.darkInkFaint
-                                : AppColors.lightInkFaint,
-                            fontSize: 13.5)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 24),
-          // Bouton Créer
+      child: Row(children: [
+        Expanded(child: _buildSearchField(ink, isDark, height: 46)),
+        const SizedBox(width: 10),
+        _PillAction(icon: AppIcons.chat, label: 'Chat', onTap: onMessagesTap, ink: ink),
+        const SizedBox(width: 16),
+        if (isAuthenticated)
           GestureDetector(
-            onTap: onCreateTap,
+            onTap: onProfileTap ?? onAuthTap,
+            child: CircleAvatar(
+              radius: 19,
+              backgroundColor: AppColors.accentBlue,
+              child: Text(userInitial ?? 'U', style: const TextStyle(
+                color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600,
+              )),
+            ),
+          )
+        else
+          GestureDetector(
+            onTap: onAuthTap,
             child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.accentBlue,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                children: const [
-                  HugeIcon(
-                      icon: HugeIcons.strokeRoundedAdd01,
-                      color: Colors.white,
-                      size: 18),
-                  SizedBox(width: 8),
-                  Text('Créer',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(20)),
+              child: Text('Se connecter', style: TextStyle(
+                color: isDark ? AppColors.darkBg : AppColors.lightBg,
+                fontSize: 13, fontWeight: FontWeight.w600,
+              )),
             ),
           ),
-          const SizedBox(width: 16),
-          _notificationButton(ink),
-          const SizedBox(width: 12),
-          _messagesButton(ink),
-          const SizedBox(width: 20),
-          if (isAuthenticated)
-            GestureDetector(
-              onTap: onProfileTap ?? onAuthTap,
-              child: CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.accentBlue,
-                child: Text(
-                  userInitial ?? 'U',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600),
-                ),
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: onAuthTap,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: ink,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  'Se connecter',
-                  style: TextStyle(
-                    color: isDark ? AppColors.darkBg : AppColors.lightBg,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      ]),
     );
   }
 
-  /// Layout mobile : identité et actions sur une seule ligne.
   Widget _buildMobileLayout(BuildContext context, Color ink, bool isDark) {
     final compact = MediaQuery.sizeOf(context).width < 360;
-    final buttonSize = compact ? 32.0 : 36.0;
-    final iconSize = compact ? 16.0 : 18.0;
-    final gap = compact ? 4.0 : 7.0;
+    final buttonSize = compact ? 38.0 : 42.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 8 : 12, 8, compact ? 8 : 12, 8),
-      child: Row(
-        children: [
-          Text(
-            'Yonwa',
-            style: GoogleFonts.sora(
-              fontSize: compact ? 22 : 25,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.8,
-              color: ink,
-            ),
-          ),
-          const Spacer(),
-          _HeaderIconButton(
-              onTap: onSearchTap,
-              icon: HugeIcons.strokeRoundedSearch01,
-              ink: ink,
-              buttonSize: buttonSize,
-              iconSize: iconSize),
-          SizedBox(width: gap),
-          _notificationButton(ink, buttonSize: buttonSize, iconSize: iconSize),
-          SizedBox(width: gap),
-          _messagesButton(ink, buttonSize: buttonSize, iconSize: iconSize),
-          SizedBox(width: gap),
-          if (isAuthenticated)
-            GestureDetector(
-              onTap: onProfileTap ?? onAuthTap,
-              child: CircleAvatar(
-                radius: compact ? 16 : 18,
-                backgroundColor: AppColors.accentBlue,
-                child: Text(userInitial ?? 'U',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600)),
-              ),
-            )
-          else
-            GestureDetector(
-              onTap: onAuthTap,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                    horizontal: compact ? 8 : 10, vertical: compact ? 8 : 9),
-                decoration: BoxDecoration(
-                    color: ink, borderRadius: BorderRadius.circular(20)),
-                child: Text('Connexion',
-                    style: TextStyle(
-                        color: isDark ? AppColors.darkBg : AppColors.lightBg,
-                        fontSize: compact ? 10.5 : 11.5,
-                        fontWeight: FontWeight.w600)),
-              ),
-            ),
-        ],
-      ),
+      padding: EdgeInsets.fromLTRB(compact ? 9 : 13, 8, compact ? 7 : 10, 8),
+      child: Row(children: [
+        _drawerButton(isDark, ink, size: buttonSize),
+        SizedBox(width: compact ? 5 : 8),
+        _PillAction(
+          icon: AppIcons.chat,
+          label: 'Chat',
+          onTap: onMessagesTap,
+          ink: ink,
+          compact: true,
+        ),
+        SizedBox(width: compact ? 5 : 8),
+        Expanded(child: _buildSearchField(ink, isDark, height: buttonSize)),
+      ]),
     );
   }
 
-  Widget _notificationButton(Color ink,
-          {double buttonSize = 36, double iconSize = 18}) =>
-      Stack(clipBehavior: Clip.none, children: [
-        _HeaderIconButton(
-            onTap: onNotificationsTap,
-            icon: HugeIcons.strokeRoundedNotification01,
-            ink: ink,
-            buttonSize: buttonSize,
-            iconSize: iconSize),
-        if (notificationCount > 0)
-          Positioned(
-              right: 0,
-              top: 0,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: const BoxDecoration(
-                    color: Color(0xFFE5484D), shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: Text(notificationCount > 9 ? '9+' : '$notificationCount',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700)),
-              )),
-      ]);
+  /// Avatar (connecté) ou icône utilisateur (invité) : ouvre le drawer.
+  /// Icône de menu en trois traits inégaux, à la place de l'avatar illustré.
+  Widget _drawerButton(bool isDark, Color ink, {required double size}) {
+    return _HeaderIconButton(
+      onTap: onProfileTap ?? onAuthTap,
+      icon: AppIcons.menu,
+      ink: ink,
+      buttonSize: size,
+      iconSize: 23,
+      bordered: false,
+      tooltip: 'Ouvrir le menu',
+    );
+  }
 
-  Widget _messagesButton(Color ink,
-          {double buttonSize = 36, double iconSize = 18}) =>
-      Stack(clipBehavior: Clip.none, children: [
-        _HeaderIconButton(
-            onTap: onMessagesTap,
-            icon: HugeIcons.strokeRoundedMessage01,
-            ink: ink,
-            buttonSize: buttonSize,
-            iconSize: iconSize),
-        if (messageCount > 0)
-          Positioned(
-            right: -2,
-            top: -3,
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: const BoxDecoration(
-                  color: Color(0xFFE5484D), shape: BoxShape.circle),
-              alignment: Alignment.center,
-              child: Text(messageCount > 9 ? '9+' : '$messageCount',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700)),
-            ),
-          ),
-      ]);
 }
 
 class _HeaderIconButton extends StatelessWidget {
@@ -306,29 +178,101 @@ class _HeaderIconButton extends StatelessWidget {
   final Color ink;
   final double buttonSize;
   final double iconSize;
+  final bool bordered;
+  final String? tooltip;
 
   const _HeaderIconButton(
       {required this.onTap,
       required this.icon,
       required this.ink,
       this.buttonSize = 36,
-      this.iconSize = 18});
+      this.iconSize = 18,
+      this.bordered = true,
+      this.tooltip});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
+    final button = GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         width: buttonSize,
         height: buttonSize,
-        decoration: BoxDecoration(
-          border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-              width: 0.8),
-          borderRadius: BorderRadius.circular(10),
+        decoration: bordered
+            ? BoxDecoration(
+                border: Border.all(
+                    color:
+                        isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    width: 0.8),
+                borderRadius: BorderRadius.circular(10),
+              )
+            : null,
+        child: Center(child: AppIcon(icon: icon, color: ink, size: iconSize)),
+      ),
+    );
+    if (tooltip == null) return button;
+    return Semantics(button: true, label: tooltip, child: button);
+  }
+}
+
+class _PillAction extends StatelessWidget {
+  const _PillAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.ink,
+    this.compact = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color ink;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 7 : 10, vertical: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            AppIcon(icon: icon, color: ink, size: 16),
+            const SizedBox(width: 4),
+            Text(label, style: TextStyle(color: ink, fontSize: compact ? 11 : 12, fontWeight: FontWeight.w600)),
+          ]),
         ),
-        child: Center(child: HugeIcon(icon: icon, color: ink, size: iconSize)),
+      ),
+    );
+  }
+}
+
+class _GriotButton extends StatelessWidget {
+  const _GriotButton({required this.onTap, required this.ink, required this.compact});
+  final VoidCallback onTap;
+  final Color ink;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.accentBlue,
+      borderRadius: BorderRadius.circular(19),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(19),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 12, vertical: compact ? 7 : 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const AppIcon(icon: AppIcons.assistant, color: Colors.white, size: 15),
+            const SizedBox(width: 4),
+            Text('Griot', style: TextStyle(color: ink, fontSize: 11.5, fontWeight: FontWeight.w700)),
+          ]),
+        ),
       ),
     );
   }
