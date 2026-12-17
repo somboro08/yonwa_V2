@@ -3,6 +3,7 @@ name: Web build diagnostics (Netlify)
 on:
   push:
     branches:
+      - main
       - feat/yonwa-waitlist
     paths:
       - "web/**"
@@ -10,6 +11,7 @@ on:
       - ".github/workflows/web-build-diagnostics.yml"
   pull_request:
     branches:
+      - main
       - feat/yonwa-waitlist
     paths:
       - "web/**"
