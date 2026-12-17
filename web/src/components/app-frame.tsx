@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   AiChat01Icon,
   ArrowLeft01Icon,
@@ -20,6 +20,7 @@ import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { CITIES } from "@/lib/yonwa/types";
 import { AuthSheet, AssistantSheet, Onboarding, Splash } from "./overlays";
 import { HeaderPhraseCarousel } from "./header-phrase-carousel";
+import { NavigationProgress } from "./navigation-progress";
 import { Toaster } from "sonner";
 import { getLocalUser, getSupabase, getSupabaseSession, loadNotifications } from "@/lib/yonwa/supabase";
 
@@ -45,15 +46,19 @@ function useActive() {
 
 export function AppFrame({ children }: { children: ReactNode }) {
   const path = useActive();
+  const isHome = path === "/";
   const navigate = useNavigate();
+  const router = useRouter();
+  const preloadRoute = router.preloadRoute;
   const [hydrated, setHydrated] = useState(false);
   const theme = useYonwa((s: YonwaState) => s.theme);
   const toggleTheme = useYonwa((s: YonwaState) => s.toggleTheme);
   const user = useYonwa((s: YonwaState) => s.user);
   const setAuth = useYonwa((s: YonwaState) => s.setAuthOpen);
   const setAssistant = useYonwa((s: YonwaState) => s.setAssistantOpen);
-  const splashSeen = useYonwa((s: YonwaState) => s.splashSeen);
+  const catalogLoading = useYonwa((s: YonwaState) => s.catalogLoading);
   const setSplash = useYonwa((s: YonwaState) => s.setSplashSeen);
+  const [splashDismissed, setSplashDismissed] = useState(false);
   const hydrateCatalog = useYonwa((s: YonwaState) => s.hydrateCatalog);
   const hydrateAccount = useYonwa((s: YonwaState) => s.hydrateAccount);
   const setUser = useYonwa((s: YonwaState) => s.setUser);
@@ -107,10 +112,13 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
-    if (splashSeen) return;
-    const t = window.setTimeout(setSplash, 1600);
+    if (splashDismissed || !hydrated || (isHome && catalogLoading)) return;
+    const t = window.setTimeout(() => {
+      setSplashDismissed(true);
+      setSplash();
+    }, 900);
     return () => window.clearTimeout(t);
-  }, [splashSeen, setSplash]);
+  }, [splashDismissed, hydrated, isHome, catalogLoading, setSplash]);
 
   useEffect(() => {
     if (!user) {
@@ -125,7 +133,6 @@ export function AppFrame({ children }: { children: ReactNode }) {
   // The home hero is full-bleed: its header floats over the image (no white
   // band) and the content column drops its max-width so the picture reaches
   // the right edge.
-  const isHome = path === "/";
   // The header stays pinned on the home page. While the hero is behind it, it
   // is a transparent overlay; as soon as the hero has been scrolled past, it
   // switches to the standard header style so it always remains visible.
@@ -152,8 +159,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
-      {hydrated && !splashSeen ? <Splash onDone={setSplash} /> : null}
-      {hydrated && splashSeen ? <Onboarding /> : null}
+      <NavigationProgress />
+      {hydrated && !splashDismissed ? <Splash /> : null}
+      {hydrated && splashDismissed ? <Onboarding /> : null}
       <AuthSheet />
       <AssistantSheet />
       <Toaster position="top-center" richColors={false} />
@@ -412,6 +420,12 @@ export function AppFrame({ children }: { children: ReactNode }) {
                               params: { id: item.id },
                             })
                           }
+                          onMouseEnter={() =>
+                            void preloadRoute({
+                              to: "/experience/$id",
+                              params: { id: item.id },
+                            })
+                          }
                           className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-raised"
                         >
                           <img src={item.images[0]} alt="" className="size-9 rounded-lg object-cover" />
@@ -429,6 +443,12 @@ export function AppFrame({ children }: { children: ReactNode }) {
                           type="button"
                           onMouseDown={() =>
                             void navigate({
+                              to: "/artisan/$id",
+                              params: { id: item.guideId },
+                            })
+                          }
+                          onMouseEnter={() =>
+                            void preloadRoute({
                               to: "/artisan/$id",
                               params: { id: item.guideId },
                             })

@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { formatDate } from "@/lib/yonwa/format";
 import { ExperienceCard } from "@/components/experience-card";
+import { EventDetailSkeleton } from "@/components/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createEventComment, loadEventComments, loadEventMedia, loadEvents } from "@/lib/yonwa/supabase";
@@ -11,6 +12,9 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/event/$id")({
   loader: async ({ params }) => (await loadEvents()).find((item) => item.id === params.id) ?? null,
+  pendingComponent: EventDetailSkeleton,
+  staleTime: 60_000,
+  gcTime: 5 * 60_000,
   head: ({ loaderData, params }) => {
     const description = loaderData?.description || loaderData?.subtitle ||
       "Découvrez un événement culturel au Bénin et préparez votre visite avec Yonwa.";

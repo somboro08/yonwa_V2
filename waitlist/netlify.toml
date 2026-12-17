@@ -1,0 +1,9 @@
+# Configuration Netlify dédiée à l'application waitlist.
+# Dans le site Netlify correspondant, définir le Package directory sur "waitlist".
+
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

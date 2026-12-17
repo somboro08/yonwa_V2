@@ -321,33 +321,32 @@ export function ArtisanMediaManager({ artisanId, artisanName }: ArtisanMediaMana
   }
 
   return (
-    <div className="rounded-3xl bg-surface p-6 shadow-[var(--shadow-border)]">
+    <div className="rounded-3xl bg-surface p-4 shadow-[var(--shadow-border)] sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-xl font-bold">Gestion des Contenus Médias</h2>
-          <p className="text-xs text-muted">Publiez vos vidéos & séries photos immersives (Format 9:16)</p>
+          <h2 className="font-display text-lg font-bold sm:text-xl">Mes contenus</h2>
+          <p className="text-xs text-muted">Vidéos et photos publiées</p>
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 rounded-2xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-black shadow-md hover:bg-amber-300 transition-all"
+          className="flex shrink-0 items-center gap-2 rounded-2xl bg-amber-400 px-3 py-2.5 text-xs font-bold text-black shadow-md transition-all hover:bg-amber-300 sm:px-4"
         >
-          <Plus className="h-4 w-4" /> Publier du Contenu
+          <Plus className="h-4 w-4" /> Publier
         </button>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="-mx-1 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 [scrollbar-width:thin]">
         {listLoading ? (
-          <p className="text-xs text-muted">Chargement de vos contenus…</p>
+          <p className="py-4 text-xs text-muted">Chargement de tes contenus…</p>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-raised/40 p-6 text-center sm:col-span-2 lg:col-span-3">
+          <div className="w-full rounded-2xl border border-dashed border-border bg-raised/40 p-5 text-center">
             <p className="text-sm font-semibold">Aucun contenu publié pour l'instant</p>
-            <p className="mt-1 text-xs text-muted">Cliquez sur « Publier du Contenu » pour ajouter votre première vidéo ou série photos.</p>
+            <p className="mt-1 text-xs text-muted">Publie ta première vidéo ou photo pour la retrouver ici.</p>
           </div>
         ) : null}
         {items.map((item) => (
-          <div key={item.id} className="relative flex gap-3 rounded-2xl border border-border bg-raised p-3 hover:border-amber-400/50 transition-all">
-            {/* 9:16 Mini preview */}
-            <div className="relative aspect-[9/16] w-20 flex-shrink-0 overflow-hidden rounded-xl bg-black">
+          <div key={item.id} className="relative flex h-36 w-[min(78vw,280px)] shrink-0 snap-start gap-3 rounded-2xl border border-border bg-raised p-2.5 transition-colors hover:border-amber-400/50 sm:w-[280px]">
+            <div className="relative h-full w-[68px] shrink-0 overflow-hidden rounded-xl bg-black">
               {item.mediaType === "video" ? (
                 <video src={item.mediaUrl} preload="metadata" className="h-full w-full object-cover" muted playsInline />
               ) : (
@@ -358,25 +357,23 @@ export function ArtisanMediaManager({ artisanId, artisanName }: ArtisanMediaMana
               </div>
             </div>
 
-            {/* Details & Actions */}
-            <div className="flex flex-1 flex-col justify-between">
-              <div>
-                <h3 className="line-clamp-1 font-bold text-sm">{item.title}</h3>
-                <p className="line-clamp-2 mt-1 text-xs text-muted">{item.description || "Aucune description"}</p>
+            <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+              <div className="min-w-0">
+                <h3 className="line-clamp-2 text-sm font-bold leading-snug">{item.title}</h3>
+                <p className="mt-1 text-[11px] text-muted">{item.mediaType === "video" ? "Vidéo" : "Photo"}</p>
               </div>
 
-              {/* Stats & Controls */}
-              <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-2 text-xs text-muted">
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {item.viewCount}</span>
-                  <span className="flex items-center gap-1"><Heart className="h-3 w-3 text-red-400" /> {item.reactionCount}</span>
+              <div className="flex items-center justify-between gap-1 border-t border-border/50 pt-1.5 text-[10px] text-muted">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" /> {item.viewCount}</span>
+                  <span className="inline-flex items-center gap-1"><Heart className="h-3 w-3 text-red-400" /> {item.reactionCount}</span>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button onClick={() => openEdit(item)} className="rounded-lg p-1.5 hover:bg-surface text-accent-blue transition-colors">
+                  <button type="button" aria-label={`Modifier ${item.title}`} onClick={() => openEdit(item)} className="rounded-lg p-1.5 text-accent-blue transition-colors hover:bg-surface">
                     <Edit2 className="h-3.5 w-3.5" />
                   </button>
-                  <button onClick={() => handleDelete(item.id)} className="rounded-lg p-1.5 hover:bg-surface text-red-500 transition-colors">
+                  <button type="button" aria-label={`Supprimer ${item.title}`} onClick={() => handleDelete(item.id)} className="rounded-lg p-1.5 text-red-500 transition-colors hover:bg-surface">
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>

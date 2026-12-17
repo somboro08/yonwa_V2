@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   AiChat01Icon,
-  ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   SentIcon,
@@ -13,8 +12,9 @@ import { Input, Label } from "@/components/ui/input";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { askGrio } from "@/lib/yonwa/grio";
 import { ExperienceRow } from "@/components/experience-card";
+import { ChatMarkdown } from "@/components/chat-markdown";
 import { cn } from "@/lib/utils";
-import { Mic, Copy, ThumbsUp, ThumbsDown, MoreHorizontal, CheckCheck, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import { getLocalUser, getSupabaseSession, googleAuthTarget, isSupabaseConfigured, signInSupabase, signInWithGoogleSupabase, signUpSupabase } from "@/lib/yonwa/supabase";
 import { toast } from "sonner";
@@ -248,32 +248,72 @@ const SUGGESTIONS = [
 ];
 
 export function AssistantSheet() {
-  const open = useYonwa((s: YonwaState) => s.assistantOpen);
-  const setOpen = useYonwa((s: YonwaState) => s.setAssistantOpen);
-  const chat = useYonwa((s: YonwaState) => s.chat);
-  const experiences = useYonwa((s: YonwaState) => s.experiences);
-  const user = useYonwa((s: YonwaState) => s.user);
-  const push = useYonwa((s: YonwaState) => s.pushChat);
+  const open = useYonwa((state: YonwaState) => state.assistantOpen);
+  const setOpen = useYonwa((state: YonwaState) => state.setAssistantOpen);
+  const chat = useYonwa((state: YonwaState) => state.chat);
+  const experiences = useYonwa((state: YonwaState) => state.experiences);
+  const user = useYonwa((state: YonwaState) => state.user);
+  const push = useYonwa((state: YonwaState) => state.pushChat);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [visibleCount, setVisibleCount] = useState(5);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const messageListRef = useRef<HTMLDivElement | null>(null);
+  const pendingPrependHeight = useRef<number | null>(null);
+  const shouldScrollToLatest = useRef(false);
+  const visibleChat = chat.slice(-visibleCount);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chat, busy]);
+  useLayoutEffect(() => {
+    const list = messageListRef.current;
+    if (!list) return;
+
+    if (pendingPrependHeight.current !== null) {
+      list.scrollTop += list.scrollHeight - pendingPrependHeight.current;
+      pendingPrependHeight.current = null;
+      setLoadingOlder(false);
+      return;
+    }
+
+    if (shouldScrollToLatest.current || open) {
+      list.scrollTop = list.scrollHeight;
+      shouldScrollToLatest.current = false;
+    }
+  }, [chat, busy, open, visibleCount]);
+
+  function loadOlderMessages() {
+    if (loadingOlder || visibleCount >= chat.length) return;
+    const list = messageListRef.current;
+    if (list) pendingPrependHeight.current = list.scrollHeight;
+    setLoadingOlder(true);
+    setVisibleCount((count) => Math.min(count + 5, chat.length));
+  }
+
+  function handleMessageListScroll() {
+    const list = messageListRef.current;
+    if (list && list.scrollTop <= 24) loadOlderMessages();
+  }
 
   async function send(text: string) {
-    const msg = text.trim();
-    if (!msg || busy) return;
+    const message = text.trim();
+    if (!message || busy) return;
+
+    shouldScrollToLatest.current = true;
     setDraft("");
-    await push({ role: "user", content: msg, experienceIds: [] });
     setBusy(true);
     try {
-      const res = await askGrio({ data: { message: msg, catalog: experiences, history: chat, user } });
-      await push({ role: "assistant", content: res.message, experienceIds: res.experienceIds });
+      await push({ role: "user", content: message, experienceIds: [] });
+      const response = await askGrio({
+        data: { message, catalog: experiences, history: chat, user },
+      });
+      const content = response.notice
+        ? "> ℹ️ " + response.notice + "\n\n" + response.message
+        : response.message;
+      await push({ role: "assistant", content, experienceIds: response.experienceIds });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Le service Griot n'a pas pu traiter la demande. Réessaie.";
-      push({ role: "assistant", content: message, experienceIds: [] });
+      const userMessage = error instanceof Error
+        ? error.message
+        : "Grio n'a pas pu traiter ta demande. Réessaie dans quelques instants.";
+      await push({ role: "assistant", content: userMessage, experienceIds: [] });
     } finally {
       setBusy(false);
     }
@@ -282,197 +322,150 @@ export function AssistantSheet() {
   if (!open) return null;
 
   return (
-    <>
-      {/* ── DESKTOP : panneau latéral (sm et plus) ── */}
-      <div className="fixed inset-0 z-50 hidden sm:flex sm:justify-end">
-        <button type="button" className="absolute inset-0 bg-navy/40" aria-label="Fermer" onClick={() => setOpen(false)} />
-        <aside className="relative flex h-full w-full max-w-md flex-col bg-bg shadow-[var(--shadow-border)]">
-          <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-fg">
-              <Hi icon={AiChat01Icon} size={18} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-lg font-medium">Grio</p>
-              <p className="text-xs text-muted">Assistant Yonwa</p>
-            </div>
-            <button type="button" className="inline-flex size-10 items-center justify-center rounded-full hover:bg-raised" onClick={() => setOpen(false)} aria-label="Fermer">
-              <Hi icon={Cancel01Icon} size={18} />
-            </button>
-          </header>
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-            {chat.length === 0 ? (
-              <div className="pt-6">
-                <p className="font-display text-2xl font-medium">Où veux-tu aller ?</p>
-                <p className="mt-2 text-sm text-muted">Une ville, une envie, un rythme. Grio lit le catalogue Yonwa.</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((s) => (
-                    <button key={s} type="button" onClick={() => send(s)} className="rounded-full bg-surface px-3.5 py-2 text-sm shadow-[var(--shadow-border)]">{s}</button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              chat.map((m) => (
-                <div key={m.id} className={cn("max-w-[92%]", m.role === "user" ? "ml-auto" : "")}>
-                  <div className={cn("rounded-2xl px-3.5 py-2.5 text-sm", m.role === "user" ? "rounded-br-md bg-fg text-bg" : "rounded-bl-md bg-surface shadow-[var(--shadow-border)]")}>
-                    {m.content}
-                  </div>
-                  {m.experienceIds.length ? (
-                    <div className="mt-2 space-y-1">
-                      {m.experienceIds.map((id: string) => { const exp = experiences.find((e) => e.id === id); return exp ? <ExperienceRow key={id} experience={exp} /> : null; })}
-                    </div>
-                  ) : null}
-                </div>
-              ))
-            )}
-            {busy && <p className="text-sm text-muted">Grio cherche dans le catalogue…</p>}
-            <div ref={bottomRef} />
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        className="absolute inset-0 bg-navy/45 backdrop-blur-[2px]"
+        aria-label="Fermer Grio"
+        onClick={() => setOpen(false)}
+      />
+      <aside className="relative flex h-[100dvh] w-full min-w-0 flex-col bg-bg text-fg shadow-[var(--shadow-border)] sm:max-w-md">
+        <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg">
+            <Hi icon={AiChat01Icon} size={18} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-lg font-semibold leading-tight">Grio</p>
+            <p className="text-xs text-muted">Assistant IA · Yonwa</p>
           </div>
-          <form className="border-t border-border p-3" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
-            <div className="flex items-center gap-2 rounded-full bg-surface pr-1.5 shadow-[var(--shadow-border)]">
-              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Écris à Grio…" className="h-12 flex-1 bg-transparent px-4 text-sm outline-none placeholder:text-faint" />
-              <button type="submit" disabled={busy} className="inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-fg" aria-label="Envoyer">
-                <Hi icon={SentIcon} size={16} />
-              </button>
-            </div>
-          </form>
-        </aside>
-      </div>
-
-      {/* ── MOBILE : plein écran immersif (< sm) ── */}
-      <div
-        className="fixed inset-0 z-50 flex flex-col sm:hidden"
-        style={{ background: "linear-gradient(160deg, #0b1220 0%, #111a2e 55%, #1a1030 100%)" }}
-      >
-        {/* Header mobile */}
-        <header className="relative flex items-center gap-3 px-4 pt-12 pb-4">
-          <button type="button" className="inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:bg-white/10" onClick={() => setOpen(false)} aria-label="Fermer">
-            <Hi icon={ArrowLeft01Icon} size={20} />
-          </button>
-          {/* Orbe avatar animée */}
-          <div className="relative">
-            <div className="size-11 rounded-full flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg, #ef8e0e 0%, #f3c565 50%, #e85d75 100%)", boxShadow: "0 0 20px rgba(239,142,14,0.5)" }}>
-              <Sparkles className="size-5 text-white" />
-            </div>
-            <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2" style={{ background: "#2e9e5b", borderColor: "#0b1220" }} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-display text-lg font-semibold text-white leading-tight">Grio</p>
-            <p className="text-xs text-white/50 leading-tight">Assistant IA · Yonwa</p>
-          </div>
-          <button type="button" className="inline-flex size-10 items-center justify-center rounded-full text-white/70 hover:bg-white/10" aria-label="Options">
-            <MoreHorizontal className="size-5" />
+          <button
+            type="button"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg"
+            onClick={() => setOpen(false)}
+            aria-label="Fermer"
+          >
+            <Hi icon={Cancel01Icon} size={18} />
           </button>
         </header>
 
-        {/* Zone messages */}
-        <div className="flex-1 overflow-y-auto px-4 py-2 space-y-4">
+        <div
+          ref={messageListRef}
+          onScroll={handleMessageListScroll}
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"
+        >
           {chat.length === 0 ? (
-            /* État vide */
-            <div className="flex flex-col items-center justify-center min-h-full pb-8 text-center">
-              <div className="size-28 rounded-full flex items-center justify-center mb-6"
-                style={{ background: "radial-gradient(circle at 35% 35%, #f3c565, #ef8e0e 40%, #e85d75 80%, #1a1030)", boxShadow: "0 0 60px rgba(239,142,14,0.35), 0 0 120px rgba(239,142,14,0.15)" }}>
-                <Sparkles className="size-12 text-white" style={{ filter: "drop-shadow(0 2px 8px rgba(255,255,255,0.5))" }} />
+            <div className="flex min-h-full flex-col justify-center pb-8">
+              <div className="mb-5 inline-flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Sparkles className="size-7" />
               </div>
-              <h2 className="font-display text-3xl font-semibold text-white leading-tight">
-                Où veux-tu<br /><span style={{ color: "#f3c565" }}>aller ?</span>
-              </h2>
-              <p className="mt-3 text-sm text-white/50 max-w-xs leading-relaxed">
-                Une ville, une envie, un rythme.<br />Grio lit le catalogue Yonwa pour toi.
+              <h2 className="font-display text-2xl font-semibold leading-tight">Où veux-tu aller ?</h2>
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+                Une ville, une envie, un rythme. Grio t'aide à découvrir les expériences qui te correspondent au Bénin.
               </p>
-              <div className="mt-8 flex flex-col gap-2.5 w-full max-w-xs">
-                {SUGGESTIONS.map((s) => (
-                  <button key={s} type="button" onClick={() => send(s)}
-                    className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm text-left transition-all active:scale-95"
-                    style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.10)", color: "rgba(255,255,255,0.85)" }}>
-                    <span className="size-7 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(239,142,14,0.2)" }}>
-                      <Sparkles className="size-3.5" style={{ color: "#f3c565" }} />
-                    </span>
-                    {s}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {SUGGESTIONS.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => void send(suggestion)}
+                    className="rounded-full border border-border bg-surface px-3.5 py-2.5 text-left text-sm shadow-[var(--shadow-border)] transition-colors hover:bg-raised active:scale-[0.98]"
+                  >
+                    {suggestion}
                   </button>
                 ))}
               </div>
             </div>
           ) : (
             <>
-              {chat.map((m) => (
-                <div key={m.id} className={cn("flex gap-2.5 max-w-[88%]", m.role === "user" ? "ml-auto flex-row-reverse" : "")}>
-                  {m.role === "assistant" && (
-                    <div className="size-8 rounded-full flex items-center justify-center shrink-0 mt-auto"
-                      style={{ background: "linear-gradient(135deg, #ef8e0e, #f3c565)", boxShadow: "0 0 10px rgba(239,142,14,0.4)" }}>
-                      <Sparkles className="size-3.5 text-white" />
+              {visibleCount < chat.length ? (
+                <button
+                  type="button"
+                  onClick={loadOlderMessages}
+                  disabled={loadingOlder}
+                  className="mx-auto block rounded-full px-3 py-1.5 text-xs text-muted transition-colors hover:bg-raised disabled:opacity-60"
+                  aria-label="Charger les cinq messages précédents"
+                >
+                  {loadingOlder ? "Chargement des messages…" : "Afficher les 5 messages précédents"}
+                </button>
+              ) : null}
+              {visibleChat.map((item) => (
+                <div
+                  key={item.id}
+                  className={cn("flex w-full min-w-0 gap-2.5", item.role === "user" ? "justify-end" : "justify-start")}
+                >
+                  {item.role === "assistant" ? (
+                    <span className="mt-auto inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Sparkles className="size-3.5" />
+                    </span>
+                  ) : null}
+                  <div className="min-w-0 max-w-[88%] sm:max-w-[90%]">
+                    <div className={cn(
+                      "min-w-0 rounded-2xl px-3.5 py-3 text-sm leading-relaxed",
+                      item.role === "user"
+                        ? "rounded-br-md bg-primary text-primary-fg"
+                        : "rounded-bl-md bg-surface shadow-[var(--shadow-border)]",
+                    )}>
+                      {item.role === "assistant"
+                        ? <ChatMarkdown content={item.content} />
+                        : <p className="whitespace-pre-wrap break-words">{item.content}</p>}
                     </div>
-                  )}
-                  <div>
-                    <div className={cn("rounded-2xl px-4 py-3 text-sm leading-relaxed",
-                      m.role === "user" ? "rounded-br-md text-white" : "rounded-bl-md text-white/90")}
-                      style={m.role === "user"
-                        ? { background: "linear-gradient(135deg, #ef8e0e, #f3a020)" }
-                        : { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.10)" }}>
-                      {m.content}
-                    </div>
-                    {m.experienceIds.length > 0 && (
+                    {item.role === "assistant" && item.experienceIds.length > 0 ? (
                       <div className="mt-2 space-y-2">
-                        {m.experienceIds.map((id: string) => { const exp = experiences.find((e) => e.id === id); return exp ? <ExperienceRow key={id} experience={exp} /> : null; })}
+                        {item.experienceIds.map((id) => {
+                          const experience = experiences.find((entry) => entry.id === id);
+                          return experience ? <ExperienceRow key={id} experience={experience} /> : null;
+                        })}
                       </div>
-                    )}
-                    {m.role === "assistant" && (
-                      <div className="mt-1.5 flex items-center gap-1 px-1">
-                        <button type="button" className="p-1.5 rounded-lg text-white/40 hover:text-white/70 transition-colors"><Copy className="size-3.5" /></button>
-                        <button type="button" className="p-1.5 rounded-lg text-white/40 hover:text-white/70 transition-colors"><ThumbsUp className="size-3.5" /></button>
-                        <button type="button" className="p-1.5 rounded-lg text-white/40 hover:text-white/70 transition-colors"><ThumbsDown className="size-3.5" /></button>
-                      </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ))}
-              {/* Indicateur de frappe */}
-              {busy && (
-                <div className="flex gap-2.5 max-w-[88%]">
-                  <div className="size-8 rounded-full flex items-center justify-center shrink-0"
-                    style={{ background: "linear-gradient(135deg, #ef8e0e, #f3c565)" }}>
-                    <Sparkles className="size-3.5 text-white" />
-                  </div>
-                  <div className="rounded-2xl rounded-bl-md px-4 py-3.5 flex items-center gap-1.5"
-                    style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.10)" }}>
-                    <span className="size-2 rounded-full animate-bounce" style={{ background: "#f3c565", animationDelay: "0ms" }} />
-                    <span className="size-2 rounded-full animate-bounce" style={{ background: "#f3c565", animationDelay: "150ms" }} />
-                    <span className="size-2 rounded-full animate-bounce" style={{ background: "#f3c565", animationDelay: "300ms" }} />
-                  </div>
+              {busy ? (
+                <div className="flex items-center gap-2.5 text-sm text-muted" role="status" aria-live="polite">
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Sparkles className="size-3.5" />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-2xl bg-surface px-3.5 py-3 shadow-[var(--shadow-border)]">
+                    Grio prépare une réponse
+                    <span className="inline-flex gap-1" aria-hidden="true">
+                      <span className="size-1 animate-bounce rounded-full bg-current [animation-delay:0ms]" />
+                      <span className="size-1 animate-bounce rounded-full bg-current [animation-delay:150ms]" />
+                      <span className="size-1 animate-bounce rounded-full bg-current [animation-delay:300ms]" />
+                    </span>
+                  </span>
                 </div>
-              )}
-              <div ref={bottomRef} />
+              ) : null}
             </>
           )}
         </div>
 
-        {/* Barre d'entrée mobile */}
-        <div className="px-4 pb-8 pt-3" style={{ background: "linear-gradient(0deg, rgba(11,18,32,0.98) 70%, transparent 100%)" }}>
-          <form onSubmit={(e) => { e.preventDefault(); void send(draft); }} className="flex items-center gap-2">
-            <div className="flex flex-1 items-center gap-2 rounded-2xl px-4 pr-2"
-              style={{ background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)", minHeight: "52px" }}>
-              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message à Grio…"
-                className="flex-1 bg-transparent py-3.5 text-sm text-white outline-none placeholder:text-white/30"
-                style={{ fontSize: "15px" }} />
-              {!draft && (
-                <button type="button" className="inline-flex size-9 items-center justify-center rounded-xl text-white/50 hover:text-white/80 transition-colors shrink-0">
-                  <Mic className="size-4" />
-                </button>
-              )}
-            </div>
-            <button type="submit" disabled={busy || !draft.trim()} aria-label="Envoyer"
-              className="inline-flex items-center justify-center rounded-2xl transition-all active:scale-95 disabled:opacity-40 shrink-0"
-              style={{ background: draft.trim() ? "linear-gradient(135deg, #ef8e0e, #f3a020)" : "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.10)", minWidth: "52px", minHeight: "52px" }}>
-              <Hi icon={SentIcon} size={18} className="text-white" />
+        <form
+          className="shrink-0 border-t border-border bg-bg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
+          onSubmit={(event) => { event.preventDefault(); void send(draft); }}
+        >
+          <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-surface p-1.5 shadow-[var(--shadow-border)]">
+            <input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Écris à Grio…"
+              aria-label="Ton message à Grio"
+              autoComplete="off"
+              className="h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-faint sm:text-sm"
+            />
+            <button
+              type="submit"
+              disabled={busy || !draft.trim()}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-fg transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Envoyer le message"
+            >
+              <Hi icon={SentIcon} size={17} />
             </button>
-          </form>
-        </div>
-      </div>
-    </>
+          </div>
+        </form>
+      </aside>
+    </div>
   );
 }
-
-
 
 export function Onboarding() {
   const done = useYonwa((s: YonwaState) => s.onboardingDone);
@@ -598,27 +591,21 @@ export function Onboarding() {
   );
 }
 
-export function Splash({ onDone }: { onDone: () => void }) {
+export function Splash() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy text-white">
-      <img
-        src="/yonwa.png"
-        alt="Yonwa"
-        className="size-20 rounded-3xl object-cover"
-      />
-      <p className="mt-6 font-display text-5xl font-medium tracking-tight italic">
-        yonwa
-      </p>
-      <p className="mt-2 text-sm tracking-[0.22em] text-white/55 uppercase">
-        Expériences du Bénin
-      </p>
-      <button
-        type="button"
-        className="mt-10 text-sm text-white/70"
-        onClick={onDone}
-      >
-        Entrer
-      </button>
+    <div className="fixed inset-0 z-[80] grid place-items-center overflow-hidden bg-[#fffaf2] text-[#20242d]">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(255,174,66,0.18),transparent_48%)]" />
+      <div className="relative flex flex-col items-center px-6 text-center" role="status" aria-live="polite" aria-label="Chargement de Yonwa">
+        <img src="/yonwa.png" alt="Logo Yonwa" className="size-24 rounded-[28px] object-cover shadow-[0_12px_36px_rgba(239,142,14,0.16)]" />
+        <p className="mt-5 font-display text-5xl font-bold tracking-[0.12em] text-[#20242d] sm:text-6xl">YONWA</p>
+        <p className="mt-2 text-sm font-medium text-[#727784]">Expériences culturelles du Bénin</p>
+        <div className="relative mt-12 grid size-16 place-items-center" aria-hidden="true">
+          <span className="absolute inset-0 animate-ping rounded-full border border-[#ef8e0e]/35 [animation-duration:2s]" />
+          <span className="absolute inset-2 rounded-full border-2 border-[#ef8e0e]/20" />
+          <span className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-t-[#ef8e0e] [animation-duration:1.1s]" />
+          <span className="size-2.5 animate-pulse rounded-full bg-[#ef8e0e]" />
+        </div>
+      </div>
     </div>
   );
 }

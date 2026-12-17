@@ -10,7 +10,7 @@
     "@jridgewell/remapping": "2.2.1"
   },
   "scripts": {
-    "dev": "vite dev --host 0.0.0.0 --port 3000",
+    "dev": "vite dev --host 0.0.0.0 --port 5173",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",

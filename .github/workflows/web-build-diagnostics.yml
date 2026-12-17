@@ -1,0 +1,110 @@
+name: Web build diagnostics (Netlify)
+
+on:
+  push:
+    branches:
+      - main
+      - feat/yonwa-waitlist
+    paths:
+      - "web/**"
+      - "netlify.toml"
+      - ".github/workflows/web-build-diagnostics.yml"
+  pull_request:
+    branches:
+      - main
+      - feat/yonwa-waitlist
+    paths:
+      - "web/**"
+      - "netlify.toml"
+      - ".github/workflows/web-build-diagnostics.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yonwa-web-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  netlify-compatible-build:
+    name: Build web exactly like Netlify
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      NITRO_PRESET: netlify
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Bun from packageManager
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+
+      - name: Install locked dependencies
+        run: cd web && bun install --frozen-lockfile
+
+      - name: Run the Netlify build command
+        run: cd web && npm run build && node scripts/netlify-postbuild.mjs
+
+      - name: Inspect generated Netlify output
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          cd web
+          REPORT="build-diagnostics.txt"
+          {
+            echo "Yonwa web build diagnostics"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Ref: ${GITHUB_REF}"
+            echo "Node: $(node --version)"
+            echo "Bun: $(bun --version)"
+            echo "NITRO_PRESET: ${NITRO_PRESET}"
+            echo
+            echo "=== Output directories ==="
+            for dir in dist .netlify/functions-internal; do
+              if [ -d "$dir" ]; then
+                echo "FOUND: $dir"
+                find "$dir" -maxdepth 3 -type f -printf '%P (%s bytes)\n' | sort | head -300
+              else
+                echo "MISSING: $dir"
+              fi
+            done
+            echo
+            echo "=== HTML entry marker check ==="
+            if [ -d dist ]; then
+              html_count=$(find dist -type f -iname '*.html' | wc -l)
+              marker_count=$(grep -RIl --include='*.html' '/src/main.tsx' dist 2>/dev/null | wc -l)
+              echo "HTML files: $html_count"
+              echo "HTML files still containing /src/main.tsx: $marker_count"
+              grep -RIn --include='*.html' '/src/main.tsx' dist 2>/dev/null || true
+            else
+              echo "dist directory was not generated"
+            fi
+            echo
+            echo "=== Netlify configuration used ==="
+            sed -n '1,160p' ../netlify.toml
+          } | tee "$REPORT"
+          exit 0
+
+      - name: Upload build output and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yonwa-netlify-build-${{ github.sha }}
+          path: |
+            web/dist/
+            web/.netlify/functions-internal/
+            web/build-diagnostics.txt
+          if-no-files-found: warn
+          retention-days: 14

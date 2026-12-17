@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig, loadEnv } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -9,6 +9,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
 import { nitro } from "nitro/vite";
+import { runtimeDir } from "nitro/meta";
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -49,9 +50,8 @@ function pgliteBootstrapPlugin(): Plugin {
   };
 }
 
-// `0.0.0.0:8080` is the live-preview contract — don't change host/port.
-// The dev server starts once `src/router.tsx` and `src/routes/` exist — see
-// AGENTS.md § "First scaffold".
+// Keep the dev server reachable on the local network. Port 5173 avoids the
+// Windows-reserved 3000 range seen on some developer machines.
 export default defineConfig(({ command, isPreview, mode }) => {
   // Flutter reads the workspace .env. Reuse only the public Supabase values
   // in the browser build so mobile and web authenticate against the same
@@ -66,7 +66,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
   return {
   server: {
     host: "0.0.0.0",
-    port: 3000,
+    port: 5173,
     strictPort: false,
   },
   preview: {
@@ -95,7 +95,21 @@ export default defineConfig(({ command, isPreview, mode }) => {
       },
     }),
     ...(command === "build" || isPreview
-      ? [nitro({ preset: nitroPreset, serverDir: "./server" })]
+      ? [
+          nitro({
+            preset: nitroPreset,
+            serverDir: "./server",
+            // TanStack Start rend le document cote serveur : Nitro doit donc
+            // pointer sur son renderer SSR.
+            // Sans cette option, Nitro detecte ./index.html comme
+            // "renderer template" et bascule en mode SPA : il sert alors le
+            // template source (qui pointe sur /src/main.tsx, absent du build)
+            // au lieu du HTML rendu -> page blanche en production.
+            renderer: {
+              handler: resolve(runtimeDir, "internal/vite/ssr-renderer"),
+            },
+          }),
+        ]
       : []),
     pgliteBootstrapPlugin(),
     // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.

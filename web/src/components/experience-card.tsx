@@ -29,6 +29,10 @@ export function ExperienceCard({
     <Link
       to="/experience/$id"
       params={{ id: experience.id }}
+      // Prefetch au survol : la fiche est deja en cache au moment du clic,
+      // la navigation est donc instantanee (sinon 2-3 s d'attente Supabase).
+      preload="intent"
+      preloadDelay={120}
       className={cn(
         "group flex flex-col overflow-hidden rounded-md bg-surface text-left shadow-[var(--shadow-border)] transition-shadow hover:shadow-[var(--shadow-border-hover)]",
         className,
@@ -88,6 +92,8 @@ export function ExperienceRow({ experience }: { experience: Experience }) {
     <Link
       to="/experience/$id"
       params={{ id: experience.id }}
+      preload="intent"
+      preloadDelay={120}
       className="flex gap-3.5 rounded-2xl p-1.5 pr-3 transition-colors hover:bg-raised"
     >
       <img

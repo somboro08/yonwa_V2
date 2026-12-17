@@ -1,12 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useYonwa, type YonwaState } from "@/lib/yonwa/store";
 import { ExperienceCard } from "@/components/experience-card";
 import { ArtisanMediaManager } from "@/components/artisan-media-manager";
 import { ArtisanMediaSection } from "@/components/artisan-media-section";
+import { ArtisanProfileSkeleton } from "@/components/skeleton";
 import { loadExperiences } from "@/lib/yonwa/supabase";
 
 export const Route = createFileRoute("/artisan/$id")({
   loader: async ({ params }) => (await loadExperiences()).filter((experience) => experience.guideId === params.id),
+  pendingComponent: ArtisanProfileSkeleton,
+  staleTime: 60_000,
+  gcTime: 5 * 60_000,
   head: ({ loaderData, params }) => {
     const guide = loaderData?.[0];
     const description = guide?.guideBio || guide?.tagline ||
@@ -27,6 +31,7 @@ export const Route = createFileRoute("/artisan/$id")({
 
 function Artisan() {
   const { id } = Route.useParams();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const user = useYonwa((s: YonwaState) => s.user);
   const experiences = useYonwa((s: YonwaState) => s.experiences);
   const loadedExperiences = Route.useLoaderData();
@@ -37,6 +42,12 @@ function Artisan() {
   // Publishing is only possible on your own profile: the storage folder and
   // the RLS policy both key on the signed-in user id.
   const isOwnProfile = Boolean(user && user.id === id);
+
+  // Les routes calendrier et expériences sont enfants de cette route et
+  // doivent rester accessibles même si l'artisan n'a encore aucune expérience.
+  if (pathname !== `/artisan/${encodeURIComponent(id)}` && pathname !== `/artisan/${id}`) {
+    return <Outlet />;
+  }
 
   if (!guide) {
     return (
