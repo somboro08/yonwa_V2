@@ -260,17 +260,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // Colonne gauche (démarre immédiatement)
                         Expanded(
                           child: Column(
-                            children: leftColumn
-                                .map((exp) => Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 16),
-                                      child: ExperienceMasonryCard(
-                                        experience: exp,
-                                        onTap: () =>
-                                            widget.onExperienceTap(exp),
+                            children: leftColumn.asMap().entries.map((entry) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: Appear(
+                                        index: entry.key,
+                                        offset: const Offset(0.16, 0),
+                                        scale: 0.96,
+                                        child: ExperienceMasonryCard(
+                                          experience: entry.value,
+                                          onTap: () => widget.onExperienceTap(entry.value),
+                                        ),
                                       ),
-                                    ))
-                                .toList(),
+                                    )).toList(),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -279,17 +280,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: Padding(
                             padding: const EdgeInsets.only(top: 80),
                             child: Column(
-                              children: rightColumn
-                                  .map((exp) => Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 16),
-                                        child: ExperienceMasonryCard(
-                                          experience: exp,
-                                          onTap: () =>
-                                              widget.onExperienceTap(exp),
+                              children: rightColumn.asMap().entries.map((entry) => Padding(
+                                        padding: const EdgeInsets.only(bottom: 16),
+                                        child: Appear(
+                                          index: entry.key,
+                                          offset: const Offset(-0.16, 0),
+                                          scale: 0.96,
+                                          child: ExperienceMasonryCard(
+                                            experience: entry.value,
+                                            onTap: () => widget.onExperienceTap(entry.value),
+                                          ),
                                         ),
-                                      ))
-                                  .toList(),
+                                      )).toList(),
                             ),
                           ),
                         ),
