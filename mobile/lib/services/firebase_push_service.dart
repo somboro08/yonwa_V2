@@ -21,8 +21,6 @@ class FirebasePushService {
 
   static bool _initialized = false;
   static String? _activeUserId;
-  static StreamSubscription<String>? _tokenSubscription;
-  static StreamSubscription<dynamic>? _authSubscription;
 
   static Future<void> initialize() async {
     if (_initialized || defaultTargetPlatform != TargetPlatform.android) return;
@@ -41,7 +39,7 @@ class FirebasePushService {
     });
 
     final messaging = FirebaseMessaging.instance;
-    _tokenSubscription = messaging.onTokenRefresh.listen((token) {
+    messaging.onTokenRefresh.listen((token) {
       final userId = _activeUserId;
       if (userId != null) {
         unawaited(_saveToken(token));
@@ -49,7 +47,7 @@ class FirebasePushService {
     });
 
     final client = Supabase.instance.client;
-    _authSubscription = client.auth.onAuthStateChange.listen((state) {
+    client.auth.onAuthStateChange.listen((state) {
       final userId = state.session?.user.id;
       _activeUserId = userId;
       if (userId != null) {
