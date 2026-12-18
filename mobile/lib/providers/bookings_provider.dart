@@ -142,3 +142,20 @@ final artisanBookingsProvider = FutureProvider<List<Booking>>((ref) async {
   final service = ref.watch(bookingsServiceProvider);
   return service.fetchByArtisan(artisanId);
 });
+
+
+/// Nombre de réservations associées à une expérience, lu directement dans Supabase.
+final experienceBookingsCountProvider =
+    FutureProvider.family<int, String>((ref, experienceId) async {
+  final client = ref.watch(supabaseClientProvider);
+  if (client == null) return 0;
+  final rows = await client
+      .from('bookings')
+      .select('id, status')
+      .eq('experience_id', experienceId);
+  return (rows as List<dynamic>).where((row) {
+    final status = (row['status'] as String? ?? '').toLowerCase().trim();
+    return status != 'annulée' && status != 'annulee' &&
+        status != 'cancelled' && status != 'canceled';
+  }).length;
+});
