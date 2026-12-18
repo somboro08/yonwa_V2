@@ -25,6 +25,26 @@ class NativeNotificationService {
     return await android?.requestNotificationsPermission() ?? true;
   }
 
+  static Future<void> showRemoteNotification(String title, String body) async {
+    await initialize();
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'yonwa_messages',
+        'Messages et réservations',
+        channelDescription: 'Notifications de messages et de réservations.',
+        importance: Importance.max,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+      ),
+    );
+    await _plugin.show(
+      DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
+      title,
+      body,
+      details,
+    );
+  }
+
   static Future<void> showDownloadCompleted(String fileName) async {
     await initialize();
     const details = NotificationDetails(
