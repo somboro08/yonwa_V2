@@ -14,6 +14,16 @@ class NativeNotificationService {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
     );
     await _plugin.initialize(settings);
+    final android = _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'yonwa_messages',
+        'Messages et réservations',
+        description: 'Notifications de messages et de réservations.',
+        importance: Importance.max,
+      ),
+    );
     _initialized = true;
   }
 
