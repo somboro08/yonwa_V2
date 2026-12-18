@@ -181,7 +181,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Container(
+            Appear(index: 0, offset: const Offset(0, 0.12), scale: 0.96, child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(16)),
               child: Row(
