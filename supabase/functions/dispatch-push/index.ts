@@ -58,7 +58,7 @@ async function getGoogleAccessToken(projectId: string, clientEmail: string, priv
   });
   const result = await response.json();
   if (!response.ok || !result.access_token) {
-    console.error("Firebase OAuth error", result.error ?? response.status);
+    console.error("Firebase OAuth error", result.error ?? response.status, result.error_description ?? "");
     throw new Error("Authentification Firebase impossible");
   }
   return String(result.access_token);
