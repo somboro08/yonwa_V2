@@ -153,7 +153,6 @@ class _ExperienceDetailScreenState
         ref.watch(favoriteIdsProvider).value?.contains(exp.id) ?? false;
     final reviewsAsync = ref.watch(reviewsProvider(exp.id));
     final userReviewAsync = ref.watch(userReviewProvider(exp.id));
-    final bookingCountAsync = ref.watch(experienceBookingsCountProvider(exp.id));
 
     final screenHeight = MediaQuery.of(context).size.height;
     final expandedHeight = (screenHeight * 0.42).clamp(260.0, 400.0);
@@ -212,6 +211,7 @@ class _ExperienceDetailScreenState
       AsyncValue<List<Review>> reviewsAsync,
       AsyncValue<Review?> userReviewAsync,
       double expandedHeight) {
+    final bookingCountAsync = ref.watch(experienceBookingsCountProvider(exp.id));
     return Column(
       children: [
         Expanded(
