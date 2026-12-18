@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/event.dart';
 import '../providers/events_provider.dart';
 import 'section_load_error.dart';
@@ -59,13 +60,13 @@ class EventsSection extends ConsumerWidget {
                 separatorBuilder: (_, __) => const SizedBox(width: 14),
                 itemBuilder: (context, index) {
                   final event = events[index];
-                  return _EventCard(
+                  return Appear(index: index, offset: Offset.zero, scale: 0.82, child: _EventCard(
                     event: event,
                     onTap: () => onEventTap(event),
                     isDark: isDark,
                     ink: ink,
                     inkSoft: inkSoft,
-                  );
+                  ));
                 },
               ),
             ),
