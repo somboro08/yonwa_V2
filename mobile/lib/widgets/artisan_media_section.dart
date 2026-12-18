@@ -137,7 +137,7 @@ class ArtisanMediaSection extends ConsumerWidget {
                   Icon(Icons.video_collection_outlined, color: inkSoft, size: 36),
                   const SizedBox(height: 8),
                   Text(
-                    'Aucune série immersive publiée pour le moment.',
+                    'Aucun contenu publié pour le moment.',
                     style: TextStyle(fontSize: 13, color: inkSoft),
                     textAlign: TextAlign.center,
                   ),
