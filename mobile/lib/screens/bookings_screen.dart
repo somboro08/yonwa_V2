@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/icons/app_icons.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/utils/session_format.dart';
 import '../models/booking.dart';
 import '../providers/auth_provider.dart';
@@ -129,7 +130,7 @@ class _UserTicketsList extends StatelessWidget {
               default:
                 statusColor = AppColors.danger;
             }
-            return GestureDetector(
+            return Appear(index: i, offset: const Offset(0.18, 0), scale: 0.96, child: GestureDetector(
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => TicketViewScreen(ticket: t),
               )),
@@ -180,7 +181,7 @@ class _UserTicketsList extends StatelessWidget {
                   ],
                 ),
               ),
-            );
+            ));
           },
         );
       },
@@ -217,7 +218,7 @@ class _UserBookingsList extends StatelessWidget {
             itemCount: bookings.length,
             itemBuilder: (context, i) {
               final b = bookings[i];
-              return _BookingCard(booking: b, border: border, ink: ink, inkSoft: inkSoft);
+              return Appear(index: i, offset: const Offset(0.18, 0), scale: 0.96, child: _BookingCard(booking: b, border: border, ink: ink, inkSoft: inkSoft));
             },
           );
         },
