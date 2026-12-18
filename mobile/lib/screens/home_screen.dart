@@ -98,7 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 16),
               ],
               if (!isDesktop)
-                Padding(
+                Appear(index: 0, offset: Offset.zero, scale: 0.88, child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -129,7 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                ),
+                )),
               const SizedBox(height: 14),
               recommendedAsync.when(
                 loading: () => Padding(
