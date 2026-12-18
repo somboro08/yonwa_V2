@@ -48,12 +48,12 @@ class MenuScreen extends StatelessWidget {
                 unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
                 tabs: [
-                  Appear(index: 0, offset: const Offset(0.16, 0), scale: 0.94, child: const Tab(height: 46, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Tab(height: 46, child: Appear(index: 0, offset: Offset(0.16, 0), scale: 0.94, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.calendar_month_outlined, size: 17),
                     SizedBox(width: 7),
                     Text('Réservation'),
                   ]))),
-                  Appear(index: 1, offset: const Offset(0.16, 0), scale: 0.94, child: const Tab(height: 46, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  const Tab(height: 46, child: Appear(index: 1, offset: Offset(0.16, 0), scale: 0.94, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.chat_bubble_outline_rounded, size: 17),
                     SizedBox(width: 7),
                     Text('Discussion'),
