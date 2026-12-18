@@ -22,7 +22,7 @@ class FirebasePushService {
   static bool _initialized = false;
   static String? _activeUserId;
   static StreamSubscription<String>? _tokenSubscription;
-  static StreamSubscription<AuthState>? _authSubscription;
+  static StreamSubscription<dynamic>? _authSubscription;
 
   static Future<void> initialize() async {
     if (_initialized || defaultTargetPlatform != TargetPlatform.android) return;
