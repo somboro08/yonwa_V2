@@ -261,7 +261,8 @@ Deno.serve(async (req: Request) => {
     const sent = await sendToUser(admin, projectId, accessToken, targetUserId, title, messageBody, data);
     return json({ success: true, sent });
   } catch (error) {
-    console.error("dispatch-push", error);
+    // Avoid logging PostgREST details: unique-key errors can contain raw FCM tokens.
+    console.error("dispatch-push", error instanceof Error ? error.message : "Unexpected dispatch error");
     return json({ error: error instanceof Error ? error.message : "Erreur d'envoi" }, 500);
   }
 });
