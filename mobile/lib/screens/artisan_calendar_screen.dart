@@ -138,7 +138,7 @@ class _ArtisanCalendarScreenState extends ConsumerState<ArtisanCalendarScreen> {
         final isSelected = _selectedDate != null && _isSameDay(date, _selectedDate!);
         final hasSlots = _dateHasSlots(date, slots);
 
-        return Appear(index: day - 1, offset: const Offset(0, 0.06), scale: 0.82, child: GestureDetector(
+        return Appear(index: (day - 1) % 7, offset: const Offset(0, 0.06), scale: 0.82, child: GestureDetector(
           onTap: () => setState(() => _selectedDate = date),
           child: Container(
             margin: const EdgeInsets.all(2),
