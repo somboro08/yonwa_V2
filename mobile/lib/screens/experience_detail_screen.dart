@@ -14,6 +14,7 @@ import '../providers/experiences_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorites_provider.dart';
 import '../providers/reviews_provider.dart';
+import '../providers/bookings_provider.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/recent_experiences_provider.dart';
 import '../providers/companion_provider.dart';
@@ -152,6 +153,7 @@ class _ExperienceDetailScreenState
         ref.watch(favoriteIdsProvider).value?.contains(exp.id) ?? false;
     final reviewsAsync = ref.watch(reviewsProvider(exp.id));
     final userReviewAsync = ref.watch(userReviewProvider(exp.id));
+    final bookingCountAsync = ref.watch(experienceBookingsCountProvider(exp.id));
 
     final screenHeight = MediaQuery.of(context).size.height;
     final expandedHeight = (screenHeight * 0.42).clamp(260.0, 400.0);
@@ -216,7 +218,7 @@ class _ExperienceDetailScreenState
           child: CustomScrollView(
             slivers: [
               SliverAppBar(
-                pinned: false,
+                pinned: true,
                 expandedHeight: expandedHeight,
                 backgroundColor: bg,
                 leading: Padding(
@@ -255,6 +257,19 @@ class _ExperienceDetailScreenState
                     ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
+                  title: Text(
+                    exp.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
+                    ),
+                  ),
+                  titlePadding: const EdgeInsetsDirectional.only(start: 72, end: 72, bottom: 16),
+                  collapseMode: CollapseMode.parallax,
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -404,168 +419,179 @@ class _ExperienceDetailScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(exp.title,
-                          style: TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.w700,
-                              color: ink)),
-                      const SizedBox(height: 6),
                       Text(exp.tagline,
                           style: TextStyle(fontSize: 14, color: inkSoft)),
                       const SizedBox(height: 16),
-                      // Profil de l'artisan : une ligne dédiée, plus visible.
-                      InkWell(
-                        onTap: exp.guideId.isEmpty
-                            ? null
-                            : () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => ArtisanProfileScreen(
-                                        artisanId: exp.guideId),
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          children: [
+                        InkWell(
+                          onTap: exp.guideId.isEmpty
+                              ? null
+                              : () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ArtisanProfileScreen(
+                                          artisanId: exp.guideId),
+                                    ),
+                                  ),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 27,
+                                  backgroundColor: categoryColor.withValues(alpha: .14),
+                                  backgroundImage: artisanAvatarUrl != null &&
+                                          artisanAvatarUrl.isNotEmpty
+                                      ? NetworkImage(artisanAvatarUrl)
+                                      : null,
+                                  child: artisanAvatarUrl == null ||
+                                          artisanAvatarUrl.isEmpty
+                                      ? Text(
+                                          exp.guideName.isNotEmpty
+                                              ? exp.guideName[0].toUpperCase()
+                                              : '?',
+                                          style: TextStyle(
+                                            color: categoryColor,
+                                            fontSize: 19,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                const SizedBox(width: 13),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        exp.guideName.isEmpty
+                                            ? 'Artisan'
+                                            : exp.guideName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          color: ink,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      const Text(
+                                        'Accéder au profil de l’artisan',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.accentBlue,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                        borderRadius: BorderRadius.circular(16),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 27,
-                                backgroundColor: categoryColor.withValues(alpha: .14),
-                                backgroundImage: artisanAvatarUrl != null &&
-                                        artisanAvatarUrl.isNotEmpty
-                                    ? NetworkImage(artisanAvatarUrl)
-                                    : null,
-                                child: artisanAvatarUrl == null ||
-                                        artisanAvatarUrl.isEmpty
-                                    ? Text(
-                                        exp.guideName.isNotEmpty
-                                            ? exp.guideName[0].toUpperCase()
-                                            : '?',
+                                if (exp.guideId.isNotEmpty)
+                                  Icon(Icons.chevron_right_rounded,
+                                      color: inkSoft, size: 22),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // La ville et le contact sont regroupés sous le profil.
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: categoryColor.withValues(alpha: .10),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.location_on_outlined,
+                                        size: 14, color: categoryColor),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        exp.city,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           color: categoryColor,
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
                                         ),
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(width: 13),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      exp.guideName.isEmpty
-                                          ? 'Artisan'
-                                          : exp.guideName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                        color: ink,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    const Text(
-                                      'Accéder au profil de l’artisan',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.accentBlue,
-                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                              if (exp.guideId.isNotEmpty)
-                                Icon(Icons.chevron_right_rounded,
-                                    color: inkSoft, size: 22),
-                            ],
-                          ),
+                            ),
+                            const Spacer(),
+                            if (exp.guideId.isNotEmpty)
+                              TextButton.icon(
+                                onPressed: () => _openChat(exp),
+                                icon: const Icon(Icons.chat_bubble_outline,
+                                    size: 17),
+                                label: const Text('Contacter'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: AppColors.accentBlue,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                ),
+                              ),
+                          ],
+                        ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      // La ville et le contact sont regroupés sous le profil.
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 7),
-                              decoration: BoxDecoration(
-                                color: categoryColor.withValues(alpha: .10),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.location_on_outlined,
-                                      size: 14, color: categoryColor),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      exp.city,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: categoryColor,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const Spacer(),
-                          if (exp.guideId.isNotEmpty)
-                            TextButton.icon(
-                              onPressed: () => _openChat(exp),
-                              icon: const Icon(Icons.chat_bubble_outline,
-                                  size: 17),
-                              label: const Text('Contacter'),
-                              style: TextButton.styleFrom(
-                                foregroundColor: AppColors.accentBlue,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                              ),
-                            ),
-                        ],
-                      ),
                       const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _InfoPill(
-                              icon: AppIcons.clock,
-                              label: exp.duration,
-                              ink: ink,
-                              isDark: isDark),
-                          _InfoPill(
-                              icon: AppIcons.users,
-                              label: exp.groupSize,
-                              ink: ink,
-                              isDark: isDark),
-                          _InfoPill(
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _InfoPill(icon: AppIcons.clock, label: exp.duration, ink: ink, isDark: isDark),
+                            _InfoPill(icon: AppIcons.users, label: exp.groupSize, ink: ink, isDark: isDark),
+                            _InfoPill(
                               icon: AppIcons.star,
-                              label: '${exp.rating} · ${exp.reviewCount} avis',
+                              label: '${(reviewsAsync.valueOrNull?.isNotEmpty ?? false) ? (reviewsAsync.valueOrNull!.fold<int>(0, (sum, review) => sum + review.rating) / reviewsAsync.valueOrNull!.length).toStringAsFixed(1) : '—'} · ${reviewsAsync.valueOrNull?.length ?? 0} avis',
                               ink: ink,
-                              isDark: isDark),
-                        ],
+                              isDark: isDark,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 20),
-                      Text('À propos',
-                          style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w600,
-                              color: ink)),
-                      const SizedBox(height: 8),
-                      _ExpandableDescription(
-                        description: exp.description,
-                        color: inkSoft,
+                      const SizedBox(height: 16),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('À propos', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: ink)),
+                            const SizedBox(height: 8),
+                            _ExpandableDescription(description: exp.description, color: inkSoft),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 20),
                       if (exp.latitude != 0 && exp.longitude != 0) ...[
@@ -659,50 +685,33 @@ class _ExperienceDetailScreenState
                         ),
                         const SizedBox(height: 20),
                       ],
-                      // Statistiques communautaires
+                      // Statistiques calculées à partir des données Supabase.
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                            border: Border.all(color: border),
-                            borderRadius: BorderRadius.circular(16)),
+                          color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         child: Row(
                           children: [
-                            Expanded(
-                                child: Column(children: [
-                              Text('${exp.reviewCount}',
-                                  style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      color: ink)),
-                              Text('avis',
-                                  style:
-                                      TextStyle(fontSize: 11, color: inkSoft))
+                            Expanded(child: Column(children: [
+                              Text('${reviewsAsync.valueOrNull?.length ?? 0}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                              Text('avis', style: TextStyle(fontSize: 11, color: inkSoft)),
                             ])),
                             Container(width: 1, height: 32, color: border),
-                            Expanded(
-                                child: Column(children: [
-                              Text('${exp.bookingsCount}',
-                                  style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      color: ink)),
-                              Text('réservations',
-                                  style:
-                                      TextStyle(fontSize: 11, color: inkSoft))
+                            Expanded(child: Column(children: [
+                              bookingCountAsync.when(
+                                loading: () => Text('…', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                                error: (_, __) => Text('—', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                                data: (count) => Text('$count', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: ink)),
+                              ),
+                              Text('réservations', style: TextStyle(fontSize: 11, color: inkSoft)),
                             ])),
                             Container(width: 1, height: 32, color: border),
-                            Expanded(
-                                child: Column(children: [
-                              AppIcon(
-                                  icon: AppIcons.users,
-                                  color: AppColors.accentBlue,
-                                  size: 18),
+                            Expanded(child: Column(children: [
+                              AppIcon(icon: AppIcons.users, color: AppColors.accentBlue, size: 18),
                               const SizedBox(height: 2),
-                              Text('En direct',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.accentBlue,
-                                      fontWeight: FontWeight.w600))
+                              Text('En direct', style: TextStyle(fontSize: 11, color: AppColors.accentBlue, fontWeight: FontWeight.w600)),
                             ])),
                           ],
                         ),
@@ -1144,35 +1153,42 @@ class _ExpandableDescriptionState extends State<_ExpandableDescription> {
 
   @override
   Widget build(BuildContext context) {
-    final sentences = _sentences;
-    final canExpand = sentences.length > 3;
-    final visibleText = !_expanded && canExpand
-        ? sentences.take(3).join(' ')
-        : widget.description;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          visibleText,
-          style: TextStyle(fontSize: 14, color: widget.color, height: 1.5),
-        ),
-        if (canExpand) ...[
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => setState(() => _expanded = !_expanded),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(_expanded ? 'Réduire' : 'Lire la suite'),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textStyle = TextStyle(fontSize: 14, color: widget.color, height: 1.5);
+        final painter = TextPainter(
+          text: TextSpan(text: widget.description, style: textStyle),
+          maxLines: 3,
+          textDirection: Directionality.of(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final canExpand = painter.didExceedMaxLines;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.description,
+              maxLines: _expanded ? null : 3,
+              overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+              style: textStyle,
             ),
-          ),
-        ],
-      ],
+            if (canExpand) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => setState(() => _expanded = !_expanded),
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(_expanded ? 'Réduire' : 'Lire plus'),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
