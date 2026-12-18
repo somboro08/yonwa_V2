@@ -164,16 +164,15 @@ Deno.serve(async (req: Request) => {
       }
       const platform = ["android", "ios", "web"].includes(String(body.platform))
         ? String(body.platform) : "android";
-      // A token belongs to one signed-in account at a time.
-      const { error: deleteError } = await admin.from("push_tokens").delete().eq("token", token);
-      if (deleteError) throw deleteError;
-      const { error: insertError } = await admin.from("push_tokens").insert({
+      // Upsert makes token registration idempotent when app startup and
+      // onTokenRefresh race, and moves a token to the currently signed-in user.
+      const { error: upsertError } = await admin.from("push_tokens").upsert({
         token,
         user_id: userId,
         platform,
         updated_at: new Date().toISOString(),
-      });
-      if (insertError) throw insertError;
+      }, { onConflict: "token" });
+      if (upsertError) throw upsertError;
       return json({ success: true });
     }
 
