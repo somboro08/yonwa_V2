@@ -149,13 +149,10 @@ final experienceBookingsCountProvider =
     FutureProvider.family<int, String>((ref, experienceId) async {
   final client = ref.watch(supabaseClientProvider);
   if (client == null) return 0;
-  final rows = await client
-      .from('bookings')
-      .select('id, status')
-      .eq('experience_id', experienceId);
-  return (rows as List<dynamic>).where((row) {
-    final status = (row['status'] as String? ?? '').toLowerCase().trim();
-    return status != 'annulée' && status != 'annulee' &&
-        status != 'cancelled' && status != 'canceled';
-  }).length;
+  final row = await client
+      .from('experiences')
+      .select('bookings_count')
+      .eq('id', experienceId)
+      .maybeSingle();
+  return (row?['bookings_count'] as num?)?.toInt() ?? 0;
 });
