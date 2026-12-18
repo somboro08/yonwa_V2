@@ -45,13 +45,8 @@ class ArtisanMediaSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Contenu de l\'Artisan (9:16)',
+                      'Contenu de l\'artisan',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Vidéos et séries de $artisanName',
-                      style: TextStyle(fontSize: 12, color: inkSoft),
                     ),
                   ],
                 ),
