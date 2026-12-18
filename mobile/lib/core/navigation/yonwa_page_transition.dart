@@ -104,7 +104,7 @@ class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
   }
 
   void _schedule() {
-    final delay = widget.stagger * widget.index.clamp(0, 14);
+    final delay = widget.stagger * widget.index.clamp(0, 8);
     Future<void>.delayed(delay, () {
       if (mounted) _controller.forward();
     });
@@ -129,7 +129,7 @@ class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.index > 14 || MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context)) {
       return widget.child;
     }
     return AnimatedBuilder(
