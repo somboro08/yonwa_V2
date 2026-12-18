@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/experience.dart';
 import '../models/booking.dart';
 import '../models/payment_method.dart';
@@ -198,7 +199,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                   Text('${exp.priceFcfa} FCFA', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
                 ],
               ),
-            ),
+            )),
             const SizedBox(height: 24),
             if (_error != null)
               Container(
