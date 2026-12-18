@@ -281,7 +281,11 @@ class _ExperienceDetailScreenState
                       );
                     },
                   ),
-                  titlePadding: const EdgeInsetsDirectional.only(start: 72, end: 72, bottom: 16),
+                  titlePadding: EdgeInsetsDirectional.only(
+                    start: 72,
+                    end: exp.videos.isNotEmpty ? 128 : 72,
+                    bottom: 16,
+                  ),
                   collapseMode: CollapseMode.parallax,
                   background: Stack(
                     fit: StackFit.expand,
