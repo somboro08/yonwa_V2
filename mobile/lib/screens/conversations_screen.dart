@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/conversation.dart';
 import '../providers/messaging_provider.dart';
 import '../providers/auth_provider.dart';
@@ -113,13 +114,17 @@ class _ConversationsScreenState extends ConsumerState<ConversationsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) => _ConversationTile(
+                  itemBuilder: (context, index) => Appear(
+                    index: index,
+                    offset: const Offset(-0.18, 0),
+                    scale: 0.97,
+                    child: _ConversationTile(
                     conversation: filtered[index],
                     userId: userId,
                     unreadCount: unread[filtered[index].id] ?? 0,
                     isDark: isDark,
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChatScreen(conversation: filtered[index]))),
-                  ),
+                  )),
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
