@@ -122,6 +122,7 @@ class MessagingService {
       'last_message': content,
       'last_message_at': DateTime.now().toIso8601String()
     }).eq('id', conversationId);
+    _dispatchPush(response['id'] as String);
     return MessageModel.fromJson(response);
   }
 
