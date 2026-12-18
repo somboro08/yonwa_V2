@@ -45,13 +45,8 @@ class ArtisanMediaSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Contenu de l\'Artisan (9:16)',
+                      'Contenu de l\'artisan',
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: ink),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Vidéos et séries de $artisanName',
-                      style: TextStyle(fontSize: 12, color: inkSoft),
                     ),
                   ],
                 ),
@@ -142,7 +137,7 @@ class ArtisanMediaSection extends ConsumerWidget {
                   Icon(Icons.video_collection_outlined, color: inkSoft, size: 36),
                   const SizedBox(height: 8),
                   Text(
-                    'Aucune série immersive publiée pour le moment.',
+                    'Aucun contenu publié pour le moment.',
                     style: TextStyle(fontSize: 13, color: inkSoft),
                     textAlign: TextAlign.center,
                   ),

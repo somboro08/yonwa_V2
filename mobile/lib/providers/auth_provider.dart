@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_profile.dart';
 import '../services/supabase_client_provider.dart';
+import '../services/firebase_push_service.dart';
 import '../services/profile_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
@@ -267,7 +268,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final client = _client;
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
-      if (client != null) await client.auth.signOut();
+      if (client != null) {
+        await FirebasePushService.unregisterDevice();
+        await client.auth.signOut();
+      }
       if (!kIsWeb) {
         try {
           final webClientId = AppConfig.googleWebClientId;

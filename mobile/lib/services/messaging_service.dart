@@ -17,6 +17,19 @@ class MessagingService {
   RealtimeChannel? _conversationsChannel;
   final Map<String, RealtimeChannel> _messageChannels = {};
 
+  void _dispatchPush(String messageId) {
+    unawaited(() async {
+      try {
+        await _client!.functions.invoke(
+          'dispatch-push',
+          body: {'event_type': 'message', 'message_id': messageId},
+        );
+      } catch (_) {
+        // Le message reste envoyé même si le service push est momentanément indisponible.
+      }
+    }());
+  }
+
   Future<List<Conversation>> fetchConversations(String userId) async {
     if (!_ready) return [];
     final response = await _client!
@@ -109,6 +122,7 @@ class MessagingService {
       'last_message': content,
       'last_message_at': DateTime.now().toIso8601String()
     }).eq('id', conversationId);
+    _dispatchPush(response['id'] as String);
     return MessageModel.fromJson(response);
   }
 
@@ -148,6 +162,7 @@ class MessagingService {
       data['attachment_url'] = await _client.storage
           .from('chat-attachments')
           .createSignedUrl(objectPath, 3600);
+      _dispatchPush(data['id'] as String);
       return MessageModel.fromJson(data);
     } catch (_) {
       await _client.storage.from('chat-attachments').remove([objectPath]);
@@ -190,6 +205,7 @@ class MessagingService {
       data['attachment_url'] = await _client.storage
           .from('chat-attachments')
           .createSignedUrl(objectPath, 3600);
+      _dispatchPush(data['id'] as String);
       return MessageModel.fromJson(data);
     } catch (_) {
       await _client.storage.from('chat-attachments').remove([objectPath]);

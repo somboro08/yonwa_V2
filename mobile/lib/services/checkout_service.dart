@@ -151,7 +151,24 @@ class SupabaseCheckoutApi implements CheckoutApi {
   Future<Map<String, dynamic>> _invoke(Map<String, dynamic> body) async {
     try {
       final response = await _db.functions.invoke('checkout_ticket', body: body);
-      return Map<String, dynamic>.from(response.data as Map);
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final bookingId = data['booking_id'];
+      if (body['quote_only'] != true &&
+          body['booking_id'] == null &&
+          bookingId is String &&
+          bookingId.isNotEmpty) {
+        for (final eventType in const ['booking', 'booking_confirmation']) {
+          try {
+            await _db.functions.invoke(
+              'dispatch-push',
+              body: {'event_type': eventType, 'booking_id': bookingId},
+            );
+          } catch (_) {
+            // La réservation reste acquise même si une notification échoue.
+          }
+        }
+      }
+      return data;
     } on FunctionException catch (error) {
       final details = error.details;
       if (details is Map && details['error'] != null) {

@@ -8,7 +8,7 @@ concurrency:
 
 on:
   push:
-    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout' ]
+    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout', 'feat/android-native-notifications-downloads' ]
   pull_request:
     branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:

@@ -14,6 +14,8 @@ import 'services/supabase_client_provider.dart';
 import 'screens/splash_screen.dart';
 import 'screens/app_shell.dart';
 import 'widgets/immersive_video_screen.dart';
+import 'services/native_notification_service.dart';
+import 'services/firebase_push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +25,7 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
 
   await initializeDateFormatting('fr_FR', null);
+  await NativeNotificationService.initialize();
 
   // flutter run ne transmet pas les variables du .env en dart-defines.
   // On charge un fichier mobile ne contenant que les identifiants publics.
@@ -73,6 +76,14 @@ Future<void> main() async {
   } else {
     debugPrint(
         'Supabase n’est pas configuré. Vérifie le fichier mobile/.env.mobile.');
+  }
+
+  if (isSupabaseReady) {
+    try {
+      await FirebasePushService.initialize();
+    } catch (error) {
+      debugPrint('Notifications push indisponibles : $error');
+    }
   }
 
   runApp(const ProviderScope(child: ExperiencesApp()));

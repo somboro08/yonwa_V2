@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "110235042556",
+    "project_id": "yonwa-19669",
+    "storage_bucket": "yonwa-19669.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110235042556:android:2b0ad53cd16a20d373cd79",
+        "android_client_info": {
+          "package_name": "com.yonwa.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjrP1h9dz5C1TAZiJeRi9eZOSB8dGCo6g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,13 +1,14 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:printing/printing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:printing/printing.dart';
 import '../core/constants/app_colors.dart';
 import '../core/utils/session_format.dart';
 import '../models/ticket.dart';
 import '../services/ticket_pdf_service.dart';
+import '../services/ticket_download_service.dart';
 import '../widgets/send_ticket_sheet.dart';
 
 /// Écran de visualisation d'un ticket individuel.
@@ -71,9 +72,17 @@ class TicketViewScreen extends StatelessWidget {
   Future<void> _downloadPdf(BuildContext context) async {
     try {
       final bytes = await _buildPdf();
-      await Printing.layoutPdf(onLayout: (_) async => bytes, name: 'ticket-${ticket.ticketCode}.pdf');
+      await TicketDownloadService.saveToDownloads(
+        bytes: bytes,
+        fileName: 'Yonwa-ticket-${ticket.ticketCode}.pdf',
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('PDF enregistré dans Téléchargements/Yonwa.')),
+        );
+      }
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible de préparer le PDF : $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Impossible d’enregistrer le PDF : $e')));
     }
   }
 
