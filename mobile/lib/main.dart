@@ -15,6 +15,7 @@ import 'screens/splash_screen.dart';
 import 'screens/app_shell.dart';
 import 'widgets/immersive_video_screen.dart';
 import 'services/native_notification_service.dart';
+import 'services/firebase_push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,6 +76,14 @@ Future<void> main() async {
   } else {
     debugPrint(
         'Supabase n’est pas configuré. Vérifie le fichier mobile/.env.mobile.');
+  }
+
+  if (isSupabaseReady) {
+    try {
+      await FirebasePushService.initialize();
+    } catch (error) {
+      debugPrint('Notifications push indisponibles : $error');
+    }
   }
 
   runApp(const ProviderScope(child: ExperiencesApp()));
