@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../providers/notifications_provider.dart';
 
 class NotificationsScreen extends ConsumerWidget {
@@ -27,7 +28,11 @@ class NotificationsScreen extends ConsumerWidget {
               separatorBuilder: (_, __) => const Divider(height: 1, indent: 72),
               itemBuilder: (context, index) {
                 final item = notifications[index];
-                return ListTile(
+                return Appear(
+                  index: index,
+                  offset: const Offset(0, 0.16),
+                  scale: 0.98,
+                  child: ListTile(
                   onTap: item.isRead ? null : () => ref.read(notificationActionsProvider).markRead(item.id),
                   leading: CircleAvatar(
                     backgroundColor: item.isRead ? soft.withOpacity(.12) : AppColors.accentBlue.withOpacity(.12),
@@ -40,7 +45,7 @@ class NotificationsScreen extends ConsumerWidget {
                     Padding(padding: const EdgeInsets.only(top: 5), child: Text(DateFormat('d MMM, HH:mm', 'fr_FR').format(item.createdAt), style: TextStyle(color: soft, fontSize: 11))),
                   ]),
                   trailing: item.isRead ? null : const CircleAvatar(radius: 4, backgroundColor: AppColors.accentBlue),
-                );
+                ));
               },
             ),
         loading: () => const Center(child: CircularProgressIndicator()),
