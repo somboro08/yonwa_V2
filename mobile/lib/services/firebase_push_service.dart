@@ -44,7 +44,7 @@ class FirebasePushService {
     _tokenSubscription = messaging.onTokenRefresh.listen((token) {
       final userId = _activeUserId;
       if (userId != null) {
-        unawaited(_saveToken(token, userId));
+        unawaited(_saveToken(token));
       }
     });
 
@@ -76,11 +76,11 @@ class FirebasePushService {
 
     final token = await FirebaseMessaging.instance.getToken();
     if (token != null && token.isNotEmpty) {
-      await _saveToken(token, userId);
+      await _saveToken(token);
     }
   }
 
-  static Future<void> _saveToken(String token, String userId) async {
+  static Future<void> _saveToken(String token) async {
     try {
       await Supabase.instance.client.functions.invoke(
         'dispatch-push',
