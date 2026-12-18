@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/immersive_series.dart';
 import '../models/experience.dart';
 import '../models/user_profile.dart';
@@ -50,7 +51,11 @@ class HomeRecentlyViewedSection extends ConsumerWidget {
             separatorBuilder: (_, __) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
               final experience = experiences[index];
-              return SizedBox(
+              return Appear(
+                index: index,
+                offset: const Offset(-0.10, -0.05),
+                scale: 0.92,
+                child: SizedBox(
                 width: 210,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +121,7 @@ class HomeRecentlyViewedSection extends ConsumerWidget {
                                 : AppColors.lightInkSoft)),
                   ],
                 ),
-              );
+              ));
             },
           ),
         ),
@@ -312,13 +317,17 @@ class HomeReelsSection extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: reels.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (context, index) => SizedBox(
+                itemBuilder: (context, index) => Appear(
+                  index: index,
+                  offset: const Offset(0.18, 0),
+                  scale: 0.96,
+                  child: SizedBox(
                   width: 146,
                   child: ArtisanMediaCard(
                     item: reels[index],
                     onTap: () => _openGallery(context, reels, index),
                   ),
-                ),
+                )),
               ),
             ),
           ],
