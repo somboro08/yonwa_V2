@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/utils/session_format.dart';
 import '../models/experience.dart';
 import '../providers/auth_provider.dart';
@@ -244,20 +245,20 @@ class _TicketCheckoutSheetState extends ConsumerState<TicketCheckoutSheet> {
               ? CheckoutSuccess(result: _result!, onDone: () => Navigator.of(context).pop())
               : Column(
                   children: [
-                    _header(),
+                    Appear(index: 0, offset: const Offset(0, 0.16), scale: 0.98, child: _header()),
                     Expanded(
                       child: ListView(
                         key: ValueKey('step-$_step'),
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                         children: [
-                          if (_error != null) _errorBox(),
-                          if (_step == 0) _contactStep(),
-                          if (_step == 1) _agendaStep(),
-                          if (_step == 2) _paymentStep(),
+                          if (_error != null) Appear(index: 0, offset: const Offset(0, 0.16), child: _errorBox()),
+                          if (_step == 0) Appear(index: 1, offset: const Offset(0, 0.18), child: _contactStep()),
+                          if (_step == 1) Appear(index: 1, offset: const Offset(0, 0.18), child: _agendaStep()),
+                          if (_step == 2) Appear(index: 1, offset: const Offset(0, 0.18), child: _paymentStep()),
                         ],
                       ),
                     ),
-                    _footer(),
+                    Appear(index: 2, offset: const Offset(0, 0.18), scale: 0.98, child: _footer()),
                   ],
                 ),
         ),
