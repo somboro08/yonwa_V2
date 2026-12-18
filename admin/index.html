@@ -799,7 +799,13 @@ async function onAuth() {
   }
   document.getElementById('loginScreen').classList.remove('open');
   document.getElementById('userEmail').textContent = currentUser.email || 'Admin';
-  loadUsers(); loadExperiences(); loadSlides(); loadEvents(); loadApplications();
+  await Promise.allSettled([
+    loadUsers(),
+    loadExperiences(),
+    loadSlides(),
+    loadEvents(),
+    loadApplications(),
+  ]);
 }
 
 // ── TABS ───────────────────────────────────────────────────────────────────
@@ -980,7 +986,13 @@ async function loadUsers() {
   const tbody = document.getElementById('usersBody');
   tbody.innerHTML = '<tr><td colspan="7"><div class="loading"><div class="spinner"></div>Chargement…</div></td></tr>';
 
-  const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }));
+  } catch (requestError) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadUsers()">Réessayer</button></td></tr>`;
+    return;
+  }
   if (error) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`; return; }
 
   document.getElementById('usersCount').textContent = `${data.length} profils`;
@@ -1189,7 +1201,14 @@ async function loadExperiences() {
   divLeft.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
   divRight.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
 
-  const { data, error } = await supabaseClient.from('experiences').select('*').order('created_at', { ascending: false });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('experiences').select('*').order('created_at', { ascending: false }));
+  } catch (requestError) {
+    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadExperiences()">Réessayer</button></div>`;
+    divTendance.innerHTML = errHtml; divLeft.innerHTML = errHtml; divRight.innerHTML = errHtml;
+    return;
+  }
   if (error) { 
     const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">Erreur: ${error.message}</div>`;
     divTendance.innerHTML = errHtml;
@@ -1487,7 +1506,13 @@ async function loadSlides() {
   const divSlides = document.getElementById('slidesBody');
   divSlides.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
 
-  const { data, error } = await supabaseClient.from('carousel_slides').select('*').order('sort_order', { ascending: true });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('carousel_slides').select('*').order('sort_order', { ascending: true }));
+  } catch (requestError) {
+    divSlides.innerHTML = `<div class="loading" style="color:var(--pastel-red-fg)">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadSlides()">Réessayer</button></div>`;
+    return;
+  }
   if (error) {
     divSlides.innerHTML = `<div style="color:var(--text-secondary);padding:40px;text-align:center;">
       Table "carousel_slides" non trouvée. Veuillez exécuter le SQL d'initialisation.
@@ -1701,7 +1726,13 @@ async function loadEvents() {
   const statsDiv = document.getElementById('eventsStats');
   tbody.innerHTML = '<tr><td colspan="6"><div class="loading"><div class="spinner"></div>Chargement…</div></td></tr>';
 
-  const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true }));
+  } catch (requestError) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadEvents()">Réessayer</button></td></tr>`;
+    return;
+  }
   if (error) {
     tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`;
     return;
