@@ -35,7 +35,11 @@ class FirebasePushService {
     FirebaseMessaging.onMessage.listen((message) async {
       final title = message.notification?.title ?? 'Yonwa';
       final body = message.notification?.body ?? 'Vous avez une nouvelle notification.';
-      await NativeNotificationService.showRemoteNotification(title, body);
+      try {
+        await NativeNotificationService.showRemoteNotification(title, body);
+      } catch (error) {
+        debugPrint('Affichage de la notification impossible : $error');
+      }
     });
 
     final messaging = FirebaseMessaging.instance;
@@ -65,16 +69,20 @@ class FirebasePushService {
   static Future<void> registerDevice(String userId) async {
     if (!_initialized || defaultTargetPlatform != TargetPlatform.android) return;
     _activeUserId = userId;
-    final settings = await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-    if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+    try {
+      final settings = await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
 
-    final token = await FirebaseMessaging.instance.getToken();
-    if (token != null && token.isNotEmpty) {
-      await _saveToken(token);
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && token.isNotEmpty) {
+        await _saveToken(token);
+      }
+    } catch (error) {
+      debugPrint('Enregistrement FCM indisponible : $error');
     }
   }
 
