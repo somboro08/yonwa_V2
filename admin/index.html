@@ -993,7 +993,7 @@ async function loadUsers() {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadUsers()">Réessayer</button></td></tr>`;
     return;
   }
-  if (error) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`; return; }
+  if (error) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadUsers()">Réessayer</button></td></tr>`; return; }
 
   document.getElementById('usersCount').textContent = `${data.length} profils`;
 
@@ -1055,7 +1055,7 @@ async function loadWaitlist() {
     document.getElementById('waitlistPaginationLabel').textContent =
       'Page ' + (Math.floor(waitlistOffset / WAITLIST_PAGE_SIZE) + 1) + ' / ' + Math.max(1, Math.ceil(waitlistTotal / WAITLIST_PAGE_SIZE));
   } catch (error) {
-    tbody.innerHTML = '<tr><td colspan="7" class="waitlist-error">' + safeText(error.message) + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="waitlist-error">' + safeText(error.message) + ' <button class="btn btn-outline" onclick="loadWaitlist()">Réessayer</button></td></tr>';
   }
 }
 
@@ -1210,7 +1210,7 @@ async function loadExperiences() {
     return;
   }
   if (error) { 
-    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">Erreur: ${error.message}</div>`;
+    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadExperiences()">Réessayer</button></div>`;
     divTendance.innerHTML = errHtml;
     divLeft.innerHTML = errHtml;
     divRight.innerHTML = errHtml;
@@ -1515,7 +1515,7 @@ async function loadSlides() {
   }
   if (error) {
     divSlides.innerHTML = `<div style="color:var(--text-secondary);padding:40px;text-align:center;">
-      Table "carousel_slides" non trouvée. Veuillez exécuter le SQL d'initialisation.
+      Table "carousel_slides" non trouvée ou inaccessible. <button class="btn btn-outline" onclick="loadSlides()">Réessayer</button>
     </div>`;
     return;
   }
@@ -1734,7 +1734,7 @@ async function loadEvents() {
     return;
   }
   if (error) {
-    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadEvents()">Réessayer</button></td></tr>`;
     return;
   }
 
