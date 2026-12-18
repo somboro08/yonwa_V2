@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/icons/app_icons.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/experiences_provider.dart';
 import '../providers/carousel_provider.dart';
@@ -298,13 +299,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
               const SizedBox(height: 24),
-              EventsSection(onEventTap: widget.onEventTap),
+              Appear(index: 0, offset: Offset.zero, scale: 0.90, child: EventsSection(onEventTap: widget.onEventTap)),
               const SizedBox(height: 18),
-              HomeRecentlyViewedSection(onExperienceTap: widget.onExperienceTap),
+              Appear(index: 1, offset: const Offset(0, -0.10), scale: 0.94, child: HomeRecentlyViewedSection(onExperienceTap: widget.onExperienceTap)),
               const SizedBox(height: 18),
-              const HomeArtisansSection(),
+              const Appear(index: 2, offset: Offset(0.12, 0), child: HomeArtisansSection()),
               const SizedBox(height: 18),
-              const HomeReelsSection(),
+              const Appear(index: 3, offset: Offset(0.18, 0), child: HomeReelsSection()),
               const SizedBox(height: 16),
             ],
           ),
