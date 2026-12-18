@@ -157,13 +157,15 @@ class SupabaseCheckoutApi implements CheckoutApi {
           body['booking_id'] == null &&
           bookingId is String &&
           bookingId.isNotEmpty) {
-        try {
-          await _db.functions.invoke(
-            'dispatch-push',
-            body: {'event_type': 'booking', 'booking_id': bookingId},
-          );
-        } catch (_) {
-          // La réservation est confirmée même si la notification push échoue.
+        for (final eventType in const ['booking', 'booking_confirmation']) {
+          try {
+            await _db.functions.invoke(
+              'dispatch-push',
+              body: {'event_type': eventType, 'booking_id': bookingId},
+            );
+          } catch (_) {
+            // La réservation reste acquise même si une notification échoue.
+          }
         }
       }
       return data;
