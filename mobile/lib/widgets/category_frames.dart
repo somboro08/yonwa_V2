@@ -71,7 +71,9 @@ class HomeCategoryFrames extends StatelessWidget {
             itemBuilder: (context, i) {
               final category = kExperienceCategories[i];
               return Appear(
-                index: i,
+                index: i + 1,
+                offset: const Offset(-0.16, 0),
+                scale: 0.92,
                 child: SizedBox(
                   width: frameWidth,
                   child: _CategoryFrame(
