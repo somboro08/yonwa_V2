@@ -182,6 +182,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let targetUserId = "";
+    let entityId = "";
     let title = "";
     let messageBody = "";
     let data: Record<string, string> = {};
@@ -196,6 +197,7 @@ Deno.serve(async (req: Request) => {
       if (error || !message) return json({ error: "Message introuvable" }, 404);
       if (message.sender_id !== userId) return json({ error: "Action non autorisée" }, 403);
       targetUserId = message.receiver_id;
+      entityId = message.id;
       title = "Nouveau message";
       messageBody = "Vous avez reçu un nouveau message. Ouvrez Yonwa pour le consulter.";
       data = { type: "message", message_id: message.id, conversation_id: message.conversation_id };
@@ -213,6 +215,7 @@ Deno.serve(async (req: Request) => {
         .select("guide_id,title").eq("id", booking.experience_id).maybeSingle();
       if (!experience?.guide_id) return json({ success: true, sent: 0, reason: "artisan_not_found" });
       targetUserId = experience.guide_id;
+      entityId = booking.id;
       title = "Nouvelle réservation";
       messageBody = `Une réservation a été effectuée pour ${experience.title ?? booking.experience_title ?? "votre expérience"}.`;
       data = { type: "booking", booking_id: booking.id, experience_id: booking.experience_id };
@@ -227,6 +230,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Action non autorisée" }, 403);
       }
       targetUserId = booking.user_id;
+      entityId = booking.id;
       title = "Réservation enregistrée";
       messageBody = "Votre réservation est enregistrée. Retrouvez les détails et vos billets dans Yonwa.";
       data = { type: "booking", booking_id: booking.id };
@@ -234,6 +238,15 @@ Deno.serve(async (req: Request) => {
     } else {
       return json({ error: "Type de notification inconnu" }, 400);
     }
+
+    const { error: dispatchError } = await admin.from("push_dispatches").insert({
+      event_type: eventType,
+      entity_id: entityId,
+    });
+    if (dispatchError?.code === "23505") {
+      return json({ success: true, sent: 0, duplicate: true });
+    }
+    if (dispatchError) throw dispatchError;
 
     const { error: notificationError } = await admin.from("notifications").insert({
       user_id: targetUserId,
