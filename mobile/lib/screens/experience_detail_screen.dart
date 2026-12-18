@@ -257,16 +257,29 @@ class _ExperienceDetailScreenState
                     ),
                 ],
                 flexibleSpace: FlexibleSpaceBar(
-                  title: Text(
-                    exp.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
-                    ),
+                  title: Builder(
+                    builder: (context) {
+                      final settings = context.dependOnInheritedWidgetOfExactType<
+                          FlexibleSpaceBarSettings>();
+                      final isCollapsed = settings != null &&
+                          settings.currentExtent <= settings.minExtent + 24;
+                      return AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 120),
+                        style: TextStyle(
+                          color: isCollapsed ? ink : Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          shadows: isCollapsed
+                              ? const []
+                              : const [Shadow(color: Colors.black54, blurRadius: 8)],
+                        ),
+                        child: Text(
+                          exp.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
+                    },
                   ),
                   titlePadding: const EdgeInsetsDirectional.only(start: 72, end: 72, bottom: 16),
                   collapseMode: CollapseMode.parallax,
@@ -581,7 +594,7 @@ class _ExperienceDetailScreenState
                         width: double.infinity,
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                          color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceRaised,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
@@ -1144,12 +1157,6 @@ class _ExpandableDescription extends StatefulWidget {
 
 class _ExpandableDescriptionState extends State<_ExpandableDescription> {
   bool _expanded = false;
-
-  List<String> get _sentences => widget.description
-      .trim()
-      .split(RegExp(r'(?<=[.!?])\s+'))
-      .where((sentence) => sentence.trim().isNotEmpty)
-      .toList();
 
   @override
   Widget build(BuildContext context) {
