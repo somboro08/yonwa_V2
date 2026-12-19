@@ -205,10 +205,22 @@ func (d *DB) txOnce(ctx context.Context, userID string, fn func(tx Q) error) err
 // de structures. Les noms de colonnes restent ceux de Supabase (snake_case),
 // donc les modèles `fromJson` existants des clients continuent de fonctionner.
 
+// wrap encadre la requête : un SELECT devient une sous-requête, un INSERT/UPDATE/DELETE ... RETURNING
+// une CTE (Postgres n'accepte pas le DML dans une sous-requête).
+func wrap(prefix, sql string) string {
+	head := strings.ToLower(strings.TrimSpace(sql))
+	for _, k := range []string{"insert", "update", "delete"} {
+		if strings.HasPrefix(head, k+" ") {
+			return "with t as (" + sql + ") " + prefix + "t"
+		}
+	}
+	return prefix + "(" + sql + ") t"
+}
+
 // Rows renvoie un tableau JSON des lignes de la requête.
 func Rows(ctx context.Context, q Q, sql string, args ...any) (json.RawMessage, error) {
 	var out []byte
-	err := q.QueryRow(ctx, "select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) from ("+sql+") t", args...).Scan(&out)
+	err := q.QueryRow(ctx, wrap("select coalesce(jsonb_agg(to_jsonb(t)), '[]'::jsonb) from ", sql), args...).Scan(&out)
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +230,7 @@ func Rows(ctx context.Context, q Q, sql string, args ...any) (json.RawMessage, e
 // Row renvoie un objet JSON ; apperr.NotFound si aucune ligne.
 func Row(ctx context.Context, q Q, sql string, args ...any) (json.RawMessage, error) {
 	var out []byte
-	err := q.QueryRow(ctx, "select to_jsonb(t) from ("+sql+") t limit 1", args...).Scan(&out)
+	err := q.QueryRow(ctx, wrap("select to_jsonb(t) from ", sql)+" limit 1", args...).Scan(&out)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, apperr.NotFound("")
 	}
