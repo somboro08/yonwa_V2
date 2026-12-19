@@ -8,7 +8,7 @@ concurrency:
 
 on:
   push:
-    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout', 'feat/android-native-notifications-downloads' ]
+    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout', 'feat/android-native-notifications-downloads', 'feat/admin-async-motion-system' ]
   pull_request:
     branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
@@ -129,11 +129,11 @@ jobs:
             echo "::error::SUPABASE_URL must be a valid HTTPS project URL."
             exit 1
           fi
-          printf 'SUPABASE_URL=%s\n' "${SUPABASE_URL}" > .env.mobile
-          printf 'SUPABASE_ANON_KEY=%s\n' "${SUPABASE_ANON_KEY}" >> .env.mobile
-          if [[ -n "${GOOGLE_WEB_CLIENT_ID:-}" ]]; then printf 'GOOGLE_WEB_CLIENT_ID=%s\n' "${GOOGLE_WEB_CLIENT_ID}" >> .env.mobile; fi
-          if [[ -n "${GOOGLE_IOS_CLIENT_ID:-}" ]]; then printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "${GOOGLE_IOS_CLIENT_ID}" >> .env.mobile; fi
-          printf 'GEMINI_API_KEY=dummy\nDEEPGRAM_API_KEY=dummy\nMISTRAL_API_KEY=dummy\n' >> .env.mobile
+          printf 'SUPABASE_URL=%s\\n' "${SUPABASE_URL}" > .env.mobile
+          printf 'SUPABASE_ANON_KEY=%s\\n' "${SUPABASE_ANON_KEY}" >> .env.mobile
+          if [[ -n "${GOOGLE_WEB_CLIENT_ID:-}" ]]; then printf 'GOOGLE_WEB_CLIENT_ID=%s\\n' "${GOOGLE_WEB_CLIENT_ID}" >> .env.mobile; fi
+          if [[ -n "${GOOGLE_IOS_CLIENT_ID:-}" ]]; then printf 'GOOGLE_IOS_CLIENT_ID=%s\\n' "${GOOGLE_IOS_CLIENT_ID}" >> .env.mobile; fi
+          printf 'GEMINI_API_KEY=dummy\\nDEEPGRAM_API_KEY=dummy\\nMISTRAL_API_KEY=dummy\\n' >> .env.mobile
 
       - name: Install dependencies
         run: flutter pub get
@@ -172,7 +172,7 @@ jobs:
             exit 1
           fi
           echo "::notice title=SHA-1 de signature (Google Cloud)::${sha1}"
-          printf '### Signature Android\n\nPackage : com.yonwa.app\n\nSHA-1 : %s\n' "${sha1}" >> "${GITHUB_STEP_SUMMARY}"
+          printf '### Signature Android\\n\\nPackage : com.yonwa.app\\n\\nSHA-1 : %s\\n' "${sha1}" >> "${GITHUB_STEP_SUMMARY}"
 
       - name: Upload APKs as GitHub artifacts
         uses: actions/upload-artifact@v4
