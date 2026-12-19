@@ -232,8 +232,8 @@ jobs:
           {
             echo "### Publication Supabase Storage"
             echo
-            echo "- ARM64 : `releases/app-release-arm64.apk` — upload et vérification HTTP réussis"
-            echo "- ARM32 : `releases/app-release-arm32.apk` — upload et vérification HTTP réussis"
+            echo "- ARM64 : releases/app-release-arm64.apk — upload et vérification HTTP réussis"
+            echo "- ARM32 : releases/app-release-arm32.apk — upload et vérification HTTP réussis"
             echo
-            echo "Les APK sont aussi conservés dans l'artefact GitHub `yonwa-android-apks`."
+            echo "Les APK sont aussi conservés dans l'artefact GitHub yonwa-android-apks."
           } >> "${GITHUB_STEP_SUMMARY}"
