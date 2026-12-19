@@ -96,28 +96,29 @@ class Appear extends StatefulWidget {
 class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
+  Duration get _delay => widget.stagger * widget.index.clamp(0, 8);
+
+  Duration get _totalDuration => _delay + widget.duration;
+
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: widget.duration);
-    _schedule();
-  }
-
-  void _schedule() {
-    final delay = widget.stagger * widget.index.clamp(0, 8);
-    Future<void>.delayed(delay, () {
-      if (mounted) _controller.forward();
-    });
+    _controller = AnimationController(
+      vsync: this,
+      duration: _totalDuration,
+    )..forward();
   }
 
   @override
   void didUpdateWidget(covariant Appear oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.index != widget.index || oldWidget.duration != widget.duration) {
+    if (oldWidget.index != widget.index ||
+        oldWidget.duration != widget.duration ||
+        oldWidget.stagger != widget.stagger) {
       _controller
-        ..duration = widget.duration
-        ..reset();
-      _schedule();
+        ..duration = _totalDuration
+        ..reset()
+        ..forward();
     }
   }
 
@@ -136,10 +137,17 @@ class _AppearState extends State<Appear> with SingleTickerProviderStateMixin {
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
-        final value = _controller.value;
-        final fade = Curves.easeOutCubic.transform(value);
-        final slide = Curves.easeOutCubic.transform(value);
-        final bounce = Curves.easeOutBack.transform(value);
+        // Le délai de cascade est intégré à la timeline du ticker :
+        // aucun Future.delayed/Timer ne reste en attente dans les tests.
+        final elapsed = _controller.value * _totalDuration.inMicroseconds;
+        final animationDuration = widget.duration.inMicroseconds;
+        final progress = animationDuration == 0
+            ? 1.0
+            : ((elapsed - _delay.inMicroseconds) / animationDuration)
+                .clamp(0.0, 1.0);
+        final fade = Curves.easeOutCubic.transform(progress);
+        final slide = Curves.easeOutCubic.transform(progress);
+        final bounce = Curves.easeOutBack.transform(progress);
         final scale = widget.scale + (1 - widget.scale) * bounce;
         return Opacity(
           opacity: fade,
