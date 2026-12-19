@@ -1,0 +1,95 @@
+name: Upload existing Yonwa APKs to Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "GitHub Actions run ID containing the signed Release APKs"
+        required: true
+        type: string
+        default: "50421678258"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: yonwa-supabase-apk-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload existing APK artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+
+    steps:
+      - name: Validate configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${SUPABASE_URL:?Missing GitHub Actions secret SUPABASE_URL}"
+          : "${SUPABASE_SERVICE_ROLE:?Missing GitHub Actions secret SUPABASE_SERVICE_ROLE}"
+          if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
+            echo "::error::SUPABASE_URL must be a valid HTTPS project URL."
+            exit 1
+          fi
+
+      - name: Download signed APKs from previous workflow run
+        uses: actions/download-artifact@v4
+        with:
+          name: yonwa-android-apks
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: downloaded-apks
+
+      - name: Verify downloaded APK files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s downloaded-apks/app-arm64-v8a-release.apk
+          test -s downloaded-apks/app-armeabi-v7a-release.apk
+          echo "Both signed APK files are present."
+          {
+            echo "### APKs récupérés"
+            echo ""
+            sha256sum downloaded-apks/*.apk
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload ARM64 APK to Supabase Storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            -X POST "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @downloaded-apks/app-arm64-v8a-release.apk
+
+      - name: Upload ARM32 APK to Supabase Storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --retry-all-errors \
+            -X POST "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \
+            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary @downloaded-apks/app-armeabi-v7a-release.apk
+
+      - name: Publish upload summary
+        shell: bash
+        run: |
+          {
+            echo "### Publication Supabase réussie"
+            echo ""
+            echo "- `releases/app-release-arm64.apk`"
+            echo "- `releases/app-release-arm32.apk`"
+            echo ""
+            echo "Source GitHub Actions run: ${{ inputs.run_id }}"
+          } >> "${GITHUB_STEP_SUMMARY}"
