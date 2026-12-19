@@ -8,7 +8,7 @@ concurrency:
 
 on:
   push:
-    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout', 'feat/android-native-notifications-downloads' ]
+    branches: [ main, master, mobile-refonte-epuree, 'feat/ticket-checkout', 'feat/android-native-notifications-downloads', 'feat/admin-async-motion-system' ]
   pull_request:
     branches: [ main, master, mobile-refonte-epuree ]
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
       - name: Create placeholder environment asset
         run: |
           set -euo pipefail
-          printf 'SUPABASE_URL=https://example.supabase.co\\nSUPABASE_ANON_KEY=placeholder\\n' > .env.mobile
+          printf 'SUPABASE_URL=https://example.supabase.co\nSUPABASE_ANON_KEY=placeholder\n' > .env.mobile
 
       - name: Install dependencies
         run: flutter pub get

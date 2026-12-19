@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/experience.dart';
 import '../models/review.dart';
 import '../providers/experiences_provider.dart';
@@ -431,7 +432,7 @@ class _ExperienceDetailScreenState
                 ),
               ),
               SliverToBoxAdapter(
-                child: Padding(
+                child: Appear(index: 0, offset: const Offset(0, -0.12), child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -906,7 +907,7 @@ class _ExperienceDetailScreenState
                       const SizedBox(height: 12),
                     ],
                   ),
-                ),
+                )),
               ),
               SliverToBoxAdapter(
                 child: suggestions.when(
@@ -927,7 +928,11 @@ class _ExperienceDetailScreenState
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         itemCount: others.length,
-                        itemBuilder: (context, i) => Padding(
+                        itemBuilder: (context, i) => Appear(
+                          index: i,
+                          offset: const Offset(0.16, 0),
+                          scale: 0.95,
+                          child: Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: SizedBox(
                               width: 220,
@@ -938,7 +943,7 @@ class _ExperienceDetailScreenState
                                           builder: (_) =>
                                               ExperienceDetailScreen(
                                                   experience: others[i]))))),
-                        ),
+                        )),
                       ),
                     );
                   },

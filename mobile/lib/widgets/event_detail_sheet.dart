@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/event.dart';
 import '../providers/events_provider.dart';
 import '../providers/auth_provider.dart';
@@ -118,7 +119,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
                   children: [
                     // Poster
                     if (widget.event.posterUrl != null && widget.event.posterUrl!.isNotEmpty)
-                      ClipRRect(
+                      Appear(index: 0, offset: const Offset(0, -0.10), scale: 0.90, child: ClipRRect(
                         borderRadius: BorderRadius.circular(16),
                         child: CachedNetworkImage(
                           imageUrl: widget.event.posterUrl!,
@@ -131,27 +132,27 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
                             child: const Center(child: AppIcon(icon: AppIcons.calendar, color: AppColors.accentBlue, size: 48)),
                           ),
                         ),
-                      ),
+                      )),
                     const SizedBox(height: 16),
 
                     // Title + Date
-                    Text(widget.event.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+                    Appear(index: 1, offset: const Offset(0, -0.12), child: Text(widget.event.title, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ink))),
                     if (widget.event.subtitle != null && widget.event.subtitle!.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(widget.event.subtitle!, style: TextStyle(fontSize: 15, color: inkSoft)),
+                      Appear(index: 2, offset: const Offset(0, -0.10), child: Text(widget.event.subtitle!, style: TextStyle(fontSize: 15, color: inkSoft))),
                     ],
                     const SizedBox(height: 12),
-                    Row(
+                    Appear(index: 3, offset: const Offset(0, -0.10), child: Row(
                       children: [
                         const Icon(Icons.calendar_today, color: AppColors.accentBlue, size: 16),
                         const SizedBox(width: 6),
                         Text(_formatDate(widget.event.eventDate), style: const TextStyle(color: AppColors.accentBlue, fontSize: 13, fontWeight: FontWeight.w500)),
                       ],
-                    ),
+                    )),
 
                     // Actions
                     const SizedBox(height: 16),
-                    Row(
+                    Appear(index: 4, offset: Offset.zero, scale: 0.84, child: Row(
                       children: [
                         _ActionChip(
                           icon: _hasLiked ? Icons.favorite : Icons.favorite_border,
@@ -167,14 +168,14 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
                           onTap: _toggleFavorite,
                         ),
                       ],
-                    ),
+                    )),
 
                     // Description
                     if (widget.event.description != null && widget.event.description!.isNotEmpty) ...[
                       const SizedBox(height: 20),
                       Text('Description', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink)),
                       const SizedBox(height: 8),
-                      Text(widget.event.description!, style: TextStyle(fontSize: 14, color: inkSoft, height: 1.5)),
+                      Appear(index: 5, offset: const Offset(0, -0.08), child: Text(widget.event.description!, style: TextStyle(fontSize: 14, color: inkSoft, height: 1.5))),
                     ],
 
                     // Explanation
@@ -182,7 +183,7 @@ class _EventDetailSheetState extends ConsumerState<EventDetailSheet> {
                       const SizedBox(height: 20),
                       Text('En savoir plus', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: ink)),
                       const SizedBox(height: 8),
-                      Text(widget.event.explanation!, style: TextStyle(fontSize: 14, color: inkSoft, height: 1.5)),
+                      Appear(index: 6, offset: const Offset(0, -0.08), child: Text(widget.event.explanation!, style: TextStyle(fontSize: 14, color: inkSoft, height: 1.5))),
                     ],
 
                     // Gallery section

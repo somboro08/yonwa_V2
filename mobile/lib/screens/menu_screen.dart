@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import 'bookings_screen.dart';
 import 'conversations_screen.dart';
 
@@ -46,17 +47,17 @@ class MenuScreen extends StatelessWidget {
                 labelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
                 unselectedLabelStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
-                tabs: const [
-                  Tab(height: 46, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                tabs: [
+                  const Tab(height: 46, child: Appear(index: 0, offset: Offset(0.16, 0), scale: 0.94, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.calendar_month_outlined, size: 17),
                     SizedBox(width: 7),
                     Text('Réservation'),
-                  ])),
-                  Tab(height: 46, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  ]))),
+                  const Tab(height: 46, child: Appear(index: 1, offset: Offset(0.16, 0), scale: 0.94, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Icon(Icons.chat_bubble_outline_rounded, size: 17),
                     SizedBox(width: 7),
                     Text('Discussion'),
-                  ])),
+                  ]))),
                 ],
               ),
             ),

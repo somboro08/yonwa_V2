@@ -799,7 +799,13 @@ async function onAuth() {
   }
   document.getElementById('loginScreen').classList.remove('open');
   document.getElementById('userEmail').textContent = currentUser.email || 'Admin';
-  loadUsers(); loadExperiences(); loadSlides(); loadEvents(); loadApplications();
+  await Promise.allSettled([
+    loadUsers(),
+    loadExperiences(),
+    loadSlides(),
+    loadEvents(),
+    loadApplications(),
+  ]);
 }
 
 // ── TABS ───────────────────────────────────────────────────────────────────
@@ -831,34 +837,140 @@ function switchTab(tab) {
 }
 
 const safeText = value => String(value ?? '—').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+let applicationsLoadSequence = 0;
 async function loadApplications() {
   const body = document.getElementById('applicationsBody');
   if (!body || !supabaseClient) return;
-  body.innerHTML = '<tr><td colspan="6">Chargement des dossiers…</td></tr>';
-  const { data, error } = await supabaseClient.from('artisan_applications').select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)').order('updated_at', { ascending: false });
-  if (error) { body.innerHTML = `<tr><td colspan="6">${safeText(error.message)}</td></tr>`; return; }
-  document.getElementById('applicationCount').textContent = `${data.length} dossier(s)`;
-  body.innerHTML = data.map(app => `<tr><td><strong>${safeText(app.activity_name || 'Brouillon')}</strong><br><small>${safeText(app.activity_type)}</small></td><td>${safeText(app.manager_full_name)}<br><small>${safeText(app.profiles?.email)}</small></td><td>${safeText(app.city)}</td><td>${app.submitted_at ? new Date(app.submitted_at).toLocaleDateString('fr-FR') : 'Brouillon'}</td><td>${safeText(app.status)}</td><td><button class="btn btn-outline" onclick="openApplication('${app.id}')">Ouvrir</button></td></tr>`).join('');
+  const sequence = ++applicationsLoadSequence;
+  body.innerHTML = '<tr><td colspan="6"><div class="loading"><div class="spinner"></div>Chargement des candidatures…</div></td></tr>';
+  try {
+    const { data, error } = await supabaseClient
+      .from('artisan_applications')
+      .select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)')
+      .order('updated_at', { ascending: false });
+    if (error) throw error;
+    if (sequence !== applicationsLoadSequence) return;
+    const rows = data || [];
+    document.getElementById('applicationCount').textContent = `${rows.length} dossier(s)`;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6"><div class="empty">Aucune candidature reçue pour le moment.</div></td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map(app => `<tr>
+      <td><strong>${safeText(app.activity_name || 'Brouillon')}</strong><br><small>${safeText(app.activity_type)}</small></td>
+      <td>${safeText(app.manager_full_name)}<br><small>${safeText(app.profiles?.email)}</small></td>
+      <td>${safeText(app.city)}</td>
+      <td>${app.submitted_at ? new Date(app.submitted_at).toLocaleDateString('fr-FR') : 'Brouillon'}</td>
+      <td>${safeText(app.status)}</td>
+      <td><button class="btn btn-outline" onclick="openApplication('${safeText(app.id)}')">Ouvrir</button></td>
+    </tr>`).join('');
+    applyStagger('applicationsBody');
+  } catch (error) {
+    if (sequence !== applicationsLoadSequence) return;
+    body.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(error.message || 'Chargement impossible.')} <button class="btn btn-outline" onclick="loadApplications()">Réessayer</button></td></tr>`;
+  }
 }
+
 async function openApplication(id) {
-  const { data: app, error } = await supabaseClient.from('artisan_applications').select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)').eq('id', id).single();
-  if (error || !app) return toast(error?.message || 'Dossier introuvable', 'error');
-  const media = [];
-  for (const path of app.media_paths || []) { const { data } = await supabaseClient.storage.from('artisan-applications').createSignedUrl(path, 900); if (data?.signedUrl) media.push(`<a target="_blank" rel="noreferrer" href="${data.signedUrl}">Ouvrir ${safeText(path.split('/').pop())}</a>`); }
-  let identity = 'Pièce non jointe';
-  if (app.identity_document_path) { const { data } = await supabaseClient.storage.from('artisan-applications').createSignedUrl(app.identity_document_path, 900); if (data?.signedUrl) identity = `<a target="_blank" rel="noreferrer" href="${data.signedUrl}">Consulter la pièce d’identité</a>`; }
-  const detail = [['Activité',app.activity_name],['Type',app.activity_type],['Description',app.activity_description],['Expérience',app.activity_years ? `${app.activity_years} ans` : '—'],['Responsable',app.manager_full_name],['Rôle',app.manager_role],['Téléphone',app.manager_phone || app.profiles?.phone],['E-mail',app.manager_email || app.profiles?.email],['Adresse',app.business_address],['Ville / quartier',`${app.city} · ${app.district}`],['Lieu de l’activité',app.activity_location],['Prix',`${app.unit_price_fcfa ?? '—'} FCFA / ${app.unit_label}`],['Durée / groupe',`${app.duration} · ${app.group_size}`],['Public / disponibilité',`${app.audience} · ${JSON.stringify(app.availability || {})}`]].map(([k,v])=>`<p><b>${safeText(k)} :</b> ${safeText(v)}</p>`).join('');
-  const modal = document.createElement('div'); modal.className = 'modal-overlay open'; modal.style.zIndex = '10000'; modal.innerHTML = `<div class="modal" style="max-width:780px;max-height:90vh;overflow:auto"><div class="modal-content"><div style="display:flex;justify-content:space-between"><h2>${safeText(app.activity_name)} · ${safeText(app.status)}</h2><button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Fermer</button></div><div style="line-height:1.7;margin:20px 0">${detail}<p><b>Photos et vidéos :</b> ${media.join(' · ') || 'Aucun média'}</p><p><b>Identité :</b> ${identity}</p></div><label for="applicationMessage">Message envoyé dans l’application et en notification</label><textarea id="applicationMessage" maxlength="4000" style="width:100%;min-height:100px" placeholder="Explique la décision ou les éléments à compléter…">${safeText(app.admin_message)}</textarea><div class="modal-actions"><button class="btn btn-outline" onclick="reviewApplication('${id}','rejected',this)">Refuser</button><button class="btn btn-outline" onclick="reviewApplication('${id}','on_hold',this)">Mettre en attente</button><button class="btn btn-primary" onclick="reviewApplication('${id}','approved',this)">Valider l’artisan</button></div></div></div>`;
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay open';
+  modal.style.zIndex = '10000';
+  modal.innerHTML = '<div class="modal" style="max-width:780px"><div class="modal-content"><div class="loading"><div class="spinner"></div>Chargement du dossier et des pièces justificatives…</div></div></div>';
   document.body.appendChild(modal);
+
+  try {
+    const { data: app, error } = await supabaseClient
+      .from('artisan_applications')
+      .select('*, profiles!artisan_applications_user_id_fkey(display_name,email,phone)')
+      .eq('id', id)
+      .single();
+    if (error || !app) throw error || new Error('Dossier introuvable');
+
+    const mediaPaths = app.media_paths || [];
+    const [mediaLinks, identityLink] = await Promise.all([
+      Promise.all(mediaPaths.map(async path => {
+        const { data, error: signedError } = await supabaseClient.storage
+          .from('artisan-applications').createSignedUrl(path, 900);
+        if (signedError || !data?.signedUrl) return null;
+        return `<a target="_blank" rel="noreferrer" href="${safeText(data.signedUrl)}">Ouvrir ${safeText(path.split('/').pop())}</a>`;
+      })),
+      app.identity_document_path
+        ? supabaseClient.storage.from('artisan-applications').createSignedUrl(app.identity_document_path, 900)
+        : Promise.resolve({ data: null, error: null })
+    ]);
+
+    const media = mediaLinks.filter(Boolean);
+    const identity = identityLink.data?.signedUrl
+      ? `<a target="_blank" rel="noreferrer" href="${safeText(identityLink.data.signedUrl)}">Consulter la pièce d’identité</a>`
+      : 'Pièce non jointe ou indisponible';
+    const detail = [
+      ['Activité',app.activity_name],['Type',app.activity_type],
+      ['Description',app.activity_description],
+      ['Expérience',app.activity_years ? `${app.activity_years} ans` : '—'],
+      ['Responsable',app.manager_full_name],['Rôle',app.manager_role],
+      ['Téléphone',app.manager_phone || app.profiles?.phone],
+      ['E-mail',app.manager_email || app.profiles?.email],
+      ['Adresse',app.business_address],['Ville / quartier',`${app.city} · ${app.district}`],
+      ['Lieu de l’activité',app.activity_location],
+      ['Prix',`${app.unit_price_fcfa ?? '—'} FCFA / ${app.unit_label}`],
+      ['Durée / groupe',`${app.duration} · ${app.group_size}`],
+      ['Public / disponibilité',`${app.audience} · ${JSON.stringify(app.availability || {})}`]
+    ].map(([k,v])=>`<p><b>${safeText(k)} :</b> ${safeText(v)}</p>`).join('');
+
+    modal.dataset.applicationId = app.id;
+    modal.innerHTML = `<div class="modal" style="max-width:780px;max-height:90vh;overflow:auto">
+      <div class="modal-content">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+          <h2>${safeText(app.activity_name)} · ${safeText(app.status)}</h2>
+          <button class="btn btn-outline" onclick="this.closest('.modal-overlay').remove()">Fermer</button>
+        </div>
+        <div style="line-height:1.7;margin:20px 0">${detail}
+          <p><b>Photos et vidéos :</b> ${media.join(' · ') || 'Aucun média disponible'}</p>
+          <p><b>Identité :</b> ${identity}</p>
+        </div>
+        <label for="applicationMessage">Message envoyé dans l’application et en notification</label>
+        <textarea id="applicationMessage" maxlength="4000" style="width:100%;min-height:100px" placeholder="Explique la décision ou les éléments à compléter…">${safeText(app.admin_message)}</textarea>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="reviewApplication('${app.id}','rejected',this)">Refuser</button>
+          <button class="btn btn-outline" onclick="reviewApplication('${app.id}','on_hold',this)">Mettre en attente</button>
+          <button class="btn btn-primary" onclick="reviewApplication('${app.id}','approved',this)">Valider l’artisan</button>
+        </div>
+      </div>
+    </div>`;
+  } catch (error) {
+    modal.remove();
+    toast(error.message || 'Impossible de charger le dossier.', 'error');
+  }
 }
+
 async function reviewApplication(id,status,button) {
-  const message = button.closest('.modal-content').querySelector('#applicationMessage').value.trim();
+  const modal = button.closest('.modal-overlay');
+  const content = button.closest('.modal-content');
+  const message = content.querySelector('#applicationMessage').value.trim();
   if (!message) return toast('Ajoute un message pour la personne.', 'error');
-  button.disabled = true;
-  const { error } = await supabaseClient.rpc('review_artisan_application',{p_application_id:id,p_status:status,p_message:message});
-  button.disabled = false;
-  if (error) return toast(error.message,'error');
-  toast('Décision enregistrée et notification envoyée.'); button.closest('.modal-overlay').remove(); loadApplications();
+
+  const buttons = Array.from(content.querySelectorAll('.modal-actions button'));
+  if (buttons.some(item => item.disabled)) return;
+  const originalLabel = button.textContent;
+  buttons.forEach(item => { item.disabled = true; item.setAttribute('aria-busy', 'true'); });
+  button.innerHTML = '<span class="spinner" style="display:inline-block;vertical-align:middle;margin-right:8px"></span>Enregistrement…';
+
+  try {
+    const { error } = await supabaseClient.rpc('review_artisan_application', {
+      p_application_id: modal.dataset.applicationId || id,
+      p_status: status,
+      p_message: message
+    });
+    if (error) throw error;
+    toast('Décision enregistrée et notification envoyée.');
+    modal.remove();
+    await loadApplications();
+  } catch (error) {
+    buttons.forEach(item => { item.disabled = false; item.removeAttribute('aria-busy'); });
+    button.textContent = originalLabel;
+    toast(error.message || 'La décision n’a pas pu être enregistrée.', 'error');
+    await loadApplications();
+  }
 }
 
 // ── TOAST ──────────────────────────────────────────────────────────────────
@@ -874,8 +986,14 @@ async function loadUsers() {
   const tbody = document.getElementById('usersBody');
   tbody.innerHTML = '<tr><td colspan="7"><div class="loading"><div class="spinner"></div>Chargement…</div></td></tr>';
 
-  const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
-  if (error) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`; return; }
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }));
+  } catch (requestError) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadUsers()">Réessayer</button></td></tr>`;
+    return;
+  }
+  if (error) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadUsers()">Réessayer</button></td></tr>`; return; }
 
   document.getElementById('usersCount').textContent = `${data.length} profils`;
 
@@ -937,7 +1055,7 @@ async function loadWaitlist() {
     document.getElementById('waitlistPaginationLabel').textContent =
       'Page ' + (Math.floor(waitlistOffset / WAITLIST_PAGE_SIZE) + 1) + ' / ' + Math.max(1, Math.ceil(waitlistTotal / WAITLIST_PAGE_SIZE));
   } catch (error) {
-    tbody.innerHTML = '<tr><td colspan="7" class="waitlist-error">' + safeText(error.message) + '</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="waitlist-error">' + safeText(error.message) + ' <button class="btn btn-outline" onclick="loadWaitlist()">Réessayer</button></td></tr>';
   }
 }
 
@@ -1083,9 +1201,16 @@ async function loadExperiences() {
   divLeft.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
   divRight.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
 
-  const { data, error } = await supabaseClient.from('experiences').select('*').order('created_at', { ascending: false });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('experiences').select('*').order('created_at', { ascending: false }));
+  } catch (requestError) {
+    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadExperiences()">Réessayer</button></div>`;
+    divTendance.innerHTML = errHtml; divLeft.innerHTML = errHtml; divRight.innerHTML = errHtml;
+    return;
+  }
   if (error) { 
-    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">Erreur: ${error.message}</div>`;
+    const errHtml = `<div style="color:var(--pastel-red-fg);padding:16px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadExperiences()">Réessayer</button></div>`;
     divTendance.innerHTML = errHtml;
     divLeft.innerHTML = errHtml;
     divRight.innerHTML = errHtml;
@@ -1381,10 +1506,16 @@ async function loadSlides() {
   const divSlides = document.getElementById('slidesBody');
   divSlides.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
 
-  const { data, error } = await supabaseClient.from('carousel_slides').select('*').order('sort_order', { ascending: true });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('carousel_slides').select('*').order('sort_order', { ascending: true }));
+  } catch (requestError) {
+    divSlides.innerHTML = `<div class="loading" style="color:var(--pastel-red-fg)">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadSlides()">Réessayer</button></div>`;
+    return;
+  }
   if (error) {
     divSlides.innerHTML = `<div style="color:var(--text-secondary);padding:40px;text-align:center;">
-      Table "carousel_slides" non trouvée. Veuillez exécuter le SQL d'initialisation.
+      Table "carousel_slides" non trouvée ou inaccessible. <button class="btn btn-outline" onclick="loadSlides()">Réessayer</button>
     </div>`;
     return;
   }
@@ -1595,9 +1726,15 @@ async function loadEvents() {
   const statsDiv = document.getElementById('eventsStats');
   tbody.innerHTML = '<tr><td colspan="6"><div class="loading"><div class="spinner"></div>Chargement…</div></td></tr>';
 
-  const { data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true });
+  let data, error;
+  try {
+    ({ data, error } = await supabaseClient.from('events').select('*').order('event_date', { ascending: true }));
+  } catch (requestError) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(requestError.message || 'Erreur réseau.')} <button class="btn btn-outline" onclick="loadEvents()">Réessayer</button></td></tr>`;
+    return;
+  }
   if (error) {
-    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">Erreur: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--pastel-red-fg);text-align:center;padding:24px">${safeText(error.message)} <button class="btn btn-outline" onclick="loadEvents()">Réessayer</button></td></tr>`;
     return;
   }
 

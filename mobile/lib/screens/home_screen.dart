@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/icons/app_icons.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/constants/app_colors.dart';
 import '../providers/experiences_provider.dart';
 import '../providers/carousel_provider.dart';
@@ -97,7 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 16),
               ],
               if (!isDesktop)
-                Padding(
+                Appear(index: 0, offset: Offset.zero, scale: 0.88, child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -128,7 +129,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                ),
+                )),
               const SizedBox(height: 14),
               recommendedAsync.when(
                 loading: () => Padding(
@@ -259,17 +260,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         // Colonne gauche (démarre immédiatement)
                         Expanded(
                           child: Column(
-                            children: leftColumn
-                                .map((exp) => Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 16),
-                                      child: ExperienceMasonryCard(
-                                        experience: exp,
-                                        onTap: () =>
-                                            widget.onExperienceTap(exp),
+                            children: leftColumn.asMap().entries.map((entry) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: Appear(
+                                        index: entry.key,
+                                        offset: const Offset(0.16, 0),
+                                        scale: 0.96,
+                                        child: ExperienceMasonryCard(
+                                          experience: entry.value,
+                                          onTap: () => widget.onExperienceTap(entry.value),
+                                        ),
                                       ),
-                                    ))
-                                .toList(),
+                                    )).toList(),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -278,17 +280,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: Padding(
                             padding: const EdgeInsets.only(top: 80),
                             child: Column(
-                              children: rightColumn
-                                  .map((exp) => Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 16),
-                                        child: ExperienceMasonryCard(
-                                          experience: exp,
-                                          onTap: () =>
-                                              widget.onExperienceTap(exp),
+                              children: rightColumn.asMap().entries.map((entry) => Padding(
+                                        padding: const EdgeInsets.only(bottom: 16),
+                                        child: Appear(
+                                          index: entry.key,
+                                          offset: const Offset(-0.16, 0),
+                                          scale: 0.96,
+                                          child: ExperienceMasonryCard(
+                                            experience: entry.value,
+                                            onTap: () => widget.onExperienceTap(entry.value),
+                                          ),
                                         ),
-                                      ))
-                                  .toList(),
+                                      )).toList(),
                             ),
                           ),
                         ),
@@ -298,13 +301,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 },
               ),
               const SizedBox(height: 24),
-              EventsSection(onEventTap: widget.onEventTap),
+              Appear(index: 0, offset: Offset.zero, scale: 0.90, child: EventsSection(onEventTap: widget.onEventTap)),
               const SizedBox(height: 18),
-              HomeRecentlyViewedSection(onExperienceTap: widget.onExperienceTap),
+              Appear(index: 1, offset: const Offset(0, -0.10), scale: 0.94, child: HomeRecentlyViewedSection(onExperienceTap: widget.onExperienceTap)),
               const SizedBox(height: 18),
-              const HomeArtisansSection(),
+              const Appear(index: 2, offset: Offset(0.12, 0), child: HomeArtisansSection()),
               const SizedBox(height: 18),
-              const HomeReelsSection(),
+              const Appear(index: 3, offset: Offset(0.18, 0), child: HomeReelsSection()),
               const SizedBox(height: 16),
             ],
           ),

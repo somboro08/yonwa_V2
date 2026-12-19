@@ -58,7 +58,7 @@ async function getGoogleAccessToken(projectId: string, clientEmail: string, priv
   });
   const result = await response.json();
   if (!response.ok || !result.access_token) {
-    console.error("Firebase OAuth error", result.error ?? response.status);
+    console.error("Firebase OAuth error", result.error ?? response.status, result.error_description ?? "");
     throw new Error("Authentification Firebase impossible");
   }
   return String(result.access_token);
@@ -164,16 +164,15 @@ Deno.serve(async (req: Request) => {
       }
       const platform = ["android", "ios", "web"].includes(String(body.platform))
         ? String(body.platform) : "android";
-      // A token belongs to one signed-in account at a time.
-      const { error: deleteError } = await admin.from("push_tokens").delete().eq("token", token);
-      if (deleteError) throw deleteError;
-      const { error: insertError } = await admin.from("push_tokens").insert({
+      // Upsert makes token registration idempotent when app startup and
+      // onTokenRefresh race, and moves a token to the currently signed-in user.
+      const { error: upsertError } = await admin.from("push_tokens").upsert({
         token,
         user_id: userId,
         platform,
         updated_at: new Date().toISOString(),
-      });
-      if (insertError) throw insertError;
+      }, { onConflict: "token" });
+      if (upsertError) throw upsertError;
       return json({ success: true });
     }
 
@@ -262,7 +261,8 @@ Deno.serve(async (req: Request) => {
     const sent = await sendToUser(admin, projectId, accessToken, targetUserId, title, messageBody, data);
     return json({ success: true, sent });
   } catch (error) {
-    console.error("dispatch-push", error);
+    // Avoid logging PostgREST details: unique-key errors can contain raw FCM tokens.
+    console.error("dispatch-push", error instanceof Error ? error.message : "Unexpected dispatch error");
     return json({ error: error instanceof Error ? error.message : "Erreur d'envoi" }, 500);
   }
 });

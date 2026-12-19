@@ -31,7 +31,7 @@ class HomeCategoryFrames extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
+        Appear(index: 0, offset: Offset.zero, scale: 0.86, child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
@@ -59,7 +59,7 @@ class HomeCategoryFrames extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        )),
         const SizedBox(height: 14),
         SizedBox(
           height: frameHeight,
@@ -71,7 +71,9 @@ class HomeCategoryFrames extends StatelessWidget {
             itemBuilder: (context, i) {
               final category = kExperienceCategories[i];
               return Appear(
-                index: i,
+                index: i + 1,
+                offset: const Offset(-0.16, 0),
+                scale: 0.92,
                 child: SizedBox(
                   width: frameWidth,
                   child: _CategoryFrame(

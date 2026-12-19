@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/icons/app_icons.dart';
 import 'package:intl/intl.dart';
 import '../core/constants/app_colors.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../models/experience.dart';
 import '../models/booking.dart';
 import '../models/payment_method.dart';
@@ -180,7 +181,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Container(
+            Appear(index: 0, offset: const Offset(0, 0.12), scale: 0.96, child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(border: Border.all(color: border), borderRadius: BorderRadius.circular(16)),
               child: Row(
@@ -198,7 +199,7 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                   Text('${exp.priceFcfa} FCFA', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: ink)),
                 ],
               ),
-            ),
+            )),
             const SizedBox(height: 24),
             if (_error != null)
               Container(

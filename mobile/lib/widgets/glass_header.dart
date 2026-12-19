@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../core/icons/app_icons.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/constants/app_colors.dart';
 
 const double _kDesktopBreakpoint = 720;
@@ -80,21 +81,21 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
               onTap: onSearchTap,
               borderRadius: BorderRadius.circular(18),
               child: Row(children: [
-                AppIcon(icon: AppIcons.search, color: soft, size: 18),
+                Appear(index: 0, offset: Offset.zero, scale: 0.78, child: AppIcon(icon: AppIcons.search, color: soft, size: 18)),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: Appear(index: 1, offset: Offset.zero, scale: 0.90, child: Text(
                     'Rechercher...',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: soft, fontSize: 12.5),
-                  ),
+                  )),
                 ),
               ]),
             ),
           ),
           const SizedBox(width: 5),
-          _GriotButton(onTap: onAssistantTap, ink: Colors.white, compact: height < 44),
+          Appear(index: 2, offset: Offset.zero, scale: 0.78, child: _GriotButton(onTap: onAssistantTap, ink: Colors.white, compact: height < 44)),
         ]),
       ),
     );
@@ -141,17 +142,17 @@ class GlassHeader extends StatelessWidget implements PreferredSizeWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(compact ? 9 : 13, 8, compact ? 7 : 10, 8),
       child: Row(children: [
-        _drawerButton(isDark, ink, size: buttonSize),
+        Appear(index: 0, offset: Offset.zero, scale: 0.78, child: _drawerButton(isDark, ink, size: buttonSize)),
         SizedBox(width: compact ? 5 : 8),
-        _PillAction(
+        Appear(index: 1, offset: Offset.zero, scale: 0.82, child: _PillAction(
           icon: AppIcons.chat,
           label: 'Chat',
           onTap: onMessagesTap,
           ink: ink,
           compact: true,
-        ),
+        )),
         SizedBox(width: compact ? 5 : 8),
-        Expanded(child: _buildSearchField(ink, isDark, height: buttonSize)),
+        Expanded(child: Appear(index: 2, offset: Offset.zero, scale: 0.86, child: _buildSearchField(ink, isDark, height: buttonSize))),
       ]),
     );
   }

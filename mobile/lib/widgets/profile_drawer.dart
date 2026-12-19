@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/constants/app_colors.dart';
 import '../core/icons/app_icons.dart';
+import '../core/navigation/yonwa_page_transition.dart';
 import '../core/utils/adaptive_sheet.dart';
 import '../models/experience.dart';
 import '../providers/auth_provider.dart';
@@ -63,11 +64,14 @@ class ProfileDrawer extends ConsumerWidget {
       child: SafeArea(
         child: Column(
           children: [
-            authState.isAuthenticated
-                ? _AccountHeader(
-                    onEdit: () => _go(context, const EditProfileScreen()),
-                  )
-                : _GuestHeader(onLogin: () => _openAuth(context)),
+            Appear(
+              index: 0,
+              offset: Offset.zero,
+              scale: 0.86,
+              child: authState.isAuthenticated
+                  ? _AccountHeader(onEdit: () => _go(context, const EditProfileScreen()))
+                  : _GuestHeader(onLogin: () => _openAuth(context)),
+            ),
             Divider(height: 1, color: border),
             Expanded(
               child: ListView(
@@ -78,16 +82,19 @@ class ProfileDrawer extends ConsumerWidget {
                     _DrawerTile(
                       icon: AppIcons.heart,
                       label: 'Mes favoris',
+                      animationIndex: 1,
                       onTap: () => _go(context,
                           FavoritesScreen(onExperienceTap: onExperienceTap)),
                     ),
                     _DrawerTile(
                       icon: AppIcons.location,
                       label: 'Carnet de voyage',
+                      animationIndex: 2,
                       onTap: () => _go(context, const TravelJournalScreen()),
                     ),
                     if (profile?.isArtisan != true)
                       _ArtisanApplicationTile(
+                        animationIndex: 3,
                         onTap: () async {
                           final nav = Navigator.of(context);
                           nav.pop();
@@ -101,6 +108,7 @@ class ProfileDrawer extends ConsumerWidget {
                       _DrawerTile(
                         icon: AppIcons.addCircle,
                         label: 'Publier une expérience',
+                      animationIndex: 4,
                         accent: true,
                         onTap: () =>
                             _go(context, const PublishExperienceScreen()),
@@ -108,6 +116,7 @@ class ProfileDrawer extends ConsumerWidget {
                       _DrawerTile(
                         icon: AppIcons.layers,
                         label: 'Mes expériences',
+                      animationIndex: 5,
                         accent: true,
                         onTap: () =>
                             _go(context, const ArtisanExperiencesScreen()),
@@ -115,6 +124,7 @@ class ProfileDrawer extends ConsumerWidget {
                       _DrawerTile(
                         icon: AppIcons.calendar,
                         label: 'Mon agenda',
+                      animationIndex: 6,
                         accent: true,
                         onTap: () =>
                             _go(context, const ArtisanCalendarScreen()),
@@ -122,6 +132,7 @@ class ProfileDrawer extends ConsumerWidget {
                       _DrawerTile(
                         icon: AppIcons.wallet,
                         label: 'Mon solde',
+                      animationIndex: 7,
                         accent: true,
                         onTap: () => _go(
                             context,
@@ -134,11 +145,13 @@ class ProfileDrawer extends ConsumerWidget {
                       _DrawerTile(
                         icon: AppIcons.play,
                         label: 'Vidéos immersives',
+                      animationIndex: 8,
                         onTap: () => _go(context, const AdminVideoScreen()),
                       ),
                       _DrawerTile(
                         icon: AppIcons.calendar,
                         label: 'Gérer les événements',
+                      animationIndex: 9,
                         accent: true,
                         onTap: () => _go(context, const AdminEventsScreen()),
                       ),
@@ -150,6 +163,7 @@ class ProfileDrawer extends ConsumerWidget {
                   _DrawerTile(
                     icon: isDark ? AppIcons.sun : AppIcons.moon,
                     label: 'Mode sombre',
+                      animationIndex: 10,
                     trailing: Switch(
                       value: isDark,
                       onChanged: (_) {
@@ -171,11 +185,13 @@ class ProfileDrawer extends ConsumerWidget {
                   _DrawerTile(
                     icon: AppIcons.bell,
                     label: 'Notifications',
+                      animationIndex: 11,
                     onTap: () => _go(context, const NotificationsScreen()),
                   ),
                   _DrawerTile(
                     icon: AppIcons.help,
                     label: 'Aide & support',
+                      animationIndex: 12,
                     onTap: () {
                       final nav = Navigator.of(context);
                       nav.pop();
@@ -192,6 +208,7 @@ class ProfileDrawer extends ConsumerWidget {
                 child: _DrawerTile(
                   icon: AppIcons.logout,
                   label: 'Déconnexion',
+                      animationIndex: 13,
                   danger: true,
                   onTap: () async {
                     final confirmed = await confirmSignOut(context, ref);
@@ -388,6 +405,7 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _DrawerTile extends StatelessWidget {
+  final int animationIndex;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -396,6 +414,7 @@ class _DrawerTile extends StatelessWidget {
   final bool danger;
 
   const _DrawerTile({
+    this.animationIndex = 0,
     required this.icon,
     required this.label,
     required this.onTap,
@@ -420,7 +439,11 @@ class _DrawerTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              Container(
+              Appear(
+                index: animationIndex,
+                offset: const Offset(-0.18, 0),
+                scale: 0.86,
+                child: Container(
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
@@ -430,18 +453,21 @@ class _DrawerTile extends StatelessWidget {
                       : Colors.black.withValues(alpha: 0.035),
                 ),
                 child: Center(child: AppIcon(icon: icon, color: color, size: 19)),
-              ),
+              )),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(
+                child: Appear(
+                  index: animationIndex + 1,
+                  offset: const Offset(-0.12, 0),
+                  child: Text(
                   label,
                   style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w500,
                       color: color),
-                ),
+                )),
               ),
-              if (trailing != null) trailing!,
+              if (trailing != null) Appear(index: animationIndex + 2, offset: Offset.zero, scale: 0.72, child: trailing!),
             ],
           ),
         ),
@@ -453,8 +479,9 @@ class _DrawerTile extends StatelessWidget {
 /// « Devenir artisan » / « Continuer ma candidature »… selon l'état du dossier.
 class _ArtisanApplicationTile extends ConsumerWidget {
   final VoidCallback onTap;
+  final int animationIndex;
 
-  const _ArtisanApplicationTile({required this.onTap});
+  const _ArtisanApplicationTile({required this.onTap, this.animationIndex = 0});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -479,6 +506,7 @@ class _ArtisanApplicationTile extends ConsumerWidget {
           icon: AppIcons.user,
           label: label,
           accent: true,
+          animationIndex: animationIndex,
           onTap: onTap,
         );
       },
