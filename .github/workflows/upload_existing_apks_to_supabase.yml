@@ -88,8 +88,8 @@ jobs:
           {
             echo "### Publication Supabase réussie"
             echo ""
-            echo "- `releases/app-release-arm64.apk`"
-            echo "- `releases/app-release-arm32.apk`"
+            echo "- releases/app-release-arm64.apk"
+            echo "- releases/app-release-arm32.apk"
             echo ""
             echo "Source GitHub Actions run: ${{ inputs.run_id }}"
           } >> "${GITHUB_STEP_SUMMARY}"
