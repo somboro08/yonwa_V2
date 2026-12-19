@@ -25,6 +25,7 @@ void main() {
         body: const SizedBox.expand(),
       ),
     ));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Chat'));
     await tester.pump();
@@ -37,7 +38,6 @@ void main() {
     await tester.tap(find.text('Griot'));
     await tester.pump();
     expect(griot, 1);
-
   });
 
   testWidgets('menu: affiche Réservation et Discussion avec Réservation sélectionné par défaut', (tester) async {
@@ -48,7 +48,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Réservation'), findsOneWidget);
     expect(find.text('Discussion'), findsOneWidget);
