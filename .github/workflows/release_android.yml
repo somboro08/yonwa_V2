@@ -185,30 +185,55 @@ jobs:
           retention-days: 14
 
       - name: Upload APKs to Supabase Storage
-        # Seules ces branches publient l'APK ; un lancement manuel ailleurs ne fait que compiler.
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/mobile-refonte-epuree'
+        # Publication sur toutes les branches qui exécutent un build Release.
+        # Les builds de Pull Request restent exclus du job Release et n'exposent aucun secret.
         env:
           SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
         run: |
-          if [[ -z "${SUPABASE_SERVICE_ROLE}" ]]; then
-            echo "::warning::SUPABASE_SERVICE_ROLE is not set; APKs remain available as GitHub artifacts."
-            exit 0
-          fi
+          set -euo pipefail
+
+          : "${SUPABASE_URL:?Missing GitHub Actions secret SUPABASE_URL}"
+          : "${SUPABASE_SERVICE_ROLE:?Missing GitHub Actions secret SUPABASE_SERVICE_ROLE}"
+
           if [[ ! "${SUPABASE_URL}" =~ ^https://[A-Za-z0-9.-]+$ ]]; then
-            echo "::warning::SUPABASE_URL is not a valid HTTPS host; APKs remain available as GitHub artifacts."
-            exit 0
+            echo "::error::SUPABASE_URL must be a valid HTTPS project URL."
+            exit 1
           fi
 
-          curl --fail --silent --show-error -X POST \
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm64.apk" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
-            --data-binary @build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          arm64="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          arm32="build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk"
+          test -s "${arm64}"
+          test -s "${arm32}"
 
-          curl --fail --silent --show-error -X POST \
-            "${SUPABASE_URL}/storage/v1/object/releases/app-release-arm32.apk" \
-            -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
-            -H "Content-Type: application/vnd.android.package-archive" \
-            -H "x-upsert: true" \
-            --data-binary @build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          upload_apk() {
+            local source="$1"
+            local destination="$2"
+            echo "::group::Upload ${destination}"
+            curl --fail --silent --show-error \
+              --retry 3 --retry-all-errors --retry-delay 2 \
+              -X POST "${SUPABASE_URL}/storage/v1/object/releases/${destination}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" \
+              -H "Content-Type: application/vnd.android.package-archive" \
+              -H "x-upsert: true" \
+              --data-binary "@${source}"
+            echo
+            echo "::endgroup::"
+
+            # Vérifie que l'objet est bien présent dans Storage après l'upload.
+            curl --fail --silent --show-error --head \
+              "${SUPABASE_URL}/storage/v1/object/releases/${destination}" \
+              -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE}" >/dev/null
+            echo "::notice::Supabase Storage verified: ${destination}"
+          }
+
+          upload_apk "${arm64}" "app-release-arm64.apk"
+          upload_apk "${arm32}" "app-release-arm32.apk"
+
+          {
+            echo "### Publication Supabase Storage"
+            echo
+            echo "- ARM64 : `releases/app-release-arm64.apk` — upload et vérification HTTP réussis"
+            echo "- ARM32 : `releases/app-release-arm32.apk` — upload et vérification HTTP réussis"
+            echo
+            echo "Les APK sont aussi conservés dans l'artefact GitHub `yonwa-android-apks`."
+          } >> "${GITHUB_STEP_SUMMARY}"
