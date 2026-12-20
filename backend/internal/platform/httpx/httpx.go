@@ -145,7 +145,8 @@ func (r *Router) Handler(global ...Middleware) http.Handler {
 			}
 			return notFound(w, req)
 		}
-		h.ServeHTTP(w, req)
+		// ServeMux renseigne les valeurs de chemin ({id}) uniquement dans ServeHTTP.
+		r.mux.ServeHTTP(w, req)
 		return nil
 	}
 	for i := len(global) - 1; i >= 0; i-- {
@@ -221,7 +222,7 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 	case ae.Status >= 500:
 		log.Error("requête en erreur", "status", ae.Status, "code", ae.Code, "err", ae.Err, "request_id", rid)
 	case ae.Status == http.StatusTooManyRequests || ae.Status == http.StatusUnauthorized || ae.Status == http.StatusForbidden:
-		log.Info("requête refusée", "status", ae.Status, "code", ae.Code, "request_id", rid)
+		log.Info("requête refusée", "status", ae.Status, "code", ae.Code, "cause", ae.Err, "request_id", rid)
 	}
 	if ae.RetryAfter > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(int(ae.RetryAfter.Seconds())+1))
@@ -398,7 +399,12 @@ func AccessLog(log *slog.Logger) Middleware {
 			start := time.Now()
 			sw := &statusWriter{ResponseWriter: w}
 			err := next(sw, r)
+			var cause error
 			if err != nil {
+				var ae *apperr.Error
+				if errors.As(err, &ae) && ae.Err != nil {
+					cause = ae.Err
+				}
 				WriteError(sw, r, err)
 				err = nil
 			}
@@ -406,6 +412,9 @@ func AccessLog(log *slog.Logger) Middleware {
 				"ms", time.Since(start).Milliseconds(), "request_id", RequestID(r.Context())}
 			if p := PrincipalFrom(r.Context()); p != nil {
 				attrs = append(attrs, "user", p.UserID)
+			}
+			if cause != nil {
+				attrs = append(attrs, "cause", cause.Error())
 			}
 			if sw.status >= 500 {
 				log.Warn("http", attrs...)

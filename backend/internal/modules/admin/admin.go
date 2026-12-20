@@ -206,10 +206,7 @@ func (h *Handlers) updateUser(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	var row []byte
-	err = h.DB.Tx(r.Context(), func(tx db.Q) error {
-		if _, e := tx.Exec(r.Context(), "select set_config('request.jwt.claim.role','service_role',true)"); e != nil {
-			return e
-		}
+	err = h.DB.ServiceTx(r.Context(), func(tx db.Q) error {
 		var e error
 		row, e = db.Row(r.Context(), tx, "update public.profiles set "+set+" where id="+a.Add(id)+"::uuid returning id, display_name, email, is_artisan, is_admin", a.Values()...)
 		return e

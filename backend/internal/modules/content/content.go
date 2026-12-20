@@ -42,9 +42,9 @@ func (h *Handlers) Routes(r *httpx.Router) {
 	r.GET("/immersive/saved", h.immersiveSaved, a)
 	r.GET("/immersive/{id}/comments", h.immersiveComments, opt)
 	r.POST("/immersive/{id}/comments", h.immersiveComment, a, h.Limit(ruleComment))
-	r.DELETE("/immersive/comments/{id}", h.immersiveCommentDelete, a, w)
-	r.PUT("/immersive/comments/{id}/like", h.toggle("immersive_comment_likes", "comment_id", true), a, w)
-	r.DELETE("/immersive/comments/{id}/like", h.toggle("immersive_comment_likes", "comment_id", false), a, w)
+	r.DELETE("/immersive-comments/{id}", h.immersiveCommentDelete, a, w)
+	r.PUT("/immersive-comments/{id}/like", h.toggle("immersive_comment_likes", "comment_id", true), a, w)
+	r.DELETE("/immersive-comments/{id}/like", h.toggle("immersive_comment_likes", "comment_id", false), a, w)
 
 	// Événements
 	r.GET("/events", h.events)
@@ -52,7 +52,7 @@ func (h *Handlers) Routes(r *httpx.Router) {
 	r.GET("/events/{id}/media", h.eventMedia)
 	r.GET("/events/{id}/comments", h.eventComments)
 	r.POST("/events/{id}/comments", h.eventComment, a, h.Limit(ruleComment))
-	r.DELETE("/events/comments/{id}", h.eventCommentDelete, a, w)
+	r.DELETE("/event-comments/{id}", h.eventCommentDelete, a, w)
 	r.PUT("/events/{id}/like", h.eventToggle("event_likes", true), a, w)
 	r.DELETE("/events/{id}/like", h.eventToggle("event_likes", false), a, w)
 	r.PUT("/events/{id}/favorite", h.eventToggle("event_favorites", true), a, w)

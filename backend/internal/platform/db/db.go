@@ -143,6 +143,18 @@ func (d *DB) Tx(ctx context.Context, fn func(tx Q) error) error {
 	return d.tx(ctx, "", fn)
 }
 
+// ServiceTx exécute fn dans une transaction qui porte le rôle « service_role » (comme la clé service de
+// Supabase) : nécessaire pour écrire dans les tables protégées par des triggers `auth.role()`.
+// Le réglage est local à la transaction, donc compatible avec un pooler en mode transaction.
+func (d *DB) ServiceTx(ctx context.Context, fn func(tx Q) error) error {
+	return d.Tx(ctx, func(tx Q) error {
+		if _, err := tx.Exec(ctx, "select set_config('request.jwt.claim.role', 'service_role', true)"); err != nil {
+			return err
+		}
+		return fn(tx)
+	})
+}
+
 // AsUser exécute fn dans une transaction avec le rôle `authenticated` et les
 // claims JWT de l'utilisateur : auth.uid() et les politiques RLS s'appliquent.
 func (d *DB) AsUser(ctx context.Context, userID string, fn func(tx Q) error) error {

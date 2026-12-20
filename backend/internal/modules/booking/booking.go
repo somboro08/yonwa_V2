@@ -243,12 +243,17 @@ func (h *Handlers) cancel(w http.ResponseWriter, r *http.Request) error {
 	}
 	p, _ := httpx.MustPrincipal(r)
 	// Seule une réservation non réglée peut être annulée ici (les remboursements passent par l'admin).
-	tag, err := h.DB.Service().Exec(r.Context(), `update public.bookings set status='cancelled'
-		where id=$1::uuid and user_id=$2::uuid and lower(status) in ('pending','en attente')`, id, p.UserID)
+	var n int64
+	err = h.DB.ServiceTx(r.Context(), func(tx db.Q) error {
+		tag, e := tx.Exec(r.Context(), `update public.bookings set status='annulée'
+			where id=$1::uuid and user_id=$2::uuid and status='pending'`, id, p.UserID)
+		n = tag.RowsAffected()
+		return e
+	})
 	if err != nil {
 		return err
 	}
-	if tag.RowsAffected() == 0 {
+	if n == 0 {
 		return apperr.Conflict("Cette réservation ne peut pas être annulée (déjà réglée ou introuvable).")
 	}
 	h.Audit.Record(r, "booking.cancel", "booking", id, nil)

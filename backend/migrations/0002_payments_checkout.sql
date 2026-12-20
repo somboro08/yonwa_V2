@@ -336,7 +336,7 @@ declare v_count integer;
 begin
   perform set_config('request.jwt.claim.role', 'service_role', true);
   update public.bookings
-  set status = 'cancelled', payment_status = 'expired'
+  set status = 'annulée', payment_status = 'expired'
   where status = 'pending'
     and coalesce(payment_status, 'pending') = 'pending'
     and lower(coalesce(payment_method, '')) not in ('cash', 'espèces', 'especes', 'cash_on_site')

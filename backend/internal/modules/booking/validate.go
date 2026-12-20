@@ -42,11 +42,8 @@ func (h *Handlers) validate(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	var out map[string]any
-	err = h.DB.Tx(r.Context(), func(tx db.Q) error {
+	err = h.DB.ServiceTx(r.Context(), func(tx db.Q) error {
 		ctx := r.Context()
-		if _, e := tx.Exec(ctx, "select set_config('request.jwt.claim.role','service_role',true)"); e != nil {
-			return e
-		}
 		var (
 			id, status, title, holder string
 			validFrom, validUntil     *time.Time
@@ -57,7 +54,7 @@ func (h *Handlers) validate(w http.ResponseWriter, r *http.Request) error {
 			where, arg = "t.ticket_code = $2", code
 		}
 		e := tx.QueryRow(ctx, `select t.id::text, t.status, b.experience_title, b.full_name, t.valid_from, t.valid_until,
-			(ex.guide_id = $1::uuid or ts.artisan_id = $1::uuid or $3) as authorized
+			coalesce(ex.guide_id = $1::uuid or ts.artisan_id = $1::uuid or $3, false) as authorized
 			from public.tickets t
 			join public.bookings b on b.id = t.booking_id
 			join public.experiences ex on ex.id = t.experience_id
