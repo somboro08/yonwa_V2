@@ -46,14 +46,21 @@ jobs:
           TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
       - name: Test de bout en bout
         run: |
+          # base séparée : les tests d'intégration précédents ont laissé des données de paiement
+          psql "postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable" -c "create database yonwa_e2e"
+          export DATABASE_URL="postgres://postgres:postgres@localhost:5432/yonwa_e2e?sslmode=disable"
+          bash scripts/load_schema.sh
           go build -o /tmp/api ./cmd/api
+          ENC_KEY=$(head -c32 /dev/urandom | base64)
+          SIGN_KEY=$(head -c32 /dev/urandom | base64)
           export APP_ENV=development HTTP_ADDR=127.0.0.1:18080 LOG_LEVEL=warn AUTO_MIGRATE=true
           export SUPABASE_URL=https://example.supabase.co SUPABASE_ANON_KEY=dummy SUPABASE_SERVICE_ROLE_KEY=dummy
           export SUPABASE_JWT_SECRET=test-secret-test-secret-test-secret-32
-          export ENCRYPTION_KEYS="k1:$(head -c32 /dev/urandom | base64)" TOKEN_SIGNING_KEYS="s1:$(head -c32 /dev/urandom | base64)"
+          export ENCRYPTION_KEYS="k1:${ENC_KEY}" TOKEN_SIGNING_KEYS="s1:${SIGN_KEY}"
           export STORAGE_DRIVER=local STORAGE_LOCAL_DIR=/tmp/yonwa-storage
           export PAYMENT_PROVIDERS=simulated PAYMENT_SIMULATED_ENABLED=true
-          /tmp/api & sleep 3
+          /tmp/api &
+          sleep 3
           python3 scripts/e2e_smoke.py
 
   docker:
